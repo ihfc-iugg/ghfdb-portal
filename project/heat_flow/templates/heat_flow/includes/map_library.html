@@ -1,0 +1,15 @@
+{% comment %}
+  MapLibre, for a page whose map shows the site's location rather than the record's own.
+  FairDM's overview page loads MapLibre only when the record itself has a location, and its
+  js/overview.js draws every map on the page once the library is there. The version is the
+  one FairDM's overview.map_library block pins.
+{% endcomment %}
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css"
+      integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"
+        integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>

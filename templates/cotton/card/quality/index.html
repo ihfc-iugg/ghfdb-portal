@@ -4,63 +4,65 @@
 {# @prop conductivity:object | description:"The child's interval conductivity as the visitor may open it, or none, read the same way." #}
 {% load i18n %}
 <c-vars child gradient conductivity />
-<c-mvp.card title="{% trans "Quality score" %}"
-            class="bg-base-100"
-            role="region"
-            aria-label="{% trans "Quality score" %}"
-            data-quality-card="child">
-  <p class="text-base-content/70">
-    {% blocktrans %}The U-score and M-score are grades from 1 (excellent) to 4 (poor). The T-score and TC-score are numbers from 0.1 to 1.2, and higher is better. The temperature gradient and the thermal conductivity are scored on their own, and this heat flow value then applies its own corrections to reach the corrected scores its M-score is made from.{% endblocktrans %}
-  </p>
-  <div class="overflow-x-auto">
-    <table class="table table-sm">
-      <caption class="sr-only">{% trans "Temperature gradient and thermal conductivity scores" %}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{% trans "Score" %}</th>
-          <th scope="col">{% trans "Own score" %}</th>
-          <th scope="col">{% trans "Corrected for this heat flow" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">{% trans "T-score (temperature gradient)" %}</th>
-          <td>
-            {% if gradient %}
-              <c-card.quality.score hook="t-own"
-                                    :score="gradient.score"
-                                    :missing="gradient.score_missing" />
-            {% else %}
-              <c-card.quality.score hook="t-own" />
-            {% endif %}
-          </td>
-          <td>
-            <c-card.quality.score hook="t-corrected"
-                                  :score="child.T_score"
-                                  :missing="child.T_score_missing" />
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">{% trans "TC-score (thermal conductivity)" %}</th>
-          <td>
-            {% if conductivity %}
-              <c-card.quality.score hook="tc-own"
-                                    :score="conductivity.score"
-                                    :missing="conductivity.score_missing" />
-            {% else %}
-              <c-card.quality.score hook="tc-own" />
-            {% endif %}
-          </td>
-          <td>
-            <c-card.quality.score hook="tc-corrected"
-                                  :score="child.TC_score"
-                                  :missing="child.TC_score_missing" />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <c-card.quality.grades :record="child" />
-  <c-card.quality.flags :code="child.quality" />
-  <c-card.quality.legend />
-</c-mvp.card>
+<c-card class="bg-base-100"
+        role="region"
+        aria-label="{% trans "Quality score" %}"
+        data-quality-card="child">
+  <c-card.header title="{% trans "Quality score" %}" />
+  <c-card.body>
+    <p class="text-base-content/70">
+      {% blocktrans %}The U-score and M-score are grades from 1 (excellent) to 4 (poor). The T-score and TC-score are numbers from 0.1 to 1.2, and higher is better. The temperature gradient and the thermal conductivity are scored on their own, and this heat flow value then applies its own corrections to reach the corrected scores its M-score is made from.{% endblocktrans %}
+    </p>
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <caption class="sr-only">{% trans "Temperature gradient and thermal conductivity scores" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans "Score" %}</th>
+            <th scope="col">{% trans "Own score" %}</th>
+            <th scope="col">{% trans "Corrected for this heat flow" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{% trans "T-score (temperature gradient)" %}</th>
+            <td>
+              {% if gradient %}
+                <c-card.quality.score hook="t-own"
+                                      :score="gradient.score"
+                                      :missing="gradient.score_missing" />
+              {% else %}
+                <c-card.quality.score hook="t-own" />
+              {% endif %}
+            </td>
+            <td>
+              <c-card.quality.score hook="t-corrected"
+                                    :score="child.T_score"
+                                    :missing="child.T_score_missing" />
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">{% trans "TC-score (thermal conductivity)" %}</th>
+            <td>
+              {% if conductivity %}
+                <c-card.quality.score hook="tc-own"
+                                      :score="conductivity.score"
+                                      :missing="conductivity.score_missing" />
+              {% else %}
+                <c-card.quality.score hook="tc-own" />
+              {% endif %}
+            </td>
+            <td>
+              <c-card.quality.score hook="tc-corrected"
+                                    :score="child.TC_score"
+                                    :missing="child.TC_score_missing" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <c-card.quality.grades :record="child" />
+    <c-card.quality.flags :code="child.quality" />
+    <c-card.quality.legend />
+  </c-card.body>
+</c-card>

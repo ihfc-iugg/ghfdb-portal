@@ -7,6 +7,8 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from fairdm.contrib.plugins import reverse as plugin_reverse
+from fairdm.core.editing import EditDetails
 from heat_flow.vocabularies import EXPLORATION_METHOD, term
 
 from tests.factories import (
@@ -74,6 +76,16 @@ class Page(HTMLParser):
     def handle_data(self, data):
         for _, hook in self._open:
             hook.text += data
+
+
+@pytest.fixture
+def edit_address():
+    """Return a function giving the address of a record's Edit page.
+
+    FairDM's overview page draws an Edit button in its header, linking here, for a
+    person who may change the record and for nobody else.
+    """
+    return lambda record: plugin_reverse(record, EditDetails.get_name())
 
 
 @pytest.fixture

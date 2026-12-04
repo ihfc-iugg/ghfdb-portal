@@ -275,7 +275,9 @@ class TestConductivityPageKeepsFairDMsPage:
         assert page.find("data-card", "identifiers") is not None
         assert page.find("data-card", "citation") is not None
 
-    def test_a_dataset_manager_is_shown_the_manage_menu(self, document, page_records):
+    def test_a_dataset_manager_is_shown_the_edit_button(
+        self, document, page_records, edit_address
+    ):
         manager = PersonFactory(is_claimed=True, password="test-pass-123")
         ContributionFactory(
             contributor=manager,
@@ -285,12 +287,13 @@ class TestConductivityPageKeepsFairDMsPage:
 
         page = document(page_records["conductivity"], user=manager)
 
-        assert page.find("data-menu", "manage") is not None
+        assert edit_address(page_records["conductivity"]) in page.root.hrefs
 
-    def test_a_visitor_is_not_shown_the_manage_menu(self, document, page_records):
-        assert (
-            document(page_records["conductivity"]).find("data-menu", "manage") is None
-        )
+    def test_a_visitor_is_not_shown_the_edit_button(
+        self, document, page_records, edit_address
+    ):
+        record = page_records["conductivity"]
+        assert edit_address(record) not in document(record).root.hrefs
 
 
 class TestConductivityPageQueries:
