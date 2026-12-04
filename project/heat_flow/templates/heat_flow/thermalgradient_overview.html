@@ -10,7 +10,7 @@
   {% if hf.stale %}<c-heat_flow.stale revision="{{ measurement.quality_scheme }}" />{% endif %}
 {% endblock overview.notices %}
 {% block overview.result %}
-  <c-mvp.card.wrapper class="bg-base-100">
+  <c-card class="bg-base-100">
     <div class="card-body gap-2">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div data-field="value">
@@ -28,78 +28,80 @@
         </div>
       </div>
     </div>
-  </c-mvp.card.wrapper>
+  </c-card>
 {% endblock overview.result %}
 {% block overview.properties %}
   {% heat_flow_page measurement as hf %}
-  <c-mvp.card title="{% translate 'Temperatures' %}"
-              class="bg-base-100">
-    <div class="overflow-x-auto">
-      <table class="table table-sm">
-        <caption class="sr-only">{% translate "The temperatures at the top and bottom of the interval and how they were read" %}</caption>
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr-only">{% translate "Reading" %}</span></th>
-            <th scope="col">{% translate "Top of interval" %}</th>
-            <th scope="col">{% translate "Bottom of interval" %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">{% translate "Temperature" %}</th>
-            <td class="tabular-nums"
-                data-field="temperature_top"
-                {% if measurement.temperature_top is None %}data-state="not-recorded"{% endif %}>
-              {% if measurement.temperature_top is not None %}
-                {{ measurement.temperature_top|plus_minus:measurement.temperature_top_uncertainty }}
-              {% else %}
-                <span class="text-base-content/60">{% translate "Not recorded" %}</span>
-              {% endif %}
-            </td>
-            <td class="tabular-nums"
-                data-field="temperature_bottom"
-                {% if measurement.temperature_bottom is None %}data-state="not-recorded"{% endif %}>
-              {% if measurement.temperature_bottom is not None %}
-                {{ measurement.temperature_bottom|plus_minus:measurement.temperature_bottom_uncertainty }}
-              {% else %}
-                <span class="text-base-content/60">{% translate "Not recorded" %}</span>
-              {% endif %}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">{% translate "Method" %}</th>
-            {% with top=measurement.method_top|labels bottom=measurement.method_bottom|labels %}
-              <td data-field="method_top"
-                  {% if not top %}data-state="not-recorded"{% endif %}>{{ top|capfirst|default:_("Not recorded") }}</td>
-              <td data-field="method_bottom"
-                  {% if not bottom %}data-state="not-recorded"{% endif %}>{{ bottom|capfirst|default:_("Not recorded") }}</td>
-            {% endwith %}
-          </tr>
-          <tr>
-            <th scope="row">{% translate "Correction" %}</th>
-            {% with top=measurement.correction_top|labels bottom=measurement.correction_bottom|labels %}
-              <td data-field="correction_top"
-                  {% if not top %}data-state="not-recorded"{% endif %}>{{ top|capfirst|default:_("Not recorded") }}</td>
-              <td data-field="correction_bottom"
-                  {% if not bottom %}data-state="not-recorded"{% endif %}>{{ bottom|capfirst|default:_("Not recorded") }}</td>
-            {% endwith %}
-          </tr>
-          <tr>
-            <th scope="row">{% translate "Shut-in time" %}</th>
-            <td class="tabular-nums"
-                data-field="shutin_top"
-                {% if measurement.shutin_top is None %}data-state="not-recorded"{% endif %}>{{ measurement.shutin_top|default_if_none:_("Not recorded") }}</td>
-            <td class="tabular-nums"
-                data-field="shutin_bottom"
-                {% if measurement.shutin_bottom is None %}data-state="not-recorded"{% endif %}>{{ measurement.shutin_bottom|default_if_none:_("Not recorded") }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <c-heat_flow.field field="number"
-                       label="{% translate 'Number of temperature recordings' %}"
-                       value="{{ measurement.number|default_if_none:'' }}" />
-  </c-mvp.card>
+  <c-card class="bg-base-100">
+    <c-card.header title="{% translate 'Temperatures' %}" />
+    <c-card.body>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <caption class="sr-only">{% translate "The temperatures at the top and bottom of the interval and how they were read" %}</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">{% translate "Reading" %}</span></th>
+              <th scope="col">{% translate "Top of interval" %}</th>
+              <th scope="col">{% translate "Bottom of interval" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{% translate "Temperature" %}</th>
+              <td class="tabular-nums"
+                  data-field="temperature_top"
+                  {% if measurement.temperature_top is None %}data-state="not-recorded"{% endif %}>
+                {% if measurement.temperature_top is not None %}
+                  {{ measurement.temperature_top|plus_minus:measurement.temperature_top_uncertainty }}
+                {% else %}
+                  <span class="text-base-content/60">{% translate "Not recorded" %}</span>
+                {% endif %}
+              </td>
+              <td class="tabular-nums"
+                  data-field="temperature_bottom"
+                  {% if measurement.temperature_bottom is None %}data-state="not-recorded"{% endif %}>
+                {% if measurement.temperature_bottom is not None %}
+                  {{ measurement.temperature_bottom|plus_minus:measurement.temperature_bottom_uncertainty }}
+                {% else %}
+                  <span class="text-base-content/60">{% translate "Not recorded" %}</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{% translate "Method" %}</th>
+              {% with top=measurement.method_top|labels bottom=measurement.method_bottom|labels %}
+                <td data-field="method_top"
+                    {% if not top %}data-state="not-recorded"{% endif %}>{{ top|capfirst|default:_("Not recorded") }}</td>
+                <td data-field="method_bottom"
+                    {% if not bottom %}data-state="not-recorded"{% endif %}>{{ bottom|capfirst|default:_("Not recorded") }}</td>
+              {% endwith %}
+            </tr>
+            <tr>
+              <th scope="row">{% translate "Correction" %}</th>
+              {% with top=measurement.correction_top|labels bottom=measurement.correction_bottom|labels %}
+                <td data-field="correction_top"
+                    {% if not top %}data-state="not-recorded"{% endif %}>{{ top|capfirst|default:_("Not recorded") }}</td>
+                <td data-field="correction_bottom"
+                    {% if not bottom %}data-state="not-recorded"{% endif %}>{{ bottom|capfirst|default:_("Not recorded") }}</td>
+              {% endwith %}
+            </tr>
+            <tr>
+              <th scope="row">{% translate "Shut-in time" %}</th>
+              <td class="tabular-nums"
+                  data-field="shutin_top"
+                  {% if measurement.shutin_top is None %}data-state="not-recorded"{% endif %}>{{ measurement.shutin_top|default_if_none:_("Not recorded") }}</td>
+              <td class="tabular-nums"
+                  data-field="shutin_bottom"
+                  {% if measurement.shutin_bottom is None %}data-state="not-recorded"{% endif %}>{{ measurement.shutin_bottom|default_if_none:_("Not recorded") }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <c-heat_flow.field field="number"
+                         label="{% translate 'Number of temperature recordings' %}"
+                         value="{{ measurement.number|default_if_none:'' }}" />
+    </c-card.body>
+  </c-card>
   <c-card.quality.own :measurement="measurement"
                       kind="gradient"
                       label="{% translate 'T-score (temperature gradient)' %}" />
@@ -119,6 +121,6 @@
   {{ block.super }}
   {% heat_flow_page measurement as hf %}
   {% if hf.location.point and not effective_location %}
-    {% include "overview/includes/map_library.html" %}
+    {% include "heat_flow/includes/map_library.html" %}
   {% endif %}
 {% endblock extra_js %}

@@ -284,8 +284,10 @@ class TestRecordPagesKeepFairDMsPage:
         assert page.find("data-card", "citation") is not None
 
     @pytest.mark.parametrize("name", PAGES)
-    def test_a_visitor_is_not_shown_the_manage_menu(self, document, records, name):
-        assert document(records[name]).find("data-menu", "manage") is None
+    def test_a_visitor_is_not_shown_the_edit_button(
+        self, document, records, name, edit_address
+    ):
+        assert edit_address(records[name]) not in document(records[name]).root.hrefs
 
 
 class TestReleaseColumns:

@@ -3,10 +3,10 @@
 from django import forms
 from django.core.validators import FileExtensionValidator
 from django.utils.translation import gettext_lazy as _
-from fairdm.contrib.import_export.forms import ImportForm
+from fairdm.forms import Form
 
 
-class GHFDBImportForm(ImportForm):
+class GHFDBImportForm(Form):
     """Accept an uploaded GHFDB Excel workbook for import."""
 
     file = forms.FileField(

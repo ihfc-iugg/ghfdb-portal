@@ -203,7 +203,7 @@ class TestParentWidget:
             "name": "Test Site",
             "lat_NS": "48.0",
             "long_EW": "11.0",
-            "environment": "onshore_continental",
+            "environment": "onshore-continental",
             "elevation": "",
             "explo_method": "",
             "explo_purpose": "",
@@ -504,7 +504,7 @@ class TestNumericCellInputGuards:
             widget.clean(42, row={})
         error_msg = str(exc_info.value)
         # Must mention the vocabulary so the user knows which field
-        assert "geographic-environments" in error_msg
+        assert "geographic-environment" in error_msg
         # Must mention the bad value
         assert "42" in error_msg
 
@@ -517,7 +517,7 @@ class TestNumericCellInputGuards:
         with pytest.raises(ValueError) as exc_info:
             widget.clean(3.14, row={})
         error_msg = str(exc_info.value)
-        assert "geographic-environments" in error_msg
+        assert "geographic-environment" in error_msg
 
     def test_gradient_widget_numeric_sentinel_succeeds(self, db):
         # GradientWidget with a numeric T_grad_mean proceeds — returns ThermalGradient.
@@ -709,7 +709,7 @@ class TestMultiConceptWidgetUnspecified:
         result = widget.clean("[Core samples]; [unspecified]", row={})
 
         assert sorted(identifier(concept) for concept in result) == [
-            "core_samples",
+            "core-samples",
             "unspecified",
         ]
 

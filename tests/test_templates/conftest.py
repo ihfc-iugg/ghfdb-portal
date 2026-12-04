@@ -7,6 +7,8 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from fairdm.contrib.plugins import reverse as plugin_reverse
+from fairdm.core.editing import EditDetails
 from heat_flow.vocabularies import EXPLORATION_METHOD, term
 
 from tests.factories import (
@@ -77,6 +79,16 @@ class Page(HTMLParser):
 
 
 @pytest.fixture
+def edit_address():
+    """Return a function giving the address of a record's Edit page.
+
+    FairDM's overview page draws an Edit button in its header, linking here, for a
+    person who may change the record and for nobody else.
+    """
+    return lambda record: plugin_reverse(record, EditDetails.get_name())
+
+
+@pytest.fixture
 def page(client, admin_user):
     """Return a function that fetches a measurement's page, signed in, and parses it.
 
@@ -123,7 +135,7 @@ def probe_interval(published_dataset):
     """
     site = HeatFlowSiteFactory(
         dataset=published_dataset,
-        explo_method_id=term(EXPLORATION_METHOD, "probing_offshore"),
+        explo_method_id=term(EXPLORATION_METHOD, "probing-offshore"),
         elevation=-1000,
     )
     interval = HeatFlowIntervalFactory(dataset=published_dataset, site=site)
@@ -174,7 +186,7 @@ def child(probe_interval, gradient, conductivity, published_dataset):
         thermal_conductivity=conductivity,
     )
     HeatFlowCorrectionFactory(
-        heat_flow=child, correction_type="SUR", status="present_corrected"
+        heat_flow=child, correction_type="SUR", status="present-corrected"
     )
     child.refresh_from_db()
     return child
