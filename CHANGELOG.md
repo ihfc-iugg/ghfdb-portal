@@ -68,6 +68,8 @@ Releases before that used `<year>.<release>` and are recorded in the
   move to their latest commits and tags.
 - A record page's Edit button in its header replaces FairDM's Manage menu, which FairDM 0.6
   removed. The editing guide now says to press **Edit**.
+- The "Learn More" menu is gone. Its four links, GitHub Repository, Portal Documentation, WHFDB
+  Project Website and IHFC Website, are now in FairDM's "Resources" menu, after "Install the app".
 - The portal follows the final release of the IHFC vocabularies, which name every concept in one
   style: lowercase words joined by hyphens, acronyms in capitals, and `p` and `T` in their usual
   case. A well log is `well-log`, `LOGeq` is `log-equilibrium`, `insitu_probe` is
