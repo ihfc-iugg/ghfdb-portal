@@ -208,6 +208,15 @@ a concept for but the sheet does not list is still accepted. The two are expecte
 time to time; when they do, the portal's concepts are what matters, not the copy of the sheet
 travelling with the file.
 
+## A vocabulary cell may name a concept in several ways
+
+A vocabulary cell is matched against each concept's label, its identifier, the hidden labels
+the template writes for it and its alternative labels, ignoring case, the square brackets and
+the spaces around them. An alternative label keeps a spelling the vocabulary has since changed,
+so `[Boot-strapping method]`, the template's spelling, still reads as the heat-flow method now
+labelled "Bootstrapping method", identifier `bootstrapping`. Where two concepts share a name, a
+label or an identifier wins over a hidden label, and a hidden label over an alternative label.
+
 ## A cell reading `[unspecified]` is a value, and a blank cell is not
 
 In a column that takes several vocabulary values, a cell reading `[unspecified]` is stored as the
@@ -225,22 +234,34 @@ there still reads as no value.
 ## A correction cell may carry the status label
 
 The nine correction columns (`corr_IS_flag` to `corr_HR_flag`) take a status key such as
-`present_corrected`, the shorthands `Yes`, `1` and `true`, or the published status label. The label
+`present-corrected`, the shorthands `Yes`, `1` and `true`, or the published status label. The label
 is read the way a vocabulary cell is, ignoring case, the square brackets and the spaces around
 them, so `[Present and corrected]`, `[Present and not corrected]`, `[Present not significant]` and
-`[not recognized]` store `present_corrected`, `present_not_corrected`,
-`present_not_significant` and `not_recognized`. The [quality scores](quality-scores.md) read these
+`[not recognized]` store `present-corrected`, `present-uncorrected`,
+`present-insignificant` and `unrecognized`. The [quality scores](quality-scores.md) read these
 statuses to write the perturbation flags.
 
-A label the correction does not accept, such as `[Present not significant]` on the temperature
-correction, and a cell that matches nothing, both store no status: the correction row is written
-with an empty status, which means "unspecified". An explicit `-` or `[unspecified]` in the cell
+Each correction accepts only the statuses of its own collection in the `heat-flow-correction`
+vocabulary: the in-situ flag takes `considered-p`, `considered-T`, `considered-pT` and
+`not-considered`, the temperature flag takes `corrected`, `drift-corrected`, `tilt-corrected` and
+`uncorrected`, and each of the seven effects takes `present-corrected`, `present-uncorrected`,
+`present-insignificant` and `unrecognized`. A status the correction does not accept, such as
+`[Present not significant]` on the temperature correction, and a cell that matches nothing, both
+store no status: the correction row is written with an empty status, which means "unspecified".
+The shorthand `Yes` means `present-corrected`, so it is read only on the seven effects. An explicit `-` or `[unspecified]` in the cell
 stores no status as well. The export writes an empty status back as `-`, so a file that is imported
 and exported again reads the same. No file that imported before is refused now.
 
 Correction rows that were stored with `-` before the portal kept an empty status were changed to an
 empty status when the portal was upgraded. Importing the file again stores the status the cell
 says.
+
+## The bottom temperature method cannot be the surface
+
+`T_method_top` takes any temperature method, including `surface`. `T_method_bottom` takes any
+temperature method except `surface`, the members of the `top` and `bottom` collections of the
+`temperature-method` vocabulary. A file that gives `surface` for the bottom is refused with its row
+and column named, and the gradient's edit form refuses it the same way.
 
 ## Scores are calculated when the import ends
 
