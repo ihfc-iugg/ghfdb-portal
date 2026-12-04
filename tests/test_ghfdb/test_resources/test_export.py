@@ -616,7 +616,7 @@ class TestGHFDBExportRoundTrip:
                     "name": "Roundtrip Site",
                     "environment": "onshore-continental",
                     "explo_purpose": "Hydrocarbon",
-                    "q_method": "Boot-strapping method",
+                    "q_method": "Bootstrapping method",
                     "corr_is_flag": "-",
                     "corr_t_flag": "-",
                     "corr_s_flag": "-",
@@ -751,7 +751,7 @@ class TestGHFDBExportRoundTrip:
                     "name": "Roundtrip Site",
                     "environment": "onshore-continental",
                     "explo_purpose": "Hydrocarbon",
-                    "q_method": "Boot-strapping method",
+                    "q_method": "Bootstrapping method",
                 },
                 "numeric": {
                     "q": 70,

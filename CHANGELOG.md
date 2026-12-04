@@ -72,7 +72,15 @@ Releases before that used `<year>.<release>` and are recorded in the
   the former `outrigger_ewing` is `outrigger-ewing-corer`. A migration rewrites every stored
   address and correction status to the new identifier, and reverses. An upload that still writes
   the template's own tokens, such as `[LOGeq]`, reads the same terms as before.
-- Each correction flag takes only the statuses of its own collection in the `heat-flow-corrections`
+- The portal follows the singular vocabulary names of the IHFC vocabularies. Eight vocabularies
+  moved, and the address of each of their concepts with them: `conductivity-condition`,
+  `conductivity-method`, `conductivity-source`, `exploration-method`, `geographic-environment`,
+  `heat-flow-correction`, `heat-flow-probe` and `temperature-correction`. The heat-flow method
+  `bootstrap` is now `bootstrapping`, labelled "Bootstrapping method". A migration moves every
+  stored address, and the loaded vocabularies, to the new names, and reverses.
+- An upload reads a vocabulary cell by the concept's alternative labels too, so the template's
+  `[Boot-strapping method]` still reads as the bootstrapping method.
+- Each correction flag takes only the statuses of its own collection in the `heat-flow-correction`
   vocabulary, on the model, in the edit form and in an upload. The in-situ flag takes
   `considered-p`, `considered-T`, `considered-pT` and `not-considered`. The temperature flag takes
   `corrected`, `drift-corrected`, `tilt-corrected` and `uncorrected`, so a tilt-corrected

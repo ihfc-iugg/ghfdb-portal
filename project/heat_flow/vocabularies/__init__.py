@@ -31,20 +31,20 @@ def ihfc_vocabulary(slug: str) -> Vocabulary:
 
 
 HEAT_FLOW_METHOD = ihfc_vocabulary("heat-flow-method")
-PROBE_TYPE = ihfc_vocabulary("heat-flow-probes")
-GEOGRAPHIC_ENVIRONMENT = ihfc_vocabulary("geographic-environments")
-EXPLORATION_METHOD = ihfc_vocabulary("exploration-methods")
+PROBE_TYPE = ihfc_vocabulary("heat-flow-probe")
+GEOGRAPHIC_ENVIRONMENT = ihfc_vocabulary("geographic-environment")
+EXPLORATION_METHOD = ihfc_vocabulary("exploration-method")
 EXPLORATION_PURPOSE = ihfc_vocabulary("exploration-purpose")
 TEMPERATURE_METHOD = ihfc_vocabulary("temperature-method")
-TEMPERATURE_CORRECTION = ihfc_vocabulary("temperature-corrections")
-CONDUCTIVITY_SOURCE = ihfc_vocabulary("conductivity-sources")
-CONDUCTIVITY_METHOD = ihfc_vocabulary("conductivity-methods")
+TEMPERATURE_CORRECTION = ihfc_vocabulary("temperature-correction")
+CONDUCTIVITY_SOURCE = ihfc_vocabulary("conductivity-source")
+CONDUCTIVITY_METHOD = ihfc_vocabulary("conductivity-method")
 CONDUCTIVITY_LOCATION = ihfc_vocabulary("conductivity-location")
 CONDUCTIVITY_SATURATION = ihfc_vocabulary("conductivity-saturation")
-CONDUCTIVITY_PT_CONDITIONS = ihfc_vocabulary("conductivity-conditions")
+CONDUCTIVITY_PT_CONDITIONS = ihfc_vocabulary("conductivity-condition")
 CONDUCTIVITY_STRATEGY = ihfc_vocabulary("conductivity-strategy")
 CONDUCTIVITY_PT_FUNCTION = ihfc_vocabulary("conductivity-pt-function")
-HEAT_FLOW_CORRECTION = ihfc_vocabulary("heat-flow-corrections")
+HEAT_FLOW_CORRECTION = ihfc_vocabulary("heat-flow-correction")
 
 #: The identifier of the concept a vocabulary offers for a value nobody recorded.
 UNSPECIFIED = "unspecified"
@@ -150,27 +150,37 @@ def normalize_vocab_token(raw: str) -> str:
 def lookup(vocabulary: Vocabulary, collection: str | None = None) -> dict[str, Record]:
     """Map every name of a vocabulary's concepts, in lower case, to the concept.
 
-    A concept is known by its label, its identifier and the hidden labels the upload
-    template writes for it. A label or an identifier outranks a hidden label that
-    happens to spell the same.
+    A concept is known by its label, its identifier, its alternative labels and the
+    hidden labels the upload template writes for it. An alternative label keeps a
+    spelling the vocabulary has since changed, such as "Boot-strapping method". A label
+    or an identifier outranks a hidden label that happens to spell the same, and a
+    hidden label outranks an alternative label.
 
     Args:
         vocabulary: The vocabulary.
         collection: The address of one of its collections, to name only the members.
 
     Returns:
-        The concepts by lowercased hidden label, label and identifier.
+        The concepts by each of their names in lower case.
     """
     found = list(concepts(vocabulary, collection))
-    by_hidden = {
-        normalize_vocab_token(entry["@value"]): concept
-        for concept in found
-        for entry in concept.values("skos:hiddenLabel")
-        if "@value" in entry
-    }
+
+    def by(predicate: str) -> dict[str, Record]:
+        return {
+            normalize_vocab_token(entry["@value"]): concept
+            for concept in found
+            for entry in concept.values(predicate)
+            if "@value" in entry
+        }
+
     by_label = {concept.display_label().lower(): concept for concept in found}
     by_identifier = {identifier(concept).lower(): concept for concept in found}
-    return {**by_hidden, **by_label, **by_identifier}
+    return {
+        **by("skos:altLabel"),
+        **by("skos:hiddenLabel"),
+        **by_label,
+        **by_identifier,
+    }
 
 
 def slug(vocabulary: Vocabulary) -> str:
@@ -180,7 +190,7 @@ def slug(vocabulary: Vocabulary) -> str:
         vocabulary: The vocabulary.
 
     Returns:
-        The slug, such as ``geographic-environments``.
+        The slug, such as ``geographic-environment``.
     """
     return vocabulary.uri.rstrip("/").rsplit("/", 1)[-1]
 

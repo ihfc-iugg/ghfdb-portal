@@ -361,7 +361,7 @@ A `ParentHeatFlow` aggregates multiple `HeatFlow` children. Each child has an `i
 **StatusChoices**: present-corrected, present-uncorrected, present-insignificant, unrecognized, considered-p, considered-T, considered-pT, not-considered, tilt-corrected, drift-corrected, uncorrected, corrected
 
 **Valid status per correction type** (enforced in `save()`): each type takes the statuses of its own
-collection in the IHFC `heat-flow-corrections` vocabulary.
+collection in the IHFC `heat-flow-correction` vocabulary.
 
 | CorrectionType | Collection | Valid StatusChoices |
 |----------------|------------|--------------------|

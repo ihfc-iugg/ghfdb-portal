@@ -208,6 +208,15 @@ a concept for but the sheet does not list is still accepted. The two are expecte
 time to time; when they do, the portal's concepts are what matters, not the copy of the sheet
 travelling with the file.
 
+## A vocabulary cell may name a concept in several ways
+
+A vocabulary cell is matched against each concept's label, its identifier, the hidden labels
+the template writes for it and its alternative labels, ignoring case, the square brackets and
+the spaces around them. An alternative label keeps a spelling the vocabulary has since changed,
+so `[Boot-strapping method]`, the template's spelling, still reads as the heat-flow method now
+labelled "Bootstrapping method", identifier `bootstrapping`. Where two concepts share a name, a
+label or an identifier wins over a hidden label, and a hidden label over an alternative label.
+
 ## A cell reading `[unspecified]` is a value, and a blank cell is not
 
 In a column that takes several vocabulary values, a cell reading `[unspecified]` is stored as the
@@ -232,7 +241,7 @@ them, so `[Present and corrected]`, `[Present and not corrected]`, `[Present not
 `present-insignificant` and `unrecognized`. The [quality scores](quality-scores.md) read these
 statuses to write the perturbation flags.
 
-Each correction accepts only the statuses of its own collection in the `heat-flow-corrections`
+Each correction accepts only the statuses of its own collection in the `heat-flow-correction`
 vocabulary: the in-situ flag takes `considered-p`, `considered-T`, `considered-pT` and
 `not-considered`, the temperature flag takes `corrected`, `drift-corrected`, `tilt-corrected` and
 `uncorrected`, and each of the seven effects takes `present-corrected`, `present-uncorrected`,

@@ -94,6 +94,9 @@ class TestTheVocabulariesCarryWhatTheTemplateOffers:
             ("CONDUCTIVITY_PT_FUNCTION", "pT - Hyndman et al. (1974)"),
             ("CONDUCTIVITY_METHOD", "Probe - continuous heating technique"),
             ("PROBE_TYPE", "Outrigger probe (Hybrid Lister) HyLO"),
+            # The vocabulary now spells it "Bootstrapping method" and keeps the
+            # template's spelling as an alternative label.
+            ("HEAT_FLOW_METHOD", "Boot-strapping method"),
         ],
     )
     def test_the_template_value_resolves(self, db, vocabulary_name, label):
@@ -107,7 +110,11 @@ class TestTheVocabulariesCarryWhatTheTemplateOffers:
             for concept in vocabularies.concepts(vocabulary)
             for name in (
                 concept.display_label(),
-                *(entry["@value"] for entry in concept.values("skos:hiddenLabel")),
+                *(
+                    entry["@value"]
+                    for predicate in ("skos:altLabel", "skos:hiddenLabel")
+                    for entry in concept.values(predicate)
+                ),
             )
         }
         assert label.lower() in stored

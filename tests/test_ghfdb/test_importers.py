@@ -689,10 +689,16 @@ class TestControlledVocabularyDecides:
         rows = list(ws.iter_rows(values_only=True))
         header = rows[0]
         idx = header.index("Thermal conductivity pT assumed function")
+        # Every value the official sheet lists now names a concept, by its label or by
+        # an alternative label, so the sheet is given one more function, as a later
+        # template might list one the vocabulary does not hold yet.
+        ws.cell(row=len(rows) + 1, column=idx + 1, value="T - Nobody (2099)")
+        rows = list(ws.iter_rows(values_only=True))
         sheet_values = {
             normalize_vocab_token(cell) for cell in (r[idx] for r in rows[2:]) if cell
         }
-        # Every name the portal resolves to a concept: label, identifier, hidden label.
+        # Every name the portal resolves to a concept: label, identifier, hidden and
+        # alternative label.
         portal_labels = set(vocabularies.lookup(vocabularies.CONDUCTIVITY_PT_FUNCTION))
         only_on_sheet = sorted(sheet_values - portal_labels)
         assert only_on_sheet, (

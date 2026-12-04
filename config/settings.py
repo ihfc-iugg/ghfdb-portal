@@ -33,8 +33,8 @@ CONTROLLED_VOCABULARIES = {
 }
 # The IHFC vocabulary of correction statuses is read by the correction flags, which name
 # no concept field of their own, so it is declared here to be loaded with the others.
-CONTROLLED_VOCABULARIES["heat-flow-corrections"] = {
-    "source": "https://w3id.org/ihfc-iugg/vocabularies/heat-flow-corrections.ttl"
+CONTROLLED_VOCABULARIES["heat-flow-correction"] = {
+    "source": "https://w3id.org/ihfc-iugg/vocabularies/heat-flow-correction.ttl"
 }
 
 CSRF_TRUSTED_ORIGINS = [

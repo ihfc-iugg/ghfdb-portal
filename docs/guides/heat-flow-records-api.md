@@ -27,8 +27,8 @@ the vocabulary it belongs to:
 "environment": {
   "name": "onshore-continental",
   "label": "Onshore (continental)",
-  "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environments/onshore-continental",
-  "vocabulary": "geographic-environments"
+  "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environment/onshore-continental",
+  "vocabulary": "geographic-environment"
 }
 ```
 
@@ -161,14 +161,14 @@ GET /api/v1/samples/heat-flow-sites/
       "environment": {
         "name": "onshore-continental",
         "label": "Onshore (continental)",
-        "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environments/onshore-continental",
-        "vocabulary": "geographic-environments"
+        "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environment/onshore-continental",
+        "vocabulary": "geographic-environment"
       },
       "explo_method": {
         "name": "drilling-clustering",
         "label": "Drilling-Clustering",
-        "uri": "https://w3id.org/ihfc-iugg/vocabularies/exploration-methods/drilling-clustering",
-        "vocabulary": "exploration-methods"
+        "uri": "https://w3id.org/ihfc-iugg/vocabularies/exploration-method/drilling-clustering",
+        "vocabulary": "exploration-method"
       },
       "explo_purpose": [],
       "lithology": [],
@@ -245,8 +245,8 @@ GET /api/v1/samples/heat-flow-sites/sJkWMuWMhnS9i846rJtWrHN/
   "environment": {
     "name": "onshore-continental",
     "label": "Onshore (continental)",
-    "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environments/onshore-continental",
-    "vocabulary": "geographic-environments"
+    "uri": "https://w3id.org/ihfc-iugg/vocabularies/geographic-environment/onshore-continental",
+    "vocabulary": "geographic-environment"
   },
   "explo_method": null,
   "explo_purpose": [],
@@ -760,8 +760,8 @@ GET /api/v1/samples/depth-intervals/sAvai23dHxcyhKwmMz4sMZU/
       {
         "name": "outrigger-hybrid-lister",
         "label": "Outrigger probe (Hybrid Lister) HyLO",
-        "uri": "https://w3id.org/ihfc-iugg/vocabularies/heat-flow-probes/outrigger-hybrid-lister",
-        "vocabulary": "heat-flow-probes"
+        "uri": "https://w3id.org/ihfc-iugg/vocabularies/heat-flow-probe/outrigger-hybrid-lister",
+        "vocabulary": "heat-flow-probe"
       }
     ],
     "length": 4.5,
@@ -962,8 +962,8 @@ GET /api/v1/measurements/thermal-conductivities/
         {
           "name": "assumed-from-literature",
           "label": "Assumed from literature",
-          "uri": "https://w3id.org/ihfc-iugg/vocabularies/conductivity-sources/assumed-from-literature",
-          "vocabulary": "conductivity-sources"
+          "uri": "https://w3id.org/ihfc-iugg/vocabularies/conductivity-source/assumed-from-literature",
+          "vocabulary": "conductivity-source"
         }
       ],
       "saturation": [],

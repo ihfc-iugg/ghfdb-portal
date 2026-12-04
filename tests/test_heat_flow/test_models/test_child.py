@@ -396,7 +396,7 @@ class TestHeatFlowCorrection:
         self, child_fixture, correction_type, status
     ):
         # FS-001 FR-021: each flag takes the statuses of its own collection of the
-        # heat-flow-corrections vocabulary and no others.
+        # heat-flow-correction vocabulary and no others.
         from heat_flow.models import HeatFlowCorrection
 
         with pytest.raises(ValidationError):

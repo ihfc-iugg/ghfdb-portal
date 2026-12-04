@@ -160,17 +160,44 @@ class TestMigrationsApplyToAnEmptyDatabase:
         )
 
 
+def historical_apps(migration):
+    """Return the apps as they stood once *migration* of ``heat_flow`` had applied.
+
+    A data migration reads its fields, and the vocabularies they name, from that state
+    rather than from the models as they are now.
+    """
+    from django.db import connection
+    from django.db.migrations.loader import MigrationLoader
+
+    # The suite runs with --nomigrations, which hides the real migration modules.
+    with override_settings(MIGRATION_MODULES={}):
+        loader = MigrationLoader(connection)
+        return loader.project_state(("heat_flow", migration)).apps
+
+
 class TestIhfcIdentifierMigration:
     # The published vocabularies renamed their concepts, so every stored address and
     # every stored correction status has to follow. The test database holds the
     # published concepts, so each test first turns the few concepts it uses back into
     # the ones the release before held, then stores data under those names.
 
-    MODULE = "project.heat_flow.migrations.0009_rename_ihfc_concept_identifiers"
+    NAME = "0009_rename_ihfc_concept_identifiers"
+    MODULE = f"project.heat_flow.migrations.{NAME}"
 
-    ONSHORE_MARINE = ("geographic-environments", "onshore_marine", "onshore-lake-river")
-    LOG_EQUILIBRIUM = ("temperature-method", "LOGeq", "log-equilibrium")
-    HT_FT = ("temperature-method", "HT_FT", "HT-FT-equilibrium")
+    # (vocabulary slug then, old identifier, new identifier, vocabulary slug now)
+    ONSHORE_MARINE = (
+        "geographic-environments",
+        "onshore_marine",
+        "onshore-lake-river",
+        "geographic-environment",
+    )
+    LOG_EQUILIBRIUM = (
+        "temperature-method",
+        "LOGeq",
+        "log-equilibrium",
+        "temperature-method",
+    )
+    HT_FT = ("temperature-method", "HT_FT", "HT-FT-equilibrium", "temperature-method")
 
     @staticmethod
     def address(slug, identifier):
@@ -182,15 +209,14 @@ class TestIhfcIdentifierMigration:
         """Turn the named published concepts back into the ones held before."""
         from controlled_vocabularies.models import Record
 
-        for slug, old, new in renamed:
-            Record.objects.filter(uri=self.address(slug, new)).update(
+        for slug, old, new, published in renamed:
+            Record.objects.filter(uri=self.address(published, new)).update(
                 uri=self.address(slug, old), slug=old
             )
 
     def migrate(self, direction="forwards"):
-        from django.apps import apps
-
-        getattr(importlib.import_module(self.MODULE), direction)(apps, None)
+        module = importlib.import_module(self.MODULE)
+        getattr(module, direction)(historical_apps(self.NAME), None)
 
     @pytest.mark.django_db
     def test_a_stored_single_valued_address_is_rewritten(self):
@@ -292,18 +318,20 @@ class TestIhfcIdentifierMigration:
     def test_the_old_concept_is_dropped_when_the_new_release_is_already_loaded(self):
         from controlled_vocabularies.models import Record
 
+        new_address = self.address("geographic-environments", "onshore-lake-river")
         new = Record.objects.get(
-            uri=self.address("geographic-environments", "onshore-lake-river")
+            uri=self.address("geographic-environment", "onshore-lake-river")
         )
         self.release_before(self.ONSHORE_MARINE)
         new.pk = None
+        new.uri = new_address
         new.save()
 
         self.migrate()
 
         old_address = self.address("geographic-environments", "onshore_marine")
         assert not Record.objects.filter(uri=old_address).exists()
-        assert Record.objects.filter(uri=new.uri).count() == 1
+        assert Record.objects.filter(uri=new_address).count() == 1
 
     @pytest.mark.django_db
     def test_reversing_restores_the_addresses_the_release_before_held(self):
@@ -313,6 +341,179 @@ class TestIhfcIdentifierMigration:
 
         self.release_before(self.ONSHORE_MARINE)
         old_address = self.address("geographic-environments", "onshore_marine")
+        site = HeatFlowSiteFactory(environment_id=old_address, explo_purpose=[])
+        self.migrate()
+
+        self.migrate("backwards")
+
+        assert HeatFlowSite.objects.get(pk=site.pk).environment_id == old_address
+
+
+class TestSingularVocabularyNameMigration:
+    # The published vocabularies made every vocabulary name singular, which moves the
+    # address of each of their concepts, and renamed the bootstrap heat-flow method. The
+    # test database holds the published vocabularies, so each test first moves the
+    # vocabulary it uses back to the address the release before held.
+
+    NAME = "0010_singular_vocabulary_names"
+    MODULE = f"project.heat_flow.migrations.{NAME}"
+
+    @staticmethod
+    def address(*parts):
+        from heat_flow.vocabularies import IHFC
+
+        return "/".join((IHFC, *parts))
+
+    def release_before(self, old, new):
+        """Move the published vocabulary *new*, and its records, back to *old*."""
+        from controlled_vocabularies.models import ConceptScheme, Record
+
+        ConceptScheme.objects.filter(uri=self.address(new)).update(
+            uri=self.address(old), slug=old
+        )
+        for record in Record.objects.filter(uri__startswith=f"{self.address(new)}/"):
+            moved = self.address(old, record.uri.rsplit("/", 1)[-1])
+            Record.objects.filter(pk=record.pk).update(uri=moved)
+
+    def migrate(self, direction="forwards"):
+        module = importlib.import_module(self.MODULE)
+        getattr(module, direction)(historical_apps(self.NAME), None)
+
+    @pytest.mark.django_db
+    def test_a_stored_single_valued_address_moves_to_the_singular_name(self):
+        from heat_flow.models import HeatFlowSite
+
+        from tests.factories import HeatFlowSiteFactory
+
+        self.release_before("geographic-environments", "geographic-environment")
+        site = HeatFlowSiteFactory(
+            environment_id=self.address(
+                "geographic-environments", "onshore-continental"
+            ),
+            explo_purpose=[],
+        )
+
+        self.migrate()
+
+        stored = HeatFlowSite.objects.get(pk=site.pk).environment_id
+        assert stored == self.address("geographic-environment", "onshore-continental")
+
+    @pytest.mark.django_db
+    def test_stored_many_valued_addresses_move_to_the_singular_name(self):
+        from controlled_vocabularies.models import Record
+
+        from tests.factories import ThermalGradientFactory
+
+        self.release_before("temperature-corrections", "temperature-correction")
+        old = Record.objects.filter(
+            uri__in=[
+                self.address("temperature-corrections", "horner-plot"),
+                self.address("temperature-corrections", "AAPG"),
+            ]
+        )
+        gradient = ThermalGradientFactory(
+            method_top=[], method_bottom=[], correction_top=[], correction_bottom=[]
+        )
+        # Written through the join table, since setting the field checks each concept
+        # against the vocabulary the field names now.
+        field = type(gradient)._meta.get_field("correction_top")
+        field.remote_field.through.objects.bulk_create(
+            field.remote_field.through(
+                **{
+                    f"{field.m2m_field_name()}_id": gradient.pk,
+                    f"{field.m2m_reverse_field_name()}_id": concept.uri,
+                }
+            )
+            for concept in old
+        )
+
+        self.migrate()
+
+        assert set(gradient.correction_top.values_list("uri", flat=True)) == {
+            self.address("temperature-correction", "horner-plot"),
+            self.address("temperature-correction", "AAPG"),
+        }
+
+    @pytest.mark.django_db
+    def test_a_stored_bootstrap_method_becomes_bootstrapping(self):
+        from controlled_vocabularies.models import Record
+
+        from tests.factories import HeatFlowFactory
+
+        Record.objects.filter(
+            uri=self.address("heat-flow-method", "bootstrapping")
+        ).update(uri=self.address("heat-flow-method", "bootstrap"), slug="bootstrap")
+        determination = HeatFlowFactory(
+            method=Record.objects.filter(
+                uri=self.address("heat-flow-method", "bootstrap")
+            )
+        )
+
+        self.migrate()
+
+        assert list(determination.method.values_list("uri", flat=True)) == [
+            self.address("heat-flow-method", "bootstrapping")
+        ]
+
+    @pytest.mark.django_db
+    def test_the_old_vocabulary_moves_when_the_new_one_is_not_loaded(self):
+        # The portal migrates before it loads the vocabularies, so the vocabulary at its
+        # new address does not exist yet when a row is pointed at it.
+        from controlled_vocabularies.models import ConceptScheme, Record
+
+        self.release_before("heat-flow-probes", "heat-flow-probe")
+
+        self.migrate()
+
+        scheme = ConceptScheme.objects.get(uri=self.address("heat-flow-probe"))
+        assert scheme.slug == "heat-flow-probe"
+        assert not ConceptScheme.objects.filter(
+            uri=self.address("heat-flow-probes")
+        ).exists()
+        assert (
+            Record.objects.get(uri=self.address("heat-flow-probe", "violin-bow")).scheme
+            == scheme
+        )
+        assert not Record.objects.filter(
+            uri__startswith=f"{self.address('heat-flow-probes')}/"
+        ).exists()
+
+    @pytest.mark.django_db
+    def test_the_old_vocabulary_is_dropped_when_the_new_one_is_already_loaded(self):
+        from controlled_vocabularies.models import ConceptScheme, Record
+
+        from tests.factories import HeatFlowSiteFactory
+
+        published = ConceptScheme.objects.get(uri=self.address("exploration-method"))
+        drilling = Record.objects.get(
+            uri=self.address("exploration-method", "drilling")
+        )
+        old = ConceptScheme.objects.create(
+            uri=self.address("exploration-methods"),
+            slug="exploration-methods",
+            data=published.data,
+        )
+        drilling.pk = None
+        drilling.uri = self.address("exploration-methods", "drilling")
+        drilling.scheme = old
+        drilling.save()
+        site = HeatFlowSiteFactory(explo_method_id=drilling.uri, explo_purpose=[])
+
+        self.migrate()
+
+        site.refresh_from_db()
+        assert site.explo_method_id == self.address("exploration-method", "drilling")
+        assert not ConceptScheme.objects.filter(pk=old.pk).exists()
+        assert not Record.objects.filter(uri=drilling.uri).exists()
+
+    @pytest.mark.django_db
+    def test_reversing_restores_the_addresses_the_release_before_held(self):
+        from heat_flow.models import HeatFlowSite
+
+        from tests.factories import HeatFlowSiteFactory
+
+        self.release_before("geographic-environments", "geographic-environment")
+        old_address = self.address("geographic-environments", "onshore-continental")
         site = HeatFlowSiteFactory(environment_id=old_address, explo_purpose=[])
         self.migrate()
 

@@ -275,7 +275,7 @@ top is refused by `HeatFlowInterval.clean` as a form error, and nothing is writt
 The child's form. Its nine correction fields are named `correction_<type>`, one for each member of
 `HeatFlowCorrection.CorrectionTypeChoices`. Each is a `ChoiceField` that offers an empty entry and
 the statuses `HeatFlowCorrection.valid_statuses` gives that type, which are the members of the
-type's collection in the IHFC `heat-flow-corrections` vocabulary. `thermal_gradient` and `thermal_conductivity` are FairDM `MeasurementChoiceField`s with
+type's collection in the IHFC `heat-flow-correction` vocabulary. `thermal_gradient` and `thermal_conductivity` are FairDM `MeasurementChoiceField`s with
 `scope="edit"`. They cannot be narrowed to an interval, so `clean_thermal_gradient` and
 `clean_thermal_conductivity` refuse a measurement whose interval is not the child's, with the code
 `other_interval`.

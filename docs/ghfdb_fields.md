@@ -112,7 +112,7 @@ Each flag is a separate `HeatFlowCorrection` record accessed via `heat_flow.corr
 
 ##### Valid status per disturbance type (FR-028)
 
-Each flag takes the statuses of its own collection in the IHFC `heat-flow-corrections`
+Each flag takes the statuses of its own collection in the IHFC `heat-flow-correction`
 vocabulary, and a status outside that collection is rejected when the correction is saved.
 `HeatFlowCorrection.valid_statuses` reads the collection, so the table follows the vocabulary:
 

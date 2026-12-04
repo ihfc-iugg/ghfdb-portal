@@ -500,7 +500,7 @@ class HeatFlowCorrection(django_models.Model):
             models.Index(fields=["status"]),
         ]
 
-    #: The collection of the heat-flow-corrections vocabulary each flag takes its
+    #: The collection of the heat-flow-correction vocabulary each flag takes its
     #: statuses from.
     STATUS_COLLECTIONS: dict[str, str] = {
         "IS": "in-situ",
@@ -522,7 +522,7 @@ class HeatFlowCorrection(django_models.Model):
             correction_type: One of ``CorrectionTypeChoices``.
 
         Returns:
-            The collection's address in the heat-flow-corrections vocabulary.
+            The collection's address in the heat-flow-correction vocabulary.
         """
         return vocabularies.term(
             vocabularies.HEAT_FLOW_CORRECTION, cls.STATUS_COLLECTIONS[correction_type]
