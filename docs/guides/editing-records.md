@@ -10,7 +10,7 @@ pieces the forms are built from.
 
 ## Correcting a site
 
-Open the site, choose **Edit details** from the Manage menu, change what is wrong and save. Anyone
+Open the site, press **Edit** in its header, change what is wrong and save. Anyone
 who may change the site's dataset may do this; no team role is needed. A save never changes who can
 see the site: a site in a dataset that has not been published stays hidden from everyone outside
 the dataset's team.
@@ -67,7 +67,7 @@ already has a bottom depth: the portal sets the bottom to the top plus the verti
 
 ## Correcting a depth interval
 
-Open the interval, choose **Edit details** from the Manage menu, change what is wrong and save. The
+Open the interval, press **Edit** in its header, change what is wrong and save. The
 same people may do this as for a site: anyone who may change the interval's dataset.
 
 The interval's form has these groups:
@@ -89,7 +89,7 @@ The interval's IGSN is not on this form. It is edited on FairDM's identifiers pa
 
 ## Correcting a child heat flow
 
-Open the child heat flow value, choose **Edit details** from the Manage menu, change what is wrong
+Open the child heat flow value, press **Edit** in its header, change what is wrong
 and save. The same people may do this as for a site: anyone who may change the child's dataset.
 
 The child's form has these groups:
@@ -127,7 +127,7 @@ saved. The same goes for one in a dataset you may not change.
 
 ## Correcting a thermal gradient
 
-Open the gradient, choose **Edit details** from the Manage menu, change what is wrong and save. The
+Open the gradient, press **Edit** in its header, change what is wrong and save. The
 same people may do this as for a site: anyone who may change the gradient's dataset.
 
 The gradient's form has these groups:
@@ -148,7 +148,7 @@ gradient, and then the parent's.
 
 ## Correcting an interval conductivity
 
-Open the conductivity, choose **Edit details** from the Manage menu, change what is wrong and save.
+Open the conductivity, press **Edit** in its header, change what is wrong and save.
 The same people may do this as for a site: anyone who may change the conductivity's dataset.
 
 The conductivity's form has these groups:
@@ -166,7 +166,7 @@ score of each child heat flow calculated from it, and then the parent's.
 
 ## Correcting a parent heat flow
 
-Open the parent heat flow value, choose **Edit details** from the Manage menu, change what is wrong
+Open the parent heat flow value, press **Edit** in its header, change what is wrong
 and save. The same people may do this as for a site: anyone who may change the parent's dataset.
 
 The parent's form carries:
