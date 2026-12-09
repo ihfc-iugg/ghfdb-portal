@@ -7,7 +7,8 @@ from django.db import migrations
 # The IHFC vocabularies made every vocabulary name singular, and the address of each of
 # their concepts moved with it: ``.../heat-flow-probes/violin-bow`` is now
 # ``.../heat-flow-probe/violin-bow``. The heat-flow method review then renamed one
-# concept, ``bootstrap``, to ``bootstrapping``. Every stored address has to follow.
+# concept, ``bootstrap``, to ``bootstrapping``, and the temperature correction review
+# renamed ``AAPG`` and ``uncorrected``. Every stored address has to follow.
 IHFC = "https://w3id.org/ihfc-iugg/vocabularies"
 
 # Old vocabulary slug -> new one. The other vocabularies were already singular.
@@ -25,6 +26,10 @@ VOCABULARY_SLUGS = {
 # Vocabulary slug -> old concept identifier -> new one.
 CONCEPT_IDENTIFIERS = {
     "heat-flow-method": {"bootstrap": "bootstrapping"},
+    "temperature-correction": {
+        "AAPG": "aapg-correction",
+        "uncorrected": "not-corrected",
+    },
 }
 
 
@@ -52,13 +57,19 @@ def renamer(slugs, identifiers):
         for old, new in renamed.items()
     }
 
-    def rename(address):
-        if address in concepts:
-            return concepts[address]
+    def move(address):
         for old, new in slugs.items():
             if address == f"{IHFC}/{old}" or address.startswith(f"{IHFC}/{old}/"):
                 return f"{IHFC}/{new}{address[len(f'{IHFC}/{old}'):]}"
-        return None
+        return address
+
+    def rename(address):
+        # The concepts are named under the singular vocabulary names, so a concept is
+        # renamed after its vocabulary moves going forwards, and before it going back.
+        new = concepts.get(address, address)
+        new = move(new)
+        new = concepts.get(new, new)
+        return None if new == address else new
 
     return rename
 
@@ -99,7 +110,9 @@ def rewrite_vocabularies(apps, slugs, rename):
             if Record.objects.filter(uri=moved).exclude(pk=record.pk).exists():
                 record.delete()
             else:
-                Record.objects.filter(pk=record.pk).update(uri=moved, scheme=new)
+                Record.objects.filter(pk=record.pk).update(
+                    uri=moved, slug=moved.rsplit("/", 1)[-1], scheme=new
+                )
         if new.pk != old.pk:
             old.delete()
     # A record's links name other records by address, so they follow too.
@@ -129,7 +142,7 @@ def migrate(apps, slugs, identifiers):
 
 
 def forwards(apps, schema_editor):
-    """Move stored addresses to the singular vocabulary names and the renamed concept."""
+    """Move stored addresses to the singular vocabulary names and the renamed concepts."""
     migrate(apps, VOCABULARY_SLUGS, CONCEPT_IDENTIFIERS)
 
 

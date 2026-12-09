@@ -214,7 +214,9 @@ A vocabulary cell is matched against each concept's label, its identifier, the h
 the template writes for it and its alternative labels, ignoring case, the square brackets and
 the spaces around them. An alternative label keeps a spelling the vocabulary has since changed,
 so `[Boot-strapping method]`, the template's spelling, still reads as the heat-flow method now
-labelled "Bootstrapping method", identifier `bootstrapping`. Where two concepts share a name, a
+labelled "Bootstrapping method", identifier `bootstrapping`. A hidden label keeps an identifier
+the vocabulary has since renamed, so `[AAPG]` reads as the temperature correction
+`aapg-correction`, and `[uncorrected]` as `not-corrected`. Where two concepts share a name, a
 label or an identifier wins over a hidden label, and a hidden label over an alternative label.
 
 ## A cell reading `[unspecified]` is a value, and a blank cell is not

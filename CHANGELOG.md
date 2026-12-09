@@ -76,8 +76,10 @@ Releases before that used `<year>.<release>` and are recorded in the
   moved, and the address of each of their concepts with them: `conductivity-condition`,
   `conductivity-method`, `conductivity-source`, `exploration-method`, `geographic-environment`,
   `heat-flow-correction`, `heat-flow-probe` and `temperature-correction`. The heat-flow method
-  `bootstrap` is now `bootstrapping`, labelled "Bootstrapping method". A migration moves every
-  stored address, and the loaded vocabularies, to the new names, and reverses.
+  `bootstrap` is now `bootstrapping`, labelled "Bootstrapping method". The temperature corrections
+  `AAPG` and `uncorrected` are now `aapg-correction` and `not-corrected`. A migration moves every
+  stored address, and the loaded vocabularies, to the new names, and reverses. An upload that
+  writes `[AAPG]`, `[uncorrected]` or `[not corrected]` reads the renamed correction.
 - An upload reads a vocabulary cell by the concept's alternative labels too, so the template's
   `[Boot-strapping method]` still reads as the bootstrapping method.
 - Each correction flag takes only the statuses of its own collection in the `heat-flow-correction`

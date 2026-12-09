@@ -351,9 +351,10 @@ class TestIhfcIdentifierMigration:
 
 class TestSingularVocabularyNameMigration:
     # The published vocabularies made every vocabulary name singular, which moves the
-    # address of each of their concepts, and renamed the bootstrap heat-flow method. The
-    # test database holds the published vocabularies, so each test first moves the
-    # vocabulary it uses back to the address the release before held.
+    # address of each of their concepts, renamed the bootstrap heat-flow method, and
+    # renamed the AAPG and uncorrected temperature corrections. The test database holds
+    # the published vocabularies, so each test first moves the vocabulary it uses back
+    # to the address the release before held.
 
     NAME = "0010_singular_vocabulary_names"
     MODULE = f"project.heat_flow.migrations.{NAME}"
@@ -364,16 +365,41 @@ class TestSingularVocabularyNameMigration:
 
         return "/".join((IHFC, *parts))
 
-    def release_before(self, old, new):
-        """Move the published vocabulary *new*, and its records, back to *old*."""
+    def release_before(self, old, new, identifiers=None):
+        """Move the published vocabulary *new*, and its records, back to *old*.
+
+        *identifiers* maps a concept's published identifier to the one it had before.
+        """
         from controlled_vocabularies.models import ConceptScheme, Record
 
+        identifiers = identifiers or {}
         ConceptScheme.objects.filter(uri=self.address(new)).update(
             uri=self.address(old), slug=old
         )
         for record in Record.objects.filter(uri__startswith=f"{self.address(new)}/"):
-            moved = self.address(old, record.uri.rsplit("/", 1)[-1])
-            Record.objects.filter(pk=record.pk).update(uri=moved)
+            published = record.uri.rsplit("/", 1)[-1]
+            before = identifiers.get(published, published)
+            Record.objects.filter(pk=record.pk).update(
+                uri=self.address(old, before), slug=before
+            )
+
+    @staticmethod
+    def store_corrections(gradient, addresses):
+        """Store *addresses* as the gradient's top correction methods.
+
+        Written through the join table, since setting the field checks each concept
+        against the vocabulary the field names now.
+        """
+        field = type(gradient)._meta.get_field("correction_top")
+        field.remote_field.through.objects.bulk_create(
+            field.remote_field.through(
+                **{
+                    f"{field.m2m_field_name()}_id": gradient.pk,
+                    f"{field.m2m_reverse_field_name()}_id": address,
+                }
+            )
+            for address in addresses
+        )
 
     def migrate(self, direction="forwards"):
         module = importlib.import_module(self.MODULE)
@@ -408,31 +434,102 @@ class TestSingularVocabularyNameMigration:
         old = Record.objects.filter(
             uri__in=[
                 self.address("temperature-corrections", "horner-plot"),
-                self.address("temperature-corrections", "AAPG"),
+                self.address("temperature-corrections", "cylinder-source"),
             ]
         )
         gradient = ThermalGradientFactory(
             method_top=[], method_bottom=[], correction_top=[], correction_bottom=[]
         )
-        # Written through the join table, since setting the field checks each concept
-        # against the vocabulary the field names now.
-        field = type(gradient)._meta.get_field("correction_top")
-        field.remote_field.through.objects.bulk_create(
-            field.remote_field.through(
-                **{
-                    f"{field.m2m_field_name()}_id": gradient.pk,
-                    f"{field.m2m_reverse_field_name()}_id": concept.uri,
-                }
-            )
-            for concept in old
-        )
+        self.store_corrections(gradient, [concept.uri for concept in old])
 
         self.migrate()
 
         assert set(gradient.correction_top.values_list("uri", flat=True)) == {
             self.address("temperature-correction", "horner-plot"),
-            self.address("temperature-correction", "AAPG"),
+            self.address("temperature-correction", "cylinder-source"),
         }
+
+    RENAMED_CORRECTIONS = {"aapg-correction": "AAPG", "not-corrected": "uncorrected"}
+
+    @pytest.mark.django_db
+    def test_stored_aapg_and_uncorrected_corrections_take_their_new_identifiers(self):
+        from tests.factories import ThermalGradientFactory
+
+        self.release_before(
+            "temperature-corrections",
+            "temperature-correction",
+            self.RENAMED_CORRECTIONS,
+        )
+        gradient = ThermalGradientFactory(
+            method_top=[], method_bottom=[], correction_top=[], correction_bottom=[]
+        )
+        self.store_corrections(
+            gradient,
+            [
+                self.address("temperature-corrections", "AAPG"),
+                self.address("temperature-corrections", "uncorrected"),
+            ],
+        )
+
+        self.migrate()
+
+        assert set(gradient.correction_top.values_list("uri", flat=True)) == {
+            self.address("temperature-correction", "aapg-correction"),
+            self.address("temperature-correction", "not-corrected"),
+        }
+
+    @pytest.mark.django_db
+    def test_corrections_already_under_the_singular_name_take_their_new_identifiers(
+        self,
+    ):
+        # A database that followed the singular names before the corrections were
+        # renamed holds the old identifiers under the new vocabulary name.
+        from controlled_vocabularies.models import Record
+
+        from tests.factories import ThermalGradientFactory
+
+        for new, old in self.RENAMED_CORRECTIONS.items():
+            Record.objects.filter(
+                uri=self.address("temperature-correction", new)
+            ).update(uri=self.address("temperature-correction", old), slug=old)
+        gradient = ThermalGradientFactory(
+            method_top=[], method_bottom=[], correction_top=[], correction_bottom=[]
+        )
+        self.store_corrections(
+            gradient, [self.address("temperature-correction", "AAPG")]
+        )
+
+        self.migrate()
+
+        assert list(gradient.correction_top.values_list("uri", flat=True)) == [
+            self.address("temperature-correction", "aapg-correction")
+        ]
+        assert not Record.objects.filter(
+            uri=self.address("temperature-correction", "AAPG")
+        ).exists()
+
+    @pytest.mark.django_db
+    def test_reversing_restores_the_corrections_the_release_before_held(self):
+        from tests.factories import ThermalGradientFactory
+
+        self.release_before(
+            "temperature-corrections",
+            "temperature-correction",
+            self.RENAMED_CORRECTIONS,
+        )
+        old = [
+            self.address("temperature-corrections", "AAPG"),
+            self.address("temperature-corrections", "uncorrected"),
+        ]
+        gradient = ThermalGradientFactory(
+            method_top=[], method_bottom=[], correction_top=[], correction_bottom=[]
+        )
+        self.store_corrections(gradient, old)
+        self.migrate()
+
+        self.migrate("backwards")
+
+        assert set(gradient.correction_top.values_list("uri", flat=True)) == set(old)
 
     @pytest.mark.django_db
     def test_a_stored_bootstrap_method_becomes_bootstrapping(self):

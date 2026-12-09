@@ -122,6 +122,29 @@ class TestTheVocabulariesCarryWhatTheTemplateOffers:
         # And the reader resolves it in the bracketed form a cell carries.
         assert MultiConceptWidget(vocabulary).clean(f"[{label}]", row={}).count() == 1
 
+    @pytest.mark.parametrize(
+        ("text", "identifier"),
+        [
+            ("[AAPG]", "aapg-correction"),
+            ("[uncorrected]", "not-corrected"),
+            ("[not corrected]", "not-corrected"),
+        ],
+    )
+    def test_a_renamed_temperature_correction_reads_by_its_old_name(
+        self, db, text, identifier
+    ):
+        # The vocabulary renamed AAPG and uncorrected, and keeps the old identifiers as
+        # hidden labels so files written before still read.
+        from heat_flow.vocabularies import TEMPERATURE_CORRECTION, term
+
+        from project.ghfdb.resources.widgets import MultiConceptWidget
+
+        read = MultiConceptWidget(TEMPERATURE_CORRECTION).clean(text, row={})
+
+        assert list(read.values_list("uri", flat=True)) == [
+            term(TEMPERATURE_CORRECTION, identifier)
+        ]
+
     def test_heat_flow_method_carries_an_unspecified_concept(self, db):
         # The 2026.03 template adds an explicit "Unspecified" option to its heat-flow
         # method dropdown.
