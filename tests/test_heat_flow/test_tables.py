@@ -12,9 +12,12 @@ from fairdm.factories import DatasetFactory
 from fairdm.utils.choices import Visibility
 
 from tests.factories import (
+    HeatFlowFactory,
     HeatFlowIntervalFactory,
     HeatFlowSiteFactory,
     IntervalConductivityFactory,
+    ParentHeatFlowFactory,
+    ThermalGradientFactory,
 )
 
 
@@ -132,3 +135,39 @@ class TestIntervalConductivityTable:
         assert coordinates(
             IntervalConductivityTable, IntervalConductivity.objects.all()
         ) == [("47.4", "8.5")]
+
+
+@pytest.mark.django_db
+class TestDatasetTabs:
+    # A dataset's Samples and Measurements tabs list each record type in that type's
+    # table. FairDM hands the table its rows wrapped to keep paging stable, rather than as
+    # a bare queryset, and every table must still render from them.
+
+    @pytest.fixture
+    def dataset(self):
+        dataset = DatasetFactory(visibility=Visibility.PUBLIC, published=True)
+        site = HeatFlowSiteFactory(dataset=dataset, location=Point(8.5, 47.4, srid=4326))
+        interval = HeatFlowIntervalFactory(dataset=dataset, site=site)
+        HeatFlowFactory(dataset=dataset, sample=interval)
+        ThermalGradientFactory(dataset=dataset, sample=interval)
+        IntervalConductivityFactory(dataset=dataset, sample=interval)
+        ParentHeatFlowFactory(dataset=dataset, sample=site)
+        return dataset
+
+    @pytest.mark.parametrize(
+        "tab, record_type",
+        [
+            ("samples", "heatflowsite"),
+            ("samples", "heatflowinterval"),
+            ("measurements", "heatflow"),
+            ("measurements", "thermalgradient"),
+            ("measurements", "intervalconductivity"),
+            ("measurements", "parentheatflow"),
+        ],
+    )
+    def test_each_record_type_lists_in_its_tab(self, client, dataset, tab, record_type):
+        url = f"{dataset.get_absolute_url()}{tab}/{record_type}/"
+
+        response = client.get(url, headers={"HX-Request": "true"})
+
+        assert response.status_code == 200
