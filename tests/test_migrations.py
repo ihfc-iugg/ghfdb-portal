@@ -402,8 +402,11 @@ class TestSingularVocabularyNameMigration:
         )
 
     def migrate(self, direction="forwards"):
+        from django.db import connection
+
         module = importlib.import_module(self.MODULE)
-        getattr(module, direction)(historical_apps(self.NAME), None)
+        with connection.schema_editor() as editor:
+            getattr(module, direction)(historical_apps(self.NAME), editor)
 
     @pytest.mark.django_db
     def test_a_stored_single_valued_address_moves_to_the_singular_name(self):
@@ -507,6 +510,34 @@ class TestSingularVocabularyNameMigration:
         assert not Record.objects.filter(
             uri=self.address("temperature-correction", "AAPG")
         ).exists()
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("direction", ["forwards", "backwards"])
+    def test_the_tables_can_be_altered_after_the_rewrite(self, direction):
+        # Going back, the migration's field changes alter these tables after the
+        # rewrite, in the same transaction. PostgreSQL refuses while the rewrite's
+        # foreign-key checks are still pending.
+        from django.db import connection
+
+        from tests.factories import HeatFlowSiteFactory
+
+        self.release_before("geographic-environments", "geographic-environment")
+        HeatFlowSiteFactory(
+            environment_id=self.address(
+                "geographic-environments", "onshore-continental"
+            ),
+            explo_purpose=[],
+        )
+        if direction == "backwards":
+            self.migrate()
+
+        self.migrate(direction)
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "ALTER TABLE heat_flow_heatflowsite"
+                " ALTER COLUMN environment_id DROP DEFAULT"
+            )
 
     @pytest.mark.django_db
     def test_reversing_restores_the_corrections_the_release_before_held(self):

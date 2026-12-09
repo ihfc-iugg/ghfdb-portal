@@ -134,22 +134,29 @@ def rename_concepts(apps, identifiers):
                 held.update(uri=f"{IHFC}/{slug}/{new}", slug=new)
 
 
-def migrate(apps, slugs, identifiers):
+def migrate(apps, schema_editor, slugs, identifiers):
     rename = renamer(slugs, identifiers)
     rewrite_columns(apps, rename)
     rewrite_vocabularies(apps, slugs, rename)
     rename_concepts(apps, identifiers)
+    # Going back, the field changes alter these tables after the rewrite, in the same
+    # transaction. PostgreSQL refuses while the rewrite's foreign-key checks are
+    # pending, so they are run now, and later ones are deferred again as Django expects.
+    if schema_editor.connection.vendor == "postgresql":
+        schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        schema_editor.execute("SET CONSTRAINTS ALL DEFERRED")
 
 
 def forwards(apps, schema_editor):
     """Move stored addresses to the singular vocabulary names and the renamed concepts."""
-    migrate(apps, VOCABULARY_SLUGS, CONCEPT_IDENTIFIERS)
+    migrate(apps, schema_editor, VOCABULARY_SLUGS, CONCEPT_IDENTIFIERS)
 
 
 def backwards(apps, schema_editor):
     """Restore the addresses the release before published."""
     migrate(
         apps,
+        schema_editor,
         {new: old for old, new in VOCABULARY_SLUGS.items()},
         {
             slug: {new: old for old, new in renamed.items()}
