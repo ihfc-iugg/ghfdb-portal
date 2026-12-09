@@ -7,7 +7,6 @@ from easy_icons import icon
 from fairdm.menus import AppMenu
 from review.menus import (
     assessment_entry,
-    assessment_group,
     awaiting_decision_entry,
 )
 from review.states import States
@@ -16,22 +15,31 @@ from tests.factories import ReviewFactory
 
 
 @pytest.mark.review
-class TestAssessmentGroupPlacement:
-    # The entry sits under a heading of its own, immediately before Community, rather
-    # than appended to the end of the navigation where it fell under whichever heading
-    # came last.
+class TestAssessmentEntryPlacement:
+    # The entries close the framework's Community section rather than taking a
+    # heading of their own: People, Organizations, Team, then Data Assessment.
 
-    def test_both_entries_sit_under_the_data_assessment_heading(self):
-        assert assessment_entry.parent is assessment_group
-        assert awaiting_decision_entry.parent is assessment_group
-
-    def test_the_heading_comes_directly_before_community(self):
+    def test_both_entries_sit_under_community(self):
         community = AppMenu.get("Community", maxlevel=1)
-        children = list(AppMenu.children)
 
-        assert children.index(assessment_group) == children.index(community) - 1
+        assert assessment_entry.parent is community
+        assert awaiting_decision_entry.parent is community
 
-    def test_the_entry_carries_a_label_and_an_icon_that_draws(self):
+    def test_data_assessment_comes_directly_after_team(self):
+        community = AppMenu.get("Community", maxlevel=1)
+        names = [child.name for child in community.children]
+
+        assert names.index(assessment_entry.name) == names.index("Team") + 1
+        assert names.index(awaiting_decision_entry.name) == names.index("Team") + 2
+        assert names[-2:] == [assessment_entry.name, awaiting_decision_entry.name]
+
+    def test_there_is_no_data_assessment_heading(self):
+        assert AppMenu.get("Data Assessment", maxlevel=1) is None
+
+    def test_the_entry_reads_data_assessment_in_the_singular(self):
+        assert assessment_entry.extra_context["label"] == "Data Assessment"
+
+    def test_the_entry_carries_an_icon_that_draws(self):
         assert icon(assessment_entry.extra_context["icon"])
 
 

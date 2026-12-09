@@ -1,7 +1,8 @@
 """The assessment workflow's navigation entries (FS-005 plan.md "Notification").
 
-Two entries under one heading. The first leads to the assessments and is
-shown to everyone, because the page it leads to is public. The second is a
+Two entries at the end of the framework's Community section, after Team. The first
+leads to the assessments and is shown to everyone, because the page it leads to is
+public. The second is a
 Data Curator's alone: it carries the count of assessments waiting on a
 decision and leads to the list narrowed to them, which is what the decision
 queue used to need a page of its own for.
@@ -67,7 +68,7 @@ def narrowed_to_awaiting_decision(request, *args, **kwargs):
 assessment_entry = MenuItem(
     name="assessments",
     view_name="review-list",
-    extra_context={"label": _("Data Assessments"), "icon": "verified"},
+    extra_context={"label": _("Data Assessment"), "icon": "verified"},
 )
 
 awaiting_decision_entry = AwaitingDecisionMenuItem(
@@ -76,32 +77,6 @@ awaiting_decision_entry = AwaitingDecisionMenuItem(
     extra_context={"label": _("Awaiting a decision"), "icon": "pending"},
 )
 
-#: The section the entry sits in. A heading of its own rather than an entry
-#: appended to the end of the navigation, which filed it under whichever
-#: heading happened to be last.
-#:
-#: A plain parent item, the same shape the framework's own Community and
-#: Documentation headings take: the sidebar draws a parent as a section
-#: heading unless its context marks it collapsible, and its name is the
-#: heading text.
-assessment_group = MenuItem(
-    _("Data Assessment"), children=[assessment_entry, awaiting_decision_entry]
-)
-
-
-def position_of(menu, name):
-    """Where the child called *name* sits among *menu*'s direct children.
-
-    Looked up rather than written down as a number: the navigation is
-    assembled from the framework's own entries and this project's, so the
-    index any one of them lands at depends on what else has been added by the
-    time this module is imported. Falls back to the end when the framework no
-    longer ships that entry, which puts the group in the position it held
-    before rather than raising on a page that has nothing to do with it.
-    """
-    match = menu.get(name, maxlevel=1)
-    children = list(menu.children)
-    return children.index(match) if match in children else len(children)
-
-
-AppMenu.insert(assessment_group, position=position_of(AppMenu, "Community"))
+# The entries close the framework's Community section, after Team, rather than
+# taking a heading of their own.
+AppMenu.get("Community", maxlevel=1).extend([assessment_entry, awaiting_decision_entry])
