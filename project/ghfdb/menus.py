@@ -2,7 +2,7 @@
 
 from django.utils.translation import gettext_lazy as _
 from fairdm.menus import AppMenu
-from flex_menu import Menu, MenuItem
+from flex_menu import MenuItem
 from mvp.menus import MenuCollapse
 
 AppMenu.insert(
@@ -25,9 +25,9 @@ AppMenu.insert(
     position=1,
 )
 
-LearnMoreMenu = Menu(
-    name=_("Learn More"),
-    children=[
+# The portal's links go under FairDM's Resources group, after its "Install the app".
+AppMenu.get("Resources", maxlevel=1).extend(
+    [
         MenuItem(
             name=_("GitHub Repository"),
             url="https://github.com/ihfc-iugg/ghfdb-portal",
@@ -48,8 +48,5 @@ LearnMoreMenu = Menu(
             url="https://ihfc-iugg.com/",
             extra_context={"icon": "ihfc"},
         ),
-    ],
+    ]
 )
-
-
-AppMenu.append(LearnMoreMenu)

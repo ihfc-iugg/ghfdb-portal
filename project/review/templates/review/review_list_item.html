@@ -1,5 +1,5 @@
 {% load i18n %}
-<c-mvp.card.wrapper class="h-full">
+<c-card class="h-full">
   <div class="card-body gap-2">
     <div>
       <c-badge text="{{ review.get_state_display }}"
@@ -35,4 +35,4 @@
       {% trans "Uploaded by" %} {{ review.uploaded_by|default:_("Unknown") }}
     </c-mvp.text>
   </div>
-</c-mvp.card.wrapper>
+</c-card>

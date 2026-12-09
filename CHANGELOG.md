@@ -63,6 +63,18 @@ Releases before that used `<year>.<release>` and are recorded in the
 
 ### Changed
 
+- The portal runs on FairDM 0.9.0, which brings django-mvp 0.45, django-mvp-forms 0.11 and
+  django-controlled-vocabularies 0.4. fairdm-geo, fairdm-docs and the shared development tools
+  move to their latest commits and tags.
+- A record page's Edit button in its header replaces FairDM's Manage menu, which FairDM 0.6
+  removed. The editing guide now says to press **Edit**.
+- The "Learn More" menu is gone. Its four links, GitHub Repository, Portal Documentation, WHFDB
+  Project Website and IHFC Website, are now in FairDM's "Resources" menu, after "Install the app".
+- The "Data Assessment" menu heading is gone. Its entry, now called "Data Assessment", and a
+  Data Curator's "Awaiting a decision" entry close FairDM's "Community" menu, after "Team".
+- Project, dataset, sample and measurement pages no longer have a Discussion tab, and its page is
+  gone, until fairdm-discussions works with django-comments-xtd 3. The add-on stays installed,
+  so comments already stored are kept.
 - The portal follows the final release of the IHFC vocabularies, which name every concept in one
   style: lowercase words joined by hyphens, acronyms in capitals, and `p` and `T` in their usual
   case. A well log is `well-log`, `LOGeq` is `log-equilibrium`, `insitu_probe` is

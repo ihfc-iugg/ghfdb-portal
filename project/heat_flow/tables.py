@@ -10,6 +10,17 @@ from heat_flow.models.child import ThermalGradient
 from .models import HeatFlow, HeatFlowInterval, HeatFlowSite, IntervalConductivity
 
 
+def optimise_rows(table, optimise):
+    """Apply *optimise* to the queryset behind *table*'s rows.
+
+    Done after the table is built, on the queryset django-tables2 keeps in
+    ``table.data.data``, because a table can be handed its rows already wrapped:
+    FairDM's dataset tabs pass a ``TableQuerysetData`` that keeps paging stable,
+    which has no ``select_related`` of its own.
+    """
+    table.data.data = optimise(table.data.data)
+
+
 class SiteCoordinatesTable(tables.Table):
     """Latitude and longitude of the site a row is placed at.
 
@@ -131,15 +142,22 @@ class HeatFlowIntervalTable(SampleTable, SiteCoordinatesTable):
         exclude = ["name"]
 
     def __init__(self, data=None, *args, **kwargs):
-        super().__init__(*args, data=data.select_related("site"), **kwargs)
+        # FairDM's dataset tabs lead every table with a "name" column, which an
+        # interval doesn't show.
+        if "sequence" in kwargs:
+            kwargs["sequence"] = [c for c in kwargs["sequence"] if c != "name"]
+        super().__init__(*args, data=data, **kwargs)
+        optimise_rows(self, lambda rows: rows.select_related("site"))
 
 
 class IntervalMixin:
     """Prefetch the sample's heat flow interval for tables that display it."""
 
     def __init__(self, data=None, *args, **kwargs):
-        data = data.prefetch_related("sample__heatflowinterval")
         super().__init__(*args, data=data, **kwargs)
+        optimise_rows(
+            self, lambda rows: rows.prefetch_related("sample__heatflowinterval")
+        )
 
 
 class HeatFlowTable(IntervalMixin, MeasurementTable):
@@ -223,5 +241,7 @@ class IntervalConductivityTable(MeasurementTable, SiteCoordinatesTable):
         ]
 
     def __init__(self, data=None, *args, **kwargs):
-        data = data.select_related("sample__heatflowinterval__site")
         super().__init__(*args, data=data, **kwargs)
+        optimise_rows(
+            self, lambda rows: rows.select_related("sample__heatflowinterval__site")
+        )
