@@ -94,6 +94,9 @@ class TestTheVocabulariesCarryWhatTheTemplateOffers:
             ("CONDUCTIVITY_PT_FUNCTION", "pT - Hyndman et al. (1974)"),
             ("CONDUCTIVITY_METHOD", "Probe - continuous heating technique"),
             ("PROBE_TYPE", "Outrigger probe (Hybrid Lister) HyLO"),
+            # The vocabulary now spells it "Bootstrapping method" and keeps the
+            # template's spelling as an alternative label.
+            ("HEAT_FLOW_METHOD", "Boot-strapping method"),
         ],
     )
     def test_the_template_value_resolves(self, db, vocabulary_name, label):
@@ -107,13 +110,40 @@ class TestTheVocabulariesCarryWhatTheTemplateOffers:
             for concept in vocabularies.concepts(vocabulary)
             for name in (
                 concept.display_label(),
-                *(entry["@value"] for entry in concept.values("skos:hiddenLabel")),
+                *(
+                    entry["@value"]
+                    for predicate in ("skos:altLabel", "skos:hiddenLabel")
+                    for entry in concept.values(predicate)
+                ),
             )
         }
         assert label.lower() in stored
 
         # And the reader resolves it in the bracketed form a cell carries.
         assert MultiConceptWidget(vocabulary).clean(f"[{label}]", row={}).count() == 1
+
+    @pytest.mark.parametrize(
+        ("text", "identifier"),
+        [
+            ("[AAPG]", "aapg-correction"),
+            ("[uncorrected]", "not-corrected"),
+            ("[not corrected]", "not-corrected"),
+        ],
+    )
+    def test_a_renamed_temperature_correction_reads_by_its_old_name(
+        self, db, text, identifier
+    ):
+        # The vocabulary renamed AAPG and uncorrected, and keeps the old identifiers as
+        # hidden labels so files written before still read.
+        from heat_flow.vocabularies import TEMPERATURE_CORRECTION, term
+
+        from project.ghfdb.resources.widgets import MultiConceptWidget
+
+        read = MultiConceptWidget(TEMPERATURE_CORRECTION).clean(text, row={})
+
+        assert list(read.values_list("uri", flat=True)) == [
+            term(TEMPERATURE_CORRECTION, identifier)
+        ]
 
     def test_heat_flow_method_carries_an_unspecified_concept(self, db):
         # The 2026.03 template adds an explicit "Unspecified" option to its heat-flow
@@ -152,8 +182,8 @@ class TestResolveTerm:
             "onshore (continental)",
             "[Onshore (continental)]",
             " [ONSHORE (CONTINENTAL)] ",
-            "onshore_continental",
-            "[Onshore_Continental]",
+            "onshore-continental",
+            "[Onshore-Continental]",
         ],
     )
     def test_a_label_or_a_key_gives_the_concept(self, db, text):
@@ -161,7 +191,7 @@ class TestResolveTerm:
 
         concept = resolve_term(GEOGRAPHIC_ENVIRONMENT, text)
 
-        assert concept.uri == term(GEOGRAPHIC_ENVIRONMENT, "onshore_continental")
+        assert concept.uri == term(GEOGRAPHIC_ENVIRONMENT, "onshore-continental")
 
     @pytest.mark.parametrize("text", ["", "   ", None, "unspecified", "[Unspecified]"])
     def test_blank_and_unspecified_give_no_term(self, db, text):
@@ -197,6 +227,24 @@ class TestResolveTerms:
 
         assert sorted(by_label.values_list("uri", flat=True)) == uris
         assert sorted(by_key.values_list("uri", flat=True)) == uris
+
+    def test_a_collection_limits_the_terms_a_text_can_name(self, db):
+        from heat_flow.vocabularies import (
+            TEMPERATURE_METHOD,
+            TEMPERATURE_METHOD_BOTTOM,
+            TEMPERATURE_METHOD_TOP,
+            resolve_terms,
+        )
+
+        as_top = resolve_terms(
+            TEMPERATURE_METHOD, "surface", collection=TEMPERATURE_METHOD_TOP
+        )
+
+        assert [concept.uri.rsplit("/", 1)[-1] for concept in as_top] == ["surface"]
+        with pytest.raises(ValueError):
+            resolve_terms(
+                TEMPERATURE_METHOD, "surface", collection=TEMPERATURE_METHOD_BOTTOM
+            )
 
     def test_blank_gives_no_concepts(self, db):
         from heat_flow.vocabularies import EXPLORATION_PURPOSE, resolve_terms

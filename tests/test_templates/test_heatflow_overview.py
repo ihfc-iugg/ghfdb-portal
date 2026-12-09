@@ -71,9 +71,9 @@ class TestChildPage:
     ):
         child = page_records["child"]
         recorded = {
-            "SUR": "present_corrected",
-            "S": "present_not_corrected",
-            "E": "not_recognized",
+            "SUR": "present-corrected",
+            "S": "present-uncorrected",
+            "E": "unrecognized",
         }
         for kind, status in recorded.items():
             HeatFlowCorrectionFactory(
@@ -93,7 +93,7 @@ class TestChildPage:
         child = page_records["child"]
         HeatFlowCorrectionFactory(heat_flow=child, correction_type="TOPO", status="")
         HeatFlowCorrectionFactory(
-            heat_flow=child, correction_type="SUR", status="present_corrected"
+            heat_flow=child, correction_type="SUR", status="present-corrected"
         )
 
         page = document(child)
@@ -309,7 +309,9 @@ class TestChildPageKeepsFairDMsPage:
         assert page.find("data-card", "identifiers") is not None
         assert page.find("data-card", "citation") is not None
 
-    def test_a_dataset_manager_is_shown_the_manage_menu(self, document, page_records):
+    def test_a_dataset_manager_is_shown_the_edit_button(
+        self, document, page_records, edit_address
+    ):
         manager = PersonFactory(is_claimed=True, password="test-pass-123")
         ContributionFactory(
             contributor=manager,
@@ -319,10 +321,13 @@ class TestChildPageKeepsFairDMsPage:
 
         page = document(page_records["child"], user=manager)
 
-        assert page.find("data-menu", "manage") is not None
+        assert edit_address(page_records["child"]) in page.root.hrefs
 
-    def test_a_visitor_is_not_shown_the_manage_menu(self, document, page_records):
-        assert document(page_records["child"]).find("data-menu", "manage") is None
+    def test_a_visitor_is_not_shown_the_edit_button(
+        self, document, page_records, edit_address
+    ):
+        record = page_records["child"]
+        assert edit_address(record) not in document(record).root.hrefs
 
 
 class TestChildCard:
@@ -425,7 +430,7 @@ class TestChildCard:
         with_one = query_count(child)
         for kind in ("S", "E", "TOPO", "PAL", "CONV", "HR"):
             HeatFlowCorrectionFactory(
-                heat_flow=child, correction_type=kind, status="present_corrected"
+                heat_flow=child, correction_type=kind, status="present-corrected"
             )
 
         with_seven = query_count(child)

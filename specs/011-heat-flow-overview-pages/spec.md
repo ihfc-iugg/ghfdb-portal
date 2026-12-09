@@ -42,7 +42,7 @@ whether a value is comparable with theirs, and the page should answer that witho
 the API or a download.
 
 The pages keep everything FairDM already gives them: the header, the people, the citation, the
-identifiers, who may open the page and the Manage menu. The heat flow content is added to them.
+identifiers, who may open the page and the Edit button. The heat flow content is added to them.
 
 ## User Scenarios & Testing
 
@@ -253,7 +253,7 @@ are present. Render a child on that interval and assert that its page shows the 
   and give the visitor a way to see them.
 - **FR-008**: Scores and quality codes MUST be shown as stored. A page MUST never calculate a score.
 - **FR-009**: The pages MUST keep everything FairDM's shared page provides: the header and its
-  Manage menu, people, identifiers, citation, timeline and who may open the page.
+  Edit button, people, identifiers, citation, timeline and who may open the page.
 
 **Child**
 
@@ -357,7 +357,7 @@ scores FS-007 stores on them.
 
 - FairDM's overview pages at the pinned version are what these pages extend. Nothing in this feature
   needs a newer FairDM.
-- Editing and adding records is not part of this feature. The forms are #286, and the Manage menu
+- Editing and adding records is not part of this feature. The forms are #286, and the Edit button
   FairDM provides is kept as it is.
 - The API representation of these records is #287 and the published-structure API is FS-006.
   Neither is part of this feature.

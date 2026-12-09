@@ -2,7 +2,7 @@
 
 Every heat flow record has a page: a site, a depth interval, a child heat flow value, a thermal
 gradient, an interval conductivity and a parent heat flow value. Each page keeps everything the
-portal shows on any record (the header and its Manage menu, the people credited, the identifiers,
+portal shows on any record (the header and its Edit button, the people credited, the identifiers,
 how to cite it and who may open it) and adds what that kind of record holds. This page describes
 what a visitor sees on each, and, for developers, how the content reaches the page.
 
@@ -373,15 +373,18 @@ child's page, and reads the gradient the visitor may open:
 {% load i18n heat_flow_overview %}
 {% block overview.properties %}
   {% heat_flow_page measurement as hf %}
-  <c-mvp.card title="{% translate 'Calculated from' %}">
-    {% if hf.gradient %}
-      <a href="{{ hf.gradient.get_absolute_url }}">{{ hf.gradient.print_value }}</a>
-    {% elif hf.gradient_hidden %}
-      {% translate "Recorded in a dataset that hasn't been published yet." %}
-    {% else %}
-      {% translate "No thermal gradient is recorded." %}
-    {% endif %}
-  </c-mvp.card>
+  <c-card>
+    <c-card.header title="{% translate 'Calculated from' %}" />
+    <c-card.body>
+      {% if hf.gradient %}
+        <a href="{{ hf.gradient.get_absolute_url }}">{{ hf.gradient.print_value }}</a>
+      {% elif hf.gradient_hidden %}
+        {% translate "Recorded in a dataset that hasn't been published yet." %}
+      {% else %}
+        {% translate "No thermal gradient is recorded." %}
+      {% endif %}
+    </c-card.body>
+  </c-card>
 {% endblock overview.properties %}
 ```
 
@@ -404,4 +407,4 @@ hidden (`hidden`) or stale (`stale`) state. `<c-heat_flow.field>` carries `data-
 and `data-state="not-recorded"` when its value is empty; the gradient's table cells carry the same
 two attributes. A correction row carries
 `data-correction` and `data-status`. FairDM's own cards carry `data-card` (`identifiers`,
-`citation`) and the Manage menu `data-menu="manage"`.
+`citation`). The header's Edit button is a link to the record's edit page.

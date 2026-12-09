@@ -10,7 +10,7 @@ pieces the forms are built from.
 
 ## Correcting a site
 
-Open the site, choose **Edit details** from the Manage menu, change what is wrong and save. Anyone
+Open the site, press **Edit** in its header, change what is wrong and save. Anyone
 who may change the site's dataset may do this; no team role is needed. A save never changes who can
 see the site: a site in a dataset that has not been published stays hidden from everyone outside
 the dataset's team.
@@ -42,7 +42,7 @@ A field that takes a term from a controlled vocabulary is a text box, and the te
 way the published file writes it:
 
 - Type the term's label or its key, in any case, with or without square brackets. `Onshore
-  (continental)`, `onshore (continental)` and `onshore_continental` mean the same term.
+  (continental)`, `onshore (continental)` and `onshore-continental` mean the same term.
 - A field that holds several terms, such as the exploration purpose, takes them separated by
   semicolons: `Research; Hydrocarbon`.
 - Leave the box empty for no term.
@@ -67,7 +67,7 @@ already has a bottom depth: the portal sets the bottom to the top plus the verti
 
 ## Correcting a depth interval
 
-Open the interval, choose **Edit details** from the Manage menu, change what is wrong and save. The
+Open the interval, press **Edit** in its header, change what is wrong and save. The
 same people may do this as for a site: anyone who may change the interval's dataset.
 
 The interval's form has these groups:
@@ -89,7 +89,7 @@ The interval's IGSN is not on this form. It is edited on FairDM's identifiers pa
 
 ## Correcting a child heat flow
 
-Open the child heat flow value, choose **Edit details** from the Manage menu, change what is wrong
+Open the child heat flow value, press **Edit** in its header, change what is wrong
 and save. The same people may do this as for a site: anyone who may change the child's dataset.
 
 The child's form has these groups:
@@ -127,7 +127,7 @@ saved. The same goes for one in a dataset you may not change.
 
 ## Correcting a thermal gradient
 
-Open the gradient, choose **Edit details** from the Manage menu, change what is wrong and save. The
+Open the gradient, press **Edit** in its header, change what is wrong and save. The
 same people may do this as for a site: anyone who may change the gradient's dataset.
 
 The gradient's form has these groups:
@@ -148,7 +148,7 @@ gradient, and then the parent's.
 
 ## Correcting an interval conductivity
 
-Open the conductivity, choose **Edit details** from the Manage menu, change what is wrong and save.
+Open the conductivity, press **Edit** in its header, change what is wrong and save.
 The same people may do this as for a site: anyone who may change the conductivity's dataset.
 
 The conductivity's form has these groups:
@@ -166,7 +166,7 @@ score of each child heat flow calculated from it, and then the parent's.
 
 ## Correcting a parent heat flow
 
-Open the parent heat flow value, choose **Edit details** from the Manage menu, change what is wrong
+Open the parent heat flow value, press **Edit** in its header, change what is wrong
 and save. The same people may do this as for a site: anyone who may change the parent's dataset.
 
 The parent's form carries:
@@ -274,8 +274,8 @@ top is refused by `HeatFlowInterval.clean` as a form error, and nothing is writt
 
 The child's form. Its nine correction fields are named `correction_<type>`, one for each member of
 `HeatFlowCorrection.CorrectionTypeChoices`. Each is a `ChoiceField` that offers an empty entry and
-the statuses `HeatFlowCorrection.VALID_STATUS_FOR_TYPE` (or `ENVIRONMENTAL_VALID`) gives that
-type. `thermal_gradient` and `thermal_conductivity` are FairDM `MeasurementChoiceField`s with
+the statuses `HeatFlowCorrection.valid_statuses` gives that type, which are the members of the
+type's collection in the IHFC `heat-flow-correction` vocabulary. `thermal_gradient` and `thermal_conductivity` are FairDM `MeasurementChoiceField`s with
 `scope="edit"`. They cannot be narrowed to an interval, so `clean_thermal_gradient` and
 `clean_thermal_conductivity` refuse a measurement whose interval is not the child's, with the code
 `other_interval`.
@@ -288,7 +288,12 @@ the request from the form, and built without one they accept no record.
 The gradient's form. `measured_pairs` holds two pairs, `("value", "uncertainty")` and
 `("corrected_value", "corrected_uncertainty")`, so the form carries two unit choices,
 `value_unit` and `corrected_value_unit`, and each pair is converted with its own. The four
-temperature method and correction fields are `ConceptTextField`s. The form offers neither `score`,
+temperature method and correction fields are `ConceptTextField`s. `method_top` and `method_bottom`
+are limited to the `top` and `bottom` collections of the `temperature-method` vocabulary through
+`FIELD_COLLECTIONS` in `project/heat_flow/forms.py`, so the bottom does not accept `surface`. The
+model fields do not declare the collection, because a collection on a concept field makes the
+vocabulary package query the database while FairDM builds its filter sets at start-up, and
+`migrate` then fails on an empty database. The form offers neither `score`,
 `score_missing` nor `quality_scheme`, and no dataset or sample. The score receivers in
 `project/heat_flow/signals.py` refresh the gradient, its children and their parents when the form
 saves.

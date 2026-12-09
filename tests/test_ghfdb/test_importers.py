@@ -635,6 +635,21 @@ class TestControlledVocabularyDecides:
         assert not HeatFlow.objects.exists()
         assert not IntervalConductivity.objects.exists()
 
+    def test_a_bottom_temperature_method_of_surface_is_refused(self, dataset):
+        from heat_flow.models import HeatFlow
+
+        from project.ghfdb.importers import import_ghfdb_template
+
+        row1 = dict(ROW)
+        row1["T_grad_mean"] = 25
+        row1["T_method_bottom"] = "surface"
+
+        outcome = import_ghfdb_template(make_dataset(row1), dataset)
+
+        assert outcome.has_errors()
+        assert "T_method_bottom" in str(outcome.child.row_errors()[0][1][0].error)
+        assert not HeatFlow.objects.exists()
+
     def test_an_unrecognised_q_method_value_names_its_column(self, dataset):
         # ``q_method`` is set in ``after_save_instance`` by a direct
         # ``MultiConceptWidget.clean()`` call rather than through ``set_m2m_relations``.
@@ -673,12 +688,18 @@ class TestControlledVocabularyDecides:
         ws = official_upload_template_workbook["controlled vocabulary"]
         rows = list(ws.iter_rows(values_only=True))
         header = rows[0]
-        idx = header.index("Type of exploration method")
+        idx = header.index("Thermal conductivity pT assumed function")
+        # Every value the official sheet lists now names a concept, by its label or by
+        # an alternative label, so the sheet is given one more function, as a later
+        # template might list one the vocabulary does not hold yet.
+        ws.cell(row=len(rows) + 1, column=idx + 1, value="T - Nobody (2099)")
+        rows = list(ws.iter_rows(values_only=True))
         sheet_values = {
             normalize_vocab_token(cell) for cell in (r[idx] for r in rows[2:]) if cell
         }
-        # Every name the portal resolves to a concept: label, identifier, hidden label.
-        portal_labels = set(vocabularies.lookup(vocabularies.EXPLORATION_METHOD))
+        # Every name the portal resolves to a concept: label, identifier, hidden and
+        # alternative label.
+        portal_labels = set(vocabularies.lookup(vocabularies.CONDUCTIVITY_PT_FUNCTION))
         only_on_sheet = sorted(sheet_values - portal_labels)
         assert only_on_sheet, (
             "expected the template's vocabulary sheet to list at least "
@@ -687,7 +708,8 @@ class TestControlledVocabularyDecides:
         value = only_on_sheet[0]
 
         row1 = dict(ROW)
-        row1["explo_method"] = value
+        row1["tc_mean"] = 2.5
+        row1["tc_pT_function"] = value
 
         outcome = import_ghfdb_template(make_dataset(row1), dataset)
 
