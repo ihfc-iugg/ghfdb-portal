@@ -92,9 +92,9 @@ production image together.
 | `docs.yml` | the Sphinx build, on demand (from `django-mvp/shared`) |
 | `auto-merge-dependabot.yml` | dependency updates, gated on the required checks (from `django-mvp/shared`) |
 
-There is no deployment workflow. The image published by `image.yml` is picked up on the server
-by Watchtower, and `deploy/README.md` describes the path a release takes from a tag to the
-running site.
+There is no deployment workflow. `deploy/docker-compose.yml` runs a published image as a complete
+stack (Traefik, the portal, a Celery worker and beat, PostGIS and Redis), and `deploy/README.md`
+describes how a release reaches a server that runs it.
 
 Code Quality runs `pre-commit run --all-files`, so ruff, mypy, deptry and djlint all come from the
 project environment and their versions follow the single `mvp-shared` pin in `pyproject.toml`.
