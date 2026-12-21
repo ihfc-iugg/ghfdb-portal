@@ -4,15 +4,34 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 jobs:
   call-tests:
-    uses: FAIR-DM/shared/.github/workflows/tests.yml@v0.1.1
+    uses: FAIR-DM/shared/.github/workflows/tests.yml@v0.2.0
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   call-browser-tests:
-    uses: FAIR-DM/shared/.github/workflows/browser-tests.yml@v0.1.1
+    uses: FAIR-DM/shared/.github/workflows/browser-tests.yml@v0.2.0
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  report-main:
+    needs: call-tests
+    if: ${{ always() && github.event_name == 'push' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: FAIR-DM/shared/.github/workflows/main-status.yml@v0.2.0
+    with:
+      result: ${{ needs.call-tests.result }}
+      ran: ${{ needs.call-tests.outputs.ran }}
+
+  fix-lockfiles:
+    if: ${{ github.event_name == 'push' }}
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: FAIR-DM/shared/.github/workflows/fix-lockfile-conflicts.yml@v0.2.0

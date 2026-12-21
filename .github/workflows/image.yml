@@ -6,6 +6,7 @@ name: Image
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   release:
     types: [published]
   workflow_dispatch:
@@ -16,4 +17,4 @@ permissions:
 
 jobs:
   call-image:
-    uses: FAIR-DM/shared/.github/workflows/image.yml@v0.1.1
+    uses: FAIR-DM/shared/.github/workflows/image.yml@v0.2.0
