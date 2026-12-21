@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   call-docs:
-    uses: django-mvp/shared/.github/workflows/docs.yml@v0.6.0
+    uses: django-mvp/shared/.github/workflows/docs.yml@v0.8.0
     with:
       uv-sync-args: '--group docs'
     secrets: inherit
