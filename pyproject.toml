@@ -17,7 +17,7 @@ classifiers = [
 ]
 dependencies = [
     "django-crispy-forms>=2.3,<3.0",
-    "fairdm>=0.9.0,<0.10.0",
+    "fairdm>=0.9.0,<0.11.0",
     "fairdm-geo",
     "fairdm-discussions",
 ]
