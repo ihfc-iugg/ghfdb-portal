@@ -1231,15 +1231,15 @@ wheels = [
 
 [[package]]
 name = "django-flex-menus"
-version = "0.4.6"
+version = "0.4.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anytree" },
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/58/bf/1eff7e9c5ad33f4c310e2e11611c33bc85237bcdb75f73fc5471da1f21bd/django_flex_menus-0.4.6.tar.gz", hash = "sha256:0b3bba51246143206dbc5891467ab1927fb56296582855911afe43393e4c031f", size = 20856, upload-time = "2026-09-23T20:03:54.501Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cb/b0/f9d8304e8bd0f1e556ac6daef131badf977dd02cc1f718de2ab4dd2d14ed/django_flex_menus-0.4.7.tar.gz", hash = "sha256:2126fd0d053da219867f0cde7bdfcad9ed5e2e13efc0322c4a36cce06ec72bc5", size = 18061, upload-time = "2026-12-09T10:17:56.96Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/13/3e7e8b7bed83cb1d0978d4de507c9348cd97abde436f37671c4954bd37d3/django_flex_menus-0.4.6-py3-none-any.whl", hash = "sha256:05a20d93c315ceacb3350dea6363fafa755a7d564da3ee58acf5aa7b51824b56", size = 21279, upload-time = "2026-09-23T20:03:53.221Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/ab/40fb6fe7192b79033b6cfa21c4b4e858ffc8354ca87fbf23dd0c51ffc3ae/django_flex_menus-0.4.7-py3-none-any.whl", hash = "sha256:96e63c49256f00f50a9510e88a860a88e873033dfa37c1d957366ad40316009c", size = 20402, upload-time = "2026-12-09T10:17:55.842Z" },
 ]
 
 [[package]]
@@ -1414,16 +1414,16 @@ api = [
 
 [[package]]
 name = "django-mvp-charts"
-version = "0.3.4"
+version = "0.3.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "django-mvp" },
     { name = "pyecharts" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c3/96/96f4ff1b0c00955e291545f5773778f2b6461de51508858acd76716ed6e4/django_mvp_charts-0.3.4.tar.gz", hash = "sha256:d3e8e14c051d8af9b3300ebfc2456a247cb416e470615f8663c3c6abcb0496e9", size = 16568, upload-time = "2026-12-02T22:08:47.618Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/85/4a/ee72210c98a246f236703444e887c7b415784b845dbd090716779b3712b5/django_mvp_charts-0.3.6.tar.gz", hash = "sha256:25f36e8c03147e562d5ee2ac8e34f305a8cc749665ad7a51cca10ce7d03280ab", size = 16573, upload-time = "2026-12-09T00:16:35.808Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/ae/1a6e0372f86d2b609203ace70863805f382d93139f14e79dcfb98d0b8dd0/django_mvp_charts-0.3.4-py3-none-any.whl", hash = "sha256:0cee1e4cf83c4790b4ef769a1135c12f3b07aeca9fd96e8c4c434040a744fd22", size = 17036, upload-time = "2026-12-02T22:08:46.315Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/e4/92f1b86879932bdae624f3acc3e4a194c0a9a7e795aaf13e92df6ec35790/django_mvp_charts-0.3.6-py3-none-any.whl", hash = "sha256:b9f82ae30204ddc485fb93a343fe44c32c1dfe06721c6a053f1dc0663421dd36", size = 17035, upload-time = "2026-12-09T00:16:34.789Z" },
 ]
 
 [[package]]
@@ -2069,7 +2069,7 @@ dependencies = [
 [[package]]
 name = "fairdm-docs"
 version = "0.0.2"
-source = { git = "https://github.com/FAIR-DM/fairdm-docs?rev=c2babc0fa4c74069eb0557d49169ad418abdb45b#c2babc0fa4c74069eb0557d49169ad418abdb45b" }
+source = { git = "https://github.com/FAIR-DM/fairdm-docs?rev=7ede0db8726d45696fd8bf246142aaffafdabebe#7ede0db8726d45696fd8bf246142aaffafdabebe" }
 dependencies = [
     { name = "docutils" },
     { name = "jinja2" },
@@ -2091,7 +2091,7 @@ dependencies = [
 [[package]]
 name = "fairdm-geo"
 version = "0.0.1"
-source = { git = "https://github.com/FAIR-DM/fairdm-geo?rev=93735d1356272615685bdfbbb68895dafa8f4312#93735d1356272615685bdfbbb68895dafa8f4312" }
+source = { git = "https://github.com/FAIR-DM/fairdm-geo?rev=e9e8aa3b04a5d235061fa2b50f8ea8866358c260#e9e8aa3b04a5d235061fa2b50f8ea8866358c260" }
 dependencies = [
     { name = "django" },
     { name = "django-controlled-vocabularies" },
@@ -2180,7 +2180,7 @@ requires-dist = [
     { name = "django-crispy-forms", specifier = ">=2.3,<3.0" },
     { name = "fairdm", specifier = ">=0.9.0,<0.10.0" },
     { name = "fairdm-discussions", git = "https://github.com/FAIR-DM/fairdm-discussions?rev=643d0af810feb687e41c499df6f6c0d510500b79" },
-    { name = "fairdm-geo", git = "https://github.com/FAIR-DM/fairdm-geo?rev=93735d1356272615685bdfbbb68895dafa8f4312" },
+    { name = "fairdm-geo", git = "https://github.com/FAIR-DM/fairdm-geo?rev=e9e8aa3b04a5d235061fa2b50f8ea8866358c260" },
 ]
 
 [package.metadata.requires-dev]
@@ -2189,7 +2189,7 @@ dev = [
     { name = "numpy", specifier = ">=2.5.3,<3" },
 ]
 docs = [
-    { name = "fairdm-docs", git = "https://github.com/FAIR-DM/fairdm-docs?rev=c2babc0fa4c74069eb0557d49169ad418abdb45b" },
+    { name = "fairdm-docs", git = "https://github.com/FAIR-DM/fairdm-docs?rev=7ede0db8726d45696fd8bf246142aaffafdabebe" },
     { name = "sphinxcontrib-mermaid", specifier = ">=2.1,<3" },
 ]
 

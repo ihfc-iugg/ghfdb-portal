@@ -37,9 +37,9 @@ docs = [
 [tool.uv.sources]
 # FairDM comes from PyPI. The FairDM packages not published there yet are pinned to
 # commits. Move a pin deliberately, not by re-locking.
-fairdm-geo = { git = "https://github.com/FAIR-DM/fairdm-geo", rev = "93735d1356272615685bdfbbb68895dafa8f4312" }
+fairdm-geo = { git = "https://github.com/FAIR-DM/fairdm-geo", rev = "e9e8aa3b04a5d235061fa2b50f8ea8866358c260" }
 fairdm-discussions = { git = "https://github.com/FAIR-DM/fairdm-discussions", rev = "643d0af810feb687e41c499df6f6c0d510500b79" }
-fairdm-docs = { git = "https://github.com/FAIR-DM/fairdm-docs", rev = "c2babc0fa4c74069eb0557d49169ad418abdb45b" }
+fairdm-docs = { git = "https://github.com/FAIR-DM/fairdm-docs", rev = "7ede0db8726d45696fd8bf246142aaffafdabebe" }
 mvp-shared = { git = "https://github.com/django-mvp/shared.git", tag = "v0.7.0" }
 
 [tool.forge.conformance]
