@@ -1,4 +1,4 @@
-"""Assessment upload workflow views (FS-005 plan.md "The pages").
+"""Assessment upload workflow views (FS-010).
 
 Five pages and two actions. The list is the way in and is public, an
 assessment's own page is public too and is where everything about one of
@@ -113,7 +113,7 @@ class ReviewDetailView(FairDMDetailView):
 
 
 class ReviewUpdateView(UserPassesTestMixin, FairDMUpdateView):
-    """Correct an assessment's description after it was created (FS-005 FR-030).
+    """Correct an assessment's description after it was created (FS-010 US-3).
 
     The same people who may upload against an assessment may correct what it
     says: its own uploader, or any Data Curator. The form is the one the
@@ -135,7 +135,7 @@ class ReviewUpdateView(UserPassesTestMixin, FairDMUpdateView):
 
 
 class ReviewCreateView(UserPassesTestMixin, FairDMCreateView):
-    """Start an assessment (FS-005 FR-003 through FR-007, FR-016).
+    """Start an assessment (FS-010 US-2).
 
     Access to the new dataset follows ``uploaded_by`` — the submitting user —
     never the assessor list: an assessor may be a contributor profile with no
@@ -178,15 +178,15 @@ class ReviewCreateView(UserPassesTestMixin, FairDMCreateView):
 
 
 class ReviewUploadView(UserPassesTestMixin, DetailView):
-    """Upload a file and see its check report (FS-005 plan.md "The pages",
-    FR-008 through FR-010; docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
+    """Upload a file and see its check report (FS-010 US-4;
+    docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
 
     The upload form and its check report share one route and one response:
     a GET shows the blank form, and a POST stores the submission, runs the
     reader in ``check_only`` mode and renders the report in the same
     response — the dataset is never written to here (confirmation does
     that). The submitted file is kept regardless of whether the check
-    passes, per FS-005 FR-015.
+    passes, per FS-010 US-6 scenario 6.
     """
 
     model = Review
@@ -236,7 +236,7 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
 
 
 def _publish_if_complete(review):
-    """Write the dataset public exactly when the assessment's own state reached ``COMPLETE`` (FS-005 data-model.md "Dataset visibility").
+    """Write the dataset public exactly when the assessment's own state reached ``COMPLETE`` (FS-010 US-6 scenario 3, US-8 scenario 2).
 
     A curator's confirmation and a curator's approval both make a dataset
     public through this one path rather than each writing the fields for
@@ -254,8 +254,8 @@ def _publish_if_complete(review):
 
 
 class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
-    """Confirm a checked upload, POST only (FS-005 plan.md "Confirmation safety",
-    FR-024; docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
+    """Confirm a checked upload, POST only (FS-010 US-6 scenario 5;
+    docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
 
     Re-runs the check against the assessment's stored file rather than
     trusting the report the uploader saw, and writes in the same
@@ -299,8 +299,7 @@ class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
 
 
 class ReviewDecideView(UserPassesTestMixin, SingleObjectMixin, View):
-    """Approve or send back a waiting assessment, POST only (FS-005 plan.md
-    "The pages", spec.md User Story 6 scenarios 2 and 5; FR-019, FR-021).
+    """Approve or send back a waiting assessment, POST only (FS-010 US-8).
 
     Curators only — ``approve`` raises ``IllegalTransition`` for anyone else
     too (states.py's own rule), but ``test_func`` refuses the request before

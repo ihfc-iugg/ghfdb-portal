@@ -63,7 +63,7 @@ def concepts_of(model, field_name):
 class TestHeatFlowFactories:
     @pytest.mark.django_db
     def test_all_factories_produce_saved_instances(self):
-        # FS-001 FR-035: each of the 8 factory classes creates a saved instance with a
+        # FS-012 US-4: each of the 8 factory classes creates a saved instance with a
         # non-null PK in a single call.
         from tests.factories import (
             HeatFlowCorrectionFactory,

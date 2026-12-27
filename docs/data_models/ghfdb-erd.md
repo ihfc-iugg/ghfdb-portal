@@ -500,7 +500,7 @@ A sent-back assessment's comment reaches its uploader on `review.views.ReviewUpl
 page they return to for a replacement file: `decision_comment` is added to that view's context, and
 only while the assessment is still `CHANGES_REQUESTED`, so a stale comment cannot outlive the state
 it was about. Nothing already imported is deleted when an assessment is sent back — a replacement
-file is a new `SubmittedFile` row, per D7.
+file is a new `SubmittedFile` row, per FS-010 decisions.md, 005's D7.
 
 ### SubmittedFile
 

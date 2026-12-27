@@ -135,8 +135,9 @@ class Criterion:
     """Evaluators shared by both routes.
 
     Each returns ``(penalty, missing)``. An empty input takes the criterion's largest penalty
-    with the mark, and an explicit ``unspecified`` concept is a value, never empty (FR-009).
-    A multi-valued field contributes every concept and the poorest matching penalty wins.
+    with the mark, and an explicit ``unspecified`` concept is a value, never empty
+    (FS-002 US-1 scenario 6). A multi-valued field contributes every concept and the
+    poorest matching penalty wins.
     """
 
     OPERATORS = {

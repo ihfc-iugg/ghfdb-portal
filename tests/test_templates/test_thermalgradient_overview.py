@@ -353,7 +353,7 @@ class TestGradientPageQueries:
 
 
 class TestMeasurementCard:
-    """The gradient's own quality card, moved from FS-007's measurement page tests."""
+    """The gradient's own quality card, moved from FS-002's measurement page tests."""
 
     def test_a_gradient_shows_its_own_score(self, page, gradient):
         card = page(gradient)

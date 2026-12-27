@@ -158,7 +158,7 @@ Two published columns are present and always empty: `publication_reference` and 
 wait on the work that attaches literature to each record. `Ref_IGSN` used to be a third — the
 portal held no sample numbers — but now reads back the IGSN stored on the row's interval through
 the framework's sample identifier relationship, and is empty only when the interval carries none
-(specs/004-import-upload-template/decisions.md).
+(specs/009-importing-an-upload-template/decisions.md).
 
 ## The administrative changelists
 

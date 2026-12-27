@@ -212,7 +212,7 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
     def before_import(self, dataset, **kwargs):
         """Defer score refreshes, and store the caller's named FairDM dataset.
 
-        FS-004 FR-002: the import refuses to guess a dataset. A caller passing an
+        FS-009 US-1: the import refuses to guess a dataset. A caller passing an
         already-resolved ``Dataset`` instance as ``fairdm_dataset`` reaches a
         private dataset the same as a public one — there is no lookup here
         to narrow to the default manager in the first place.
@@ -227,7 +227,7 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         if fairdm_dataset is None:
             raise ValueError(
                 "GHFDBChildImportResource.import_data() requires a "
-                "fairdm_dataset — the import refuses to choose one (FR-002)."
+                "fairdm_dataset — the import refuses to choose one (FS-009 US-1)."
             )
         self._fairdm_dataset = fairdm_dataset
 
@@ -434,7 +434,7 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         """Attach this row's IGSN reference to the interval as a SampleIdentifier.
 
         ``-``, blank and whitespace-only cells mean no identifier was given
-        (FS-004) — every one of
+        (FS-009 US-5) — every one of
         the 430 rows in the assessment team's own corpus that carries
         anything at all in this column carries the single value ``-``.
         Reads both column spellings the template has used, ``Ref_IGSN`` and

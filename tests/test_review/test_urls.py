@@ -1,4 +1,4 @@
-# Tests for review.urls (FS-005, plan.md "The pages"). review-list's production
+# Tests for review.urls (FS-010). review-list's production
 # wiring landed alongside the list view, because its own access-control tests need a
 # resolvable URL to exercise through the test client.
 
@@ -31,7 +31,8 @@ class TestReviewListRoute:
 
 @pytest.mark.review
 class TestReviewCreateRoute:
-    # The description route resolves by the name plan.md's access table gives it.
+    # The description route resolves by the name FS-010 Behaviour, "Describing an
+    # assessment", gives it.
 
     def test_review_create_resolves_by_name_to_the_documented_path(self):
         assert reverse("review-create") == "/assessments/new/"
@@ -67,8 +68,8 @@ class TestReviewUpdateRoute:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestTheDecisionQueueHasNoRouteOfItsOwn:
-    # The waiting list is the assessment list narrowed to one state (FS-005 FR-025), so
-    # it is a filter rather than a page.
+    # The waiting list is the assessment list narrowed to one state (FS-010 US-7
+    # scenario 2), so it is a filter rather than a page.
 
     def test_no_route_is_registered_under_that_name(self):
         from django.urls import NoReverseMatch
@@ -88,8 +89,7 @@ class TestTheDecisionQueueHasNoRouteOfItsOwn:
 
 @pytest.mark.review
 class TestReviewDecideRoute:
-    # FS-005, plan.md's access table: the decide route resolves by the name plan.md's
-    # access table gives it.
+    # FS-010 Behaviour, "Deciding": the decide route resolves by the name it gives.
 
     def test_review_decide_resolves_by_name_to_the_documented_path(self):
         assert reverse("review-decide", kwargs={"pk": 1}) == "/assessments/1/decide/"
@@ -102,11 +102,11 @@ class TestReviewDecideRoute:
 
 @pytest.mark.review
 class TestNoRouteWritesWithoutChecking:
-    # FS-005 SC-002.
+    # FS-010 US-4 scenario 5.
 
     #: Symbols that write GHFDB rows directly. A view referencing one of
     #: these, rather than calling ``import_ghfdb_template``, writes without
-    #: the check FS-005 FR-008 requires.
+    #: the check FS-010 US-4 requires.
     _WRITE_CAPABLE_SYMBOLS = (
         "GHFDBParentImportResource",
         "GHFDBChildImportResource",

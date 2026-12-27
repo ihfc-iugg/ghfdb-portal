@@ -2,7 +2,7 @@
 
 Every vocabulary term is an object carrying its label and identifier, every quantity
 is a JSON number in the unit its field is stored in, and each record names those units
-in ``units`` (FS-010).
+in ``units`` (FS-005).
 """
 
 from collections import defaultdict

@@ -20,7 +20,7 @@ class TestHeatFlowSite:
     def test_heat_flow_site_persistence(self, dataset):
         # HeatFlowSite persists every field the spec lists and reads back with
         # correct values and types, including an optional location FK
-        # (FS-001 FR-001, FR-002, FR-003, SC-003).
+        # (FS-001 US-1).
         from heat_flow.models import HeatFlowSite
 
         point = Point(8.5, 47.4, srid=4326)
@@ -62,7 +62,7 @@ class TestHeatFlowSite:
         assert hasattr(site_db.inclination, "magnitude")
         assert float(site_db.inclination.magnitude) == pytest.approx(85.0)
 
-        # "borehole depth" (FS-001 FR-001) is the inherited GenericHole.length field,
+        # "borehole depth" (FS-001 US-1) is the inherited GenericHole.length field,
         # exposed under that name via the total_depth_MD property.
         assert hasattr(site_db.length, "magnitude")
         assert float(site_db.length.magnitude) == pytest.approx(1200.0)
@@ -150,7 +150,7 @@ class TestHeatFlowSiteLocationUniqueness:
 
     @pytest.mark.django_db
     def test_a_second_site_a_tenth_of_a_metre_away_is_accepted(self, dataset):
-        # Coordinates are taken exactly as supplied (FS-001 FR-005). A comparison of
+        # Coordinates are taken exactly as supplied (FS-001 US-2). A comparison of
         # the points' single-precision bounding boxes would call these one site.
         from heat_flow.models import HeatFlowSite
 
@@ -251,7 +251,7 @@ class TestParentHeatFlow:
     @pytest.mark.django_db
     def test_parent_children_aggregation(self, dataset, site_fixture, interval_fixture):
         # ParentHeatFlow.children reverse relation returns correct counts;
-        # is_relevant filter works (FS-001 US-2 scenarios 1-2).
+        # is_relevant filter works (FS-001 US-3).
         from heat_flow.models import HeatFlow, ParentHeatFlow
 
         parent = ParentHeatFlow.objects.create(
@@ -290,7 +290,7 @@ class TestParentHeatFlow:
         self, dataset, site_fixture, interval_fixture
     ):
         # Deleting a ParentHeatFlow sets child.parent_id to NULL via SET_NULL
-        # (FS-001 US-2 scenario 3, SC-004).
+        # (FS-001 US-3).
         from heat_flow.models import HeatFlow, ParentHeatFlow
 
         parent = ParentHeatFlow.objects.create(
@@ -340,7 +340,7 @@ class TestParentHeatFlow:
     ):
         # A ParentHeatFlow persists its uncertainty, its heat production
         # correction flag, its comment, its published identifier (ghfdb_id) and its
-        # quality code (FS-001 FR-010).
+        # quality code (FS-001 US-1).
         from heat_flow.models import ParentHeatFlow
 
         parent = ParentHeatFlow.objects.create(
@@ -369,7 +369,7 @@ class TestParentHeatFlow:
         self, dataset, interval_fixture, parent_fixture
     ):
         # ParentHeatFlow.save() raises ValidationError when sample is a
-        # HeatFlowInterval rather than HeatFlowSite (FS-001 FR-008a).
+        # HeatFlowInterval rather than HeatFlowSite (FS-001 US-1).
         with pytest.raises(ValidationError):
             parent_fixture.sample = interval_fixture
             parent_fixture.save()
@@ -397,7 +397,7 @@ def child_of(parent, grade="U2", *, is_relevant=False):
 
 @pytest.mark.django_db
 class TestParentQuality:
-    """A parent stores the quality it inherits from its children (FS-007 US3)."""
+    """A parent stores the quality it inherits from its children (FS-002 US-3)."""
 
     def test_an_only_child_passes_its_quality_up_whether_or_not_it_is_relevant(self):
         from tests.factories import ParentHeatFlowFactory
@@ -537,7 +537,7 @@ class TestParentQuality:
 
 @pytest.mark.django_db
 class TestQualityBasis:
-    """A parent says which of its children its quality rests on (FS-011 US4)."""
+    """A parent says which of its children its quality rests on (FS-003 US-5)."""
 
     @pytest.mark.parametrize("is_relevant", [True, False])
     def test_an_only_child_is_the_basis_whether_or_not_it_is_relevant(

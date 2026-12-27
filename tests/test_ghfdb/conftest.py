@@ -23,7 +23,7 @@ def public_dataset(db):
     # request never sees, and a public dataset shows its samples and
     # measurements only once it is published. The API tests need a dataset an
     # anonymous consumer can actually read, so this is separate from `dataset`
-    # above rather than changing what that fixture builds (FS-006).
+    # above rather than changing what that fixture builds (FS-007).
     from fairdm.utils.choices import Visibility
 
     return DatasetFactory(visibility=Visibility.PUBLIC, published=True)
@@ -31,7 +31,7 @@ def public_dataset(db):
 
 @pytest.fixture
 def official_upload_template_workbook():
-    # The official GHFDB upload template, opened unmodified (FS-004 US-1).
+    # The official GHFDB upload template, opened unmodified (FS-009 US-3).
     path = (
         Path(__file__).resolve().parents[1]
         / "fixtures"
@@ -198,7 +198,7 @@ def sample_ghfdb_row():
 
 
 # Distinct from ``heat_flow_chain`` above, which the pre-existing test suite still
-# depends on and which this run leaves alone. Named per ``tasks.md``, and built by
+# depends on and which this run leaves alone. Named per FS-006, and built by
 # direct ORM calls, per ``tests/README.md``.
 
 
@@ -314,7 +314,7 @@ def build_child(
 
 
 def build_published_chain(dataset, *, published=True, ghfdb_id=1, **child_kwargs):
-    """Build one complete site -> parent -> child chain (FS-002)."""
+    """Build one complete site -> parent -> child chain (FS-006)."""
     parent = build_site_and_parent(dataset, published=published, ghfdb_id=ghfdb_id)
     return build_child(
         dataset, parent, published=published, ghfdb_id=ghfdb_id, **child_kwargs
@@ -328,7 +328,7 @@ def published_chain(dataset):
 
 @pytest.fixture
 def published_chains(dataset):
-    # Callable building *n* complete, published record chains (FS-002).
+    # Callable building *n* complete, published record chains (FS-006).
 
     def build(count):
         return [
@@ -342,7 +342,7 @@ def published_chains(dataset):
 @pytest.fixture
 def unpublished_chain(dataset):
     # One complete chain with no published identifier at either level. This is what
-    # FS-002 SC-005 is proven against.
+    # FS-006 US-1 scenario 6 and US-2 scenario 4 are proven against.
     return build_published_chain(dataset, published=False)
 
 
@@ -373,9 +373,9 @@ def chain_missing_correction(dataset):
 
 @pytest.fixture
 def sites_by_contribution(dataset):
-    # Four sites covering FS-002 SC-004's contribution shapes. Returns a dict keyed by
-    # shape name: every determination contributing, some, none, and one site with no
-    # determinations at all.
+    # Four sites covering FS-006 US-2 scenario 2's contribution shapes. Returns a dict
+    # keyed by shape name: every determination contributing, some, none, and one site
+    # with no determinations at all.
     purposes = list(concepts(vocabularies.EXPLORATION_PURPOSE)[:2])
 
     def make_site(name, relevance_flags, ghfdb_id):
@@ -442,7 +442,7 @@ def data_curator_client(client, db):
 
 @pytest.fixture
 def constant_query_count(django_assert_num_queries):
-    # Assert a callable's query count does not grow with row count (FS-002).
+    # Assert a callable's query count does not grow with row count (FS-006).
 
     def assert_constant(build, call, low=2, high=4):
         from django.db import connection

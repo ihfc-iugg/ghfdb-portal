@@ -126,7 +126,7 @@ def choices(vocabulary: Vocabulary) -> list[tuple[str, str]]:
 
 
 def normalize_vocab_token(raw: str) -> str:
-    """Strip surrounding square brackets and lowercase a vocabulary token (FS-003 FR-016).
+    """Strip surrounding square brackets and lowercase a vocabulary token (FS-001 US-9).
 
     GHFDB upload templates wrap vocabulary cell values in square brackets,
     e.g. '[Onshore (continental)]'. This helper normalises such tokens so they

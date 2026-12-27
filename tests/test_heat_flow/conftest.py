@@ -1,6 +1,6 @@
 # Shared pytest fixtures for the test_heat_flow test suite. Constructs the complete
 # object graph (site → interval → sub-measurements → parent + child heat flow) used
-# across US1–US3 tests.
+# across FS-001 US-1, US-3 and US-4 tests.
 
 import pytest
 from fairdm.factories import DatasetFactory
@@ -103,7 +103,7 @@ def public_dataset(db):
 @pytest.fixture
 def full_records(public_dataset):
     # One record of each of the six types with every vocabulary field and every
-    # quantity filled, in a public, published dataset (FS-010).
+    # quantity filled, in a public, published dataset (FS-005).
     from heat_flow.models import HeatFlowSite
     from quantityfield.units import ureg
 
@@ -180,7 +180,7 @@ def api_schema(db, client):
 
 @pytest.fixture
 def constant_query_count(django_assert_num_queries):
-    # Assert a callable's query count does not grow with row count (FR-016).
+    # Assert a callable's query count does not grow with row count (FS-005 US-9).
 
     def assert_constant(build, call, low=1, high=3):
         from django.db import connection

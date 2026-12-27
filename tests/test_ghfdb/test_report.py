@@ -95,8 +95,9 @@ class TestBuildReportFailures:
     def test_a_scalar_vocabulary_failure_names_the_value_and_the_vocabulary(
         self, dataset
     ):
-        # FS-004 FR-012: a bare 'invalid value' does not satisfy this — the reason must
-        # name both the supplied value and the vocabulary it was checked against.
+        # FS-009 US-10 scenario 4: a bare 'invalid value' does not satisfy this — the
+        # reason must name both the supplied value and the vocabulary it was checked
+        # against.
         from project.ghfdb.importers import import_ghfdb_template
         from project.ghfdb.report import build_report
 
@@ -151,8 +152,8 @@ class TestBuildReportFailures:
     def test_a_downstream_parent_resolution_failure_does_not_name_the_model_class(
         self, dataset
     ):
-        # FS-004 FR-013: when a row's parent failed to import, the child pass's own
-        # ``ForeignKeyWidget`` cannot resolve it and raises Django's own
+        # FS-009 US-10 scenario 5: when a row's parent failed to import, the child
+        # pass's own ``ForeignKeyWidget`` cannot resolve it and raises Django's own
         # ``DoesNotExist``.
         from project.ghfdb.importers import import_ghfdb_template
         from project.ghfdb.report import build_report
