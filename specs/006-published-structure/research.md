@@ -1,9 +1,21 @@
-# Research — 002 the published structure read from the model
+# FS-006 research
+
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/002-ghfdb-proxy/research.md (every section: the opening and R1 to R6)
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/001-heat-flow-data-model/research.md (R6, checking the field map; R1, R4 and R5 are FS-001's and R2 and R3 FS-012's)
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/003-ghfdb-import-export/research.md (R06, the export resource; the rest of that file is FS-009's)
+
+Each section below keeps its own numbers. R-, D-, FR-, SC- and T-numbers belong to the old specification named in the section's "From" line: 002 (the published structure read from the model, now FS-006), 001 (the heat flow data model, now FS-001, whose field map is in FS-006) and 003 (the import and export pipeline, now FS-009 for import and FS-006 for export). An R-number in a heading is that research section; a D-number in a section from 002 refers to 002's decision of that number in [decisions.md](decisions.md). A roadmap item named in the running text (R2, R5, R12, R17) is numbered as `docs/ROADMAP.md` stood when the section was written. T-numbers name tasks in 002's `tasks.md`, which was not carried over; the repository's history at the commit linked above holds it. Where a section says "this feature" or "this specification", it means the old specification it came from. File paths with line numbers point into the code as it stood when the research was done; [decisions.md](decisions.md) closes with where the code now differs.
+
+## The changelists' columns
+
+From 002.
 
 What had to be established before the open work could be planned. Every claim below was checked
 against the code or verified at runtime, and cites where.
 
-## R1 — How a changelist's columns can be derived from the canonical definitions
+### R1 — How a changelist's columns can be derived from the canonical definitions
 
 **Question**: FR-013 and FR-015 require the column order to come from `constants.py` rather than be
 restated. Django's `list_display` is a tuple of names. What can go in it, and how does a published
@@ -55,10 +67,39 @@ from the mapping fails at startup, which is the property FR-013 is asking for.
 **Kept out of scope**: the import and export resources declare the same published names a third and
 fourth time, as `column_name=` against snake_case attributes (`resources/child.py:120`,
 `resources/export.py:100`). The same mapping would serve them and remove the duplication that
-issue #122 is about. That is `003-ghfdb-import-export`'s work, and this feature does not touch those
+issue #122 is about. That is FS-009's work, and FS-006's for the export, and this feature does not touch those
 files. The mapping is written so it can be adopted there without change.
 
-## R2 — Proving that query cost does not grow with row count
+### R5 — The parent changelist reads relationships one column at a time
+
+**Question**: the parent flattening method has no caller (`managers.py:233`). What is currently in
+its place?
+
+**Findings**
+
+Fifteen display methods on the parent admin walk the relationship chain per column — `get_elevation`
+reads `obj.sample.heatflowsite.elevation` through two `getattr` guards, and `get_environment`,
+`get_total_depth_md`, `get_country` and eleven others do the same
+(`admin.py:596-675`). The changelist's `get_queryset()` calls `select_related` on the same paths
+(`admin.py:685`), so this is not an N+1 — it is the same data reached twice as expensively as it
+needs to be, in fifteen near-identical methods.
+
+The child admin does not do this. It reads annotations through the `_scalar()` factory.
+
+**Decision**: the parent changelist reads the parent flattening method, as the child changelist
+reads the child's. That makes the unreferenced method reachable and testable, removes the fifteen
+methods, and makes the two admins the same shape — which is what lets one mapping and one factory
+serve both.
+
+Two annotation names need care. `site_name` avoids a collision with the `name` field the framework's
+base class declares, and `quality_parent` is the published name for a field called `quality`.
+FR-011 covers the first. The second is the mapping's job, not the queryset's.
+
+## Proving that query cost does not grow
+
+From 002.
+
+### R2 — Proving that query cost does not grow with row count
 
 **Question**: SC-003 requires every constancy claim to be measured at two row counts. The existing
 tests measure one.
@@ -86,7 +127,11 @@ fixture at two sizes. Every other test takes the cheap one. Sizes stay small —
 between two and four rows proves the same thing as the difference between two and two hundred, and
 costs two chains rather than a hundred and ninety-eight.
 
-## R3 — What "every published column resolves" means for many-valued columns
+## Many-valued columns and columns nothing resolves
+
+From 002.
+
+### R3 — What "every published column resolves" means for many-valued columns
 
 **Question**: SC-001 requires every published child column to resolve on every row of the flattened
 queryset. Fifteen of those columns are many-to-many relationships, which cannot be annotated.
@@ -116,7 +161,7 @@ This is a reading of the specification rather than a change to it, and it is rec
 a reader could take SC-001 to mean the annotating method alone, and would then write a test that
 cannot pass.
 
-## R4 — Three published columns that resolve to nothing, and which of them is this feature's
+### R4 — Three published columns that resolve to nothing, and which of them is this feature's
 
 **Question**: which columns render empty on every row, and why.
 
@@ -150,32 +195,11 @@ guard for a working accessor.
 carries `lithology` and `stratigraphy` from its geographic base class, confirmed at runtime, so the
 two admin accessors that read them work as written.
 
-## R5 — The parent changelist reads relationships one column at a time
+## Only published records are reached
 
-**Question**: the parent flattening method has no caller (`managers.py:233`). What is currently in
-its place?
+From 002.
 
-**Findings**
-
-Fifteen display methods on the parent admin walk the relationship chain per column — `get_elevation`
-reads `obj.sample.heatflowsite.elevation` through two `getattr` guards, and `get_environment`,
-`get_total_depth_md`, `get_country` and eleven others do the same
-(`admin.py:596-675`). The changelist's `get_queryset()` calls `select_related` on the same paths
-(`admin.py:685`), so this is not an N+1 — it is the same data reached twice as expensively as it
-needs to be, in fifteen near-identical methods.
-
-The child admin does not do this. It reads annotations through the `_scalar()` factory.
-
-**Decision**: the parent changelist reads the parent flattening method, as the child changelist
-reads the child's. That makes the unreferenced method reachable and testable, removes the fifteen
-methods, and makes the two admins the same shape — which is what lets one mapping and one factory
-serve both.
-
-Two annotation names need care. `site_name` avoids a collision with the `name` field the framework's
-base class declares, and `quality_parent` is the published name for a field called `quality`.
-FR-011 covers the first. The second is the mapping's job, not the queryset's.
-
-## R6 — Scoping survives chaining, and where it can be lost
+### R6 — Scoping survives chaining, and where it can be lost
 
 **Question**: FR-002 requires the published-identifier restriction to hold on every route, and
 SC-005 requires it proven on a chained queryset and on the changelists.
@@ -198,3 +222,49 @@ future edit to either could drop it silently with nothing to catch it.
 **Decision**: SC-005 is proven at three points — the manager, a chained queryset, and each
 changelist's rendered rows — rather than at the manager alone. The changelist assertion is what
 would catch an override that stopped going through the scoped manager.
+
+## The field map
+
+From 001.
+
+### R6 — Checking the field map against the code
+
+**Question**: what is the map checked against, and how?
+
+**Findings**
+
+`project/ghfdb/constants.py` defines `PARENT_COLUMNS`, `CHILD_COLUMNS` and `META_FIELDS`, with
+`GHFDB_COLUMN_ORDER` derived as their concatenation. Tests already pin that derivation and its
+casing, and they pass.
+
+`docs/ghfdb_fields.md` is a set of pipe tables keyed by published column name, carrying the
+database table, the model it is reached from, the accessor and the model that declares it. Names are
+markdown-escaped, so a parser must unescape before comparing.
+
+The map is already stale in at least one row: `ID` maps to `local_id` on the child, and that field
+was replaced by `ghfdb_id` in migration `0011`.
+
+**This is a different mapping from the one issue #122 covers.** That issue is about published
+columns against import and export *resource* fields, and about a metadata file's vocabulary. This
+map is published columns against *model* fields. The two do not depend on each other, and this
+feature does not touch the resources.
+
+**Decision**: parse the map's tables, assert every canonical column appears, and resolve each
+mapping's model and accessor against the real model. Fourteen tests in the extraction suite are
+quarantined as strict expected failures pointing at #122; nothing here touches them.
+
+## The export
+
+From 003.
+
+### R06: Export Resource Architecture
+
+#### Decision: **Single `GHFDBExportResource`** using `dehydrate_*` methods and the `for_export()` queryset
+
+Export is simpler than import. The `GHFDBChildQuerySet.for_export()` method (from FS-006) already provides all annotations and prefetches. The export resource:
+
+1. Declares one `Field` per GHFDB column with attribute pointing to annotation name
+2. Uses `dehydrate_<field>()` for M2M fields (render labels joined with `"; "`)
+3. Uses `dehydrate_<field>()` for Pint fields (strip unit, return plain magnitude)
+4. Enforces canonical column order via `export_order = GHFDB_COLUMN_ORDER`
+5. Uses `get_queryset()` returning `GHFDB.objects.for_export()`
