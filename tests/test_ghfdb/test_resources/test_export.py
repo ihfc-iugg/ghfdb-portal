@@ -178,9 +178,9 @@ class TestGHFDBExportQuantityFields:
     def test_water_temperature_column_reads_the_renamed_surface_temperature_field(
         self, dataset, heat_flow_chain
     ):
-        # The published export still emits a column named ``water_temperature`` (D-c,
-        # specs/004-import-upload-template/decisions.md — the submission template and
-        # the published release are separate contracts).
+        # The published export still emits a column named ``water_temperature`` (004's
+        # D24, specs/009-importing-an-upload-template/decisions.md — the submission
+        # template and the published release are separate contracts).
         from project.ghfdb.models import GHFDBChild
         from project.ghfdb.resources.export import GHFDBExportResource
 
@@ -224,7 +224,7 @@ class TestGHFDBExportM2MFields:
 
 
 class TestGHFDBExportCorrectionStatus:
-    # FS-009 FR-017: a correction with no status is stored empty and the published file
+    # FS-004 US-2: a correction with no status is stored empty and the published file
     # still writes ``-`` for it, and nothing for a child that has no correction row.
 
     @pytest.mark.django_db
@@ -268,7 +268,7 @@ class TestGHFDBExportCorrectionStatus:
         assert row["corr_t_flag"] == "present-corrected"
 
 
-# Ref_IGSN column tests (FS-004)
+# Ref_IGSN column tests (FS-009 US-5 scenario 11, FS-006 US-1 scenario 7)
 
 
 class TestGHFDBExportRefIGSN:
@@ -321,7 +321,7 @@ class TestGHFDBExportAccessControl:
         assert response.status_code == 302
 
 
-# FS-003 BUG-010: Export attribute= values must match canonical annotation keys
+# FS-006 US-9: Export attribute= values must match canonical annotation keys
 
 
 class TestBUG010ExportAttributeValues:
@@ -347,7 +347,7 @@ class TestBUG010ExportAttributeValues:
 
     def test_name_attribute_reads_site_name_annotation(self):
         # Field 'name' must read from 'site_name' annotation (model-field conflict
-        # workaround, FS-003 BUG-010). 'name' cannot be used as the annotate() key because
+        # workaround, FS-006 US-9). 'name' cannot be used as the annotate() key because
         # Measurement base class already has a 'name' field.
         from project.ghfdb.resources.export import GHFDBExportResource
 
@@ -361,7 +361,7 @@ class TestBUG010ExportAttributeValues:
 
         resource = GHFDBExportResource()
         assert resource.fields["elevation"].attribute == "elevation", (
-            f"Field 'elevation' has attribute '{resource.fields['elevation'].attribute}', expected 'elevation' (FS-003 BUG-010)"
+            f"Field 'elevation' has attribute '{resource.fields['elevation'].attribute}', expected 'elevation' (FS-006 US-9)"
         )
 
     def test_environment_attribute_is_canonical(self):
@@ -377,7 +377,7 @@ class TestBUG010ExportAttributeValues:
 
         resource = GHFDBExportResource()
         assert resource.fields["corr_hp_flag"].attribute == "corr_HP_flag", (
-            f"Field 'corr_hp_flag' has attribute '{resource.fields['corr_hp_flag'].attribute}', expected 'corr_HP_flag' (FS-003 BUG-010)"
+            f"Field 'corr_hp_flag' has attribute '{resource.fields['corr_hp_flag'].attribute}', expected 'corr_HP_flag' (FS-006 US-9)"
         )
 
     def test_total_depth_md_attribute_is_canonical(self):
@@ -385,7 +385,7 @@ class TestBUG010ExportAttributeValues:
 
         resource = GHFDBExportResource()
         assert resource.fields["total_depth_md"].attribute == "total_depth_MD", (
-            f"Field 'total_depth_md' has attribute '{resource.fields['total_depth_md'].attribute}', expected 'total_depth_MD' (FS-003 BUG-010)"
+            f"Field 'total_depth_md' has attribute '{resource.fields['total_depth_md'].attribute}', expected 'total_depth_MD' (FS-006 US-9)"
         )
 
     def test_total_depth_tvd_attribute_is_canonical(self):
@@ -393,7 +393,7 @@ class TestBUG010ExportAttributeValues:
 
         resource = GHFDBExportResource()
         assert resource.fields["total_depth_tvd"].attribute == "total_depth_TVD", (
-            f"Field 'total_depth_tvd' has attribute '{resource.fields['total_depth_tvd'].attribute}', expected 'total_depth_TVD' (FS-003 BUG-010)"
+            f"Field 'total_depth_tvd' has attribute '{resource.fields['total_depth_tvd'].attribute}', expected 'total_depth_TVD' (FS-006 US-9)"
         )
 
     def test_explo_method_attribute_is_canonical(self):
@@ -401,12 +401,12 @@ class TestBUG010ExportAttributeValues:
 
         resource = GHFDBExportResource()
         assert resource.fields["explo_method"].attribute == "explo_method", (
-            f"Field 'explo_method' has attribute '{resource.fields['explo_method'].attribute}', expected 'explo_method' (FS-003 BUG-010)"
+            f"Field 'explo_method' has attribute '{resource.fields['explo_method'].attribute}', expected 'explo_method' (FS-006 US-9)"
         )
 
     def test_water_temperature_attribute_reads_surface_temperature(self):
         # Field 'water_temperature' attribute must be 'surface_temperature', the renamed
-        # field name (US-7).
+        # field name (FS-009 US-5 scenario 7).
         from project.ghfdb.resources.export import GHFDBExportResource
 
         resource = GHFDBExportResource()
@@ -483,9 +483,9 @@ def _build_simple_xlsx_from_official(official_xlsx_bytes: bytes) -> bytes:
 class TestGHFDBExportRoundTrip:
     @pytest.mark.django_db
     def test_roundtrip_import_then_export_preserves_values(self, dataset):
-        # FS-003 SC-001: 1) Import fixture XLSX using parent + child resources 2) Export
-        # using GHFDBExportResource 3) Verify text/vocabulary equality and numeric
-        # closeness
+        # FS-009 US-1 and FS-006 US-9: 1) Import fixture XLSX using parent + child
+        # resources 2) Export using GHFDBExportResource 3) Verify text/vocabulary
+        # equality and numeric closeness
         from project.ghfdb.models import GHFDBChild
         from project.ghfdb.resources import (
             GHFDBChildImportResource,
@@ -653,9 +653,10 @@ class TestGHFDBExportRoundTrip:
 
     @pytest.mark.django_db
     def test_roundtrip_simple_format_import_then_export_preserves_values(self, dataset):
-        # FS-003 SC-001 (simple template variant): 1) Convert fixture XLSX to simple layout
-        # (remove unit/range rows 7-8) 2) Import using GHFDBSimpleImportFormat (parent +
-        # child resources) 3) Export using GHFDBExportResource 4) Verify identical.
+        # FS-009 US-1 and FS-006 US-9 (simple template variant): 1) Convert fixture XLSX
+        # to simple layout (remove unit/range rows 7-8) 2) Import using
+        # GHFDBSimpleImportFormat (parent + child resources) 3) Export using
+        # GHFDBExportResource 4) Verify identical.
         from project.ghfdb.models import GHFDBChild
         from project.ghfdb.resources import (
             GHFDBChildImportResource,

@@ -278,7 +278,8 @@ class TestDemoGraph:
             DemoGraph(dataset, random.Random(1)).build(sites=1)
 
 
-# Each quantity's range is the tighter of research R3's table and the model's limit.
+# Each quantity's range is the tighter of FS-011 research.md R3's table and the model's
+# limit.
 RANGES = (
     ("conductivity", IntervalConductivity, "value", "W/mK", 0.8, 6),
     ("gradient", ThermalGradient, "value", "K/km", 0, 300),

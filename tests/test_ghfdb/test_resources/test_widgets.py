@@ -252,7 +252,7 @@ class TestIntervalWidget:
 
     @pytest.mark.django_db
     def test_geo_stratigraphy_stored_on_age_not_stratigraphy(self, dataset):
-        # BUG-009 regression: geo_stratigraphy → HeatFlowInterval.age
+        # FS-009 US-5 scenario 8 regression: geo_stratigraphy → HeatFlowInterval.age
         # (ConceptManyToManyField), NOT HeatFlowInterval.stratigraphy (M2M to
         # stratigraphy.StratigraphicUnit).
         from project.ghfdb.resources.widgets import IntervalWidget
@@ -404,12 +404,13 @@ class TestConductivityWidget:
         assert isinstance(result, IntervalConductivity)
 
 
-# ---- FS-003 FR-016 Vocabulary normalisation regression tests ------------------
+# ---- FS-001 US-9 Vocabulary normalisation regression tests ------------------
 
 
 class TestBlankCellSentinel:
     # The corpus of completed submissions writes ``-`` for "nothing entered here yet" in
-    # reference columns filled in during assessment, such as ``Ref_IGSN`` (FS-004).
+    # reference columns filled in during assessment, such as ``Ref_IGSN`` (FS-009 US-5
+    # scenario 11).
 
     def test_none_empty_whitespace_and_hyphen_are_blank(self):
         from project.ghfdb.resources.widgets import is_blank_cell
@@ -488,11 +489,12 @@ class TestVocabNormalisation:
         assert "[COMPLETELY_INVALID]" in str(exc_info.value)
 
 
-# ---- BUG-007/BUG-008 numeric cell value regression tests ----------------------
+# ---- FS-009 US-7 scenario 9 numeric cell value regression tests -------------
 
 
 class TestNumericCellInputGuards:
-    # BUG-007 / BUG-008: numeric cell value type-guard behaviour.
+    # FS-009 US-7 scenario 9, US-5 scenario 5, US-4 scenario 9: numeric cell value
+    # type-guard behaviour.
 
     def test_concept_widget_int_raises_valueerror_not_attributeerror(self, db):
         from heat_flow import vocabularies
@@ -684,9 +686,9 @@ class TestValuesRealSubmissionsCarry:
 
 
 class TestMultiConceptWidgetUnspecified:
-    # A cell reading ``[unspecified]`` is a value the scheme scores (FR-009), so where the
-    # vocabulary defines an ``unspecified`` concept the import stores it. A blank cell is
-    # empty and stores nothing.
+    # A cell reading ``[unspecified]`` is a value the scheme scores (FS-002 US-1
+    # scenario 6), so where the vocabulary defines an ``unspecified`` concept the import
+    # stores it. A blank cell is empty and stores nothing.
 
     def test_an_unspecified_cell_stores_the_vocabulary_concept(self, db):
         from heat_flow import vocabularies

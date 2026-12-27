@@ -1,4 +1,4 @@
-"""Receivers that keep stored quality scores current (FS-007).
+"""Receivers that keep stored quality scores current (FS-002 US-4, US-6).
 
 A score is stored, never calculated when read, so it is refreshed when an input is written.
 Every refresh writes with a queryset ``update``, which sends no signal, so a receiver never

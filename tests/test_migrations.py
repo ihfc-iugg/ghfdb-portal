@@ -41,9 +41,9 @@ class TestMigrationState:
 
 
 class TestGHFDBProxyMigrations:
-    # FS-002 FR-001: the migrations recording the GHFDB proxies touch no table. A proxy
-    # model adds no table, so an ``AddField``, ``AlterField`` or ``RemoveField``
-    # operation in either migration would be the defect.
+    # FS-006 Behaviour, "The two proxies": the migrations recording the GHFDB proxies
+    # touch no table. A proxy model adds no table, so an ``AddField``, ``AlterField`` or
+    # ``RemoveField`` operation in either migration would be the defect.
 
     def test_the_initial_migration_is_a_bare_proxy_create_model(self):
         import importlib

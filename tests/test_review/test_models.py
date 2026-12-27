@@ -1,6 +1,6 @@
-# Tests for review.models.Review (FS-005, data-model.md "review.Review"). Fixtures use
-# direct ORM calls, deliberately (tests/README.md): factories fill fields with generated
-# values, which would hide whether ``uploaded_by`` etc.
+# Tests for review.models.Review (FS-010 Behaviour, "States and kept files"). Fixtures
+# use direct ORM calls, deliberately (tests/README.md): factories fill fields with
+# generated values, which would hide whether ``uploaded_by`` etc.
 
 from pathlib import Path
 
@@ -76,7 +76,7 @@ class TestReviewWorkflowFields:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestSubmittedFile:
-    # FS-005, data-model.md "review.SubmittedFile" — a file per submission, not a field
+    # FS-010 Behaviour, "States and kept files" — a file per submission, not a field
     # on the assessment, because a curator can send an assessment back and the
     # replacement must not erase what was rejected.
 

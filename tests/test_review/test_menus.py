@@ -1,4 +1,4 @@
-# Tests for review.menus (FS-005, plan.md "Notification").
+# Tests for review.menus (FS-010 US-7).
 
 import pytest
 from django.contrib.auth.models import AnonymousUser

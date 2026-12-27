@@ -1,4 +1,4 @@
-# Tests for GHFDB admin changelist configuration and rendering (FS-002).
+# Tests for GHFDB admin changelist configuration and rendering (FS-006).
 
 import pytest
 from django.contrib import admin
@@ -56,7 +56,7 @@ class TestGHFDBAdminChangelist:
 
         # The tail of list_display is read from constants.py, never
         # restated as a literal here — that restatement is what let three of
-        # the published names drift from the canonical definitions (FS-002).
+        # the published names drift from the canonical definitions (FS-006).
         headings = [
             str(header["text"]) for header in result_headers(response.context["cl"])
         ]
@@ -236,7 +236,7 @@ class TestGHFDBParentAdminListFilters:
 
 class TestGHFDBParentAdmin:
     # The site changelist: its columns, its scoping, its search and filters, and the
-    # read-only guarantees around it (US-3).
+    # read-only guarantees around it (FS-006 US-7).
 
     @pytest.mark.django_db
     def test_ghfdb_parent_admin_changelist(self, admin_client, heat_flow_chain):
@@ -246,7 +246,8 @@ class TestGHFDBParentAdmin:
 
     @pytest.mark.django_db
     def test_ghfdb_parent_admin_import_resource_only(self, admin_client):
-        # FS-002 US-1b: GHFDBParentAdmin.get_import_resource_classes() returns only
+        # FS-006 Behaviour, "The assessment team's changelists":
+        # GHFDBParentAdmin.get_import_resource_classes() returns only
         # GHFDBParentImportResource — no child or export resource attached.
         from project.ghfdb.models import GHFDBParent
         from project.ghfdb.resources import (
@@ -288,7 +289,7 @@ class TestGHFDBParentAdmin:
 
         assert result == "OUTCOME-SENTINEL"
         assert called["file"] is ds
-        assert called["dataset"] is None  # no dataset-selection surface yet (FS-004)
+        assert called["dataset"] is None  # no dataset-selection surface yet (FS-009)
 
     @pytest.mark.django_db
     def test_changelist_renders_for_a_staff_user(self, staff_client, published_chain):
@@ -300,8 +301,8 @@ class TestGHFDBParentAdmin:
     def test_published_parent_columns_appear_in_the_canonical_order(
         self, staff_client, published_chain
     ):
-        # FS-002 SC-007: the rendered headings, read from ``PARENT_COLUMNS``, asserted
-        # the same way as for the determination changelist.
+        # FS-006 US-7 scenario 3: the rendered headings, read from ``PARENT_COLUMNS``,
+        # asserted the same way as for the determination changelist.
         from project.ghfdb.models import GHFDBParent
 
         url = reverse("admin:ghfdb_ghfdbparent_changelist")
@@ -353,9 +354,9 @@ class TestGHFDBParentAdmin:
     def test_search_matches_site_name_and_published_site_identifier(
         self, staff_client, published_chain
     ):
-        # FS-002 FR-016: exercised through the rendered changelist with a query string,
-        # not against the search attribute — a search matching nothing must return no
-        # rows, not just a 200 status.
+        # FS-006 US-7 scenario 4: exercised through the rendered changelist with a query
+        # string, not against the search attribute — a search matching nothing must
+        # return no rows, not just a 200 status.
         url = reverse("admin:ghfdb_ghfdbparent_changelist")
         parent = published_chain.parent
         site_name = parent.sample.name
@@ -371,9 +372,9 @@ class TestGHFDBParentAdmin:
 
     @pytest.mark.django_db
     def test_the_eight_filters_are_offered(self, staff_client, published_chain):
-        # FS-002 FR-017: environment, heat production correction flag, exploration
-        # method, exploration purpose, country, region, continent and geological domain,
-        # each producing matching rows when applied.
+        # FS-006 US-7 scenarios 5 and 6: environment, heat production correction flag,
+        # exploration method, exploration purpose, country, region, continent and
+        # geological domain, each producing matching rows when applied.
         from heat_flow.vocabularies import (
             EXPLORATION_METHOD,
             EXPLORATION_PURPOSE,
@@ -415,8 +416,8 @@ class TestGHFDBParentAdmin:
 
     @pytest.mark.django_db
     def test_each_vocabulary_filter_offers_exactly_its_own_terms_as_labels(self):
-        # FS-002 FR-018, SC-009: SC-009 requires this proven on both changelists, not
-        # once.
+        # FS-006 US-7 scenario 5: the scenario requires this proven on both changelists,
+        # not once.
         from heat_flow.vocabularies import (
             EXPLORATION_METHOD,
             EXPLORATION_PURPOSE,
@@ -457,8 +458,8 @@ class TestGHFDBParentAdmin:
     def test_there_is_no_route_to_add_change_or_delete(
         self, staff_client, published_chain
     ):
-        # FS-002 FR-012, SC-008: as the determination changelist's equivalent test, with
-        # the same note about the import route — a separate surface.
+        # FS-006 US-7 scenario 7: as the determination changelist's equivalent test,
+        # with the same note about the import route — a separate surface.
         from project.ghfdb.models import GHFDBParent
 
         model_admin = admin.site._registry[GHFDBParent]
@@ -528,7 +529,7 @@ class TestGHFDBParentAdmin:
     def test_query_count_is_equal_at_two_row_counts(
         self, staff_client, published_chains, constant_query_count
     ):
-        # FS-002 FR-019, SC-003, measured on the rendered changelist.
+        # FS-006 US-7 scenario 9, measured on the rendered changelist.
         url = reverse("admin:ghfdb_ghfdbparent_changelist")
 
         def call():
@@ -538,8 +539,9 @@ class TestGHFDBParentAdmin:
         constant_query_count(published_chains, call)
 
     def test_every_declared_path_resolves_on_the_model(self):
-        # FS-002 FR-020: Django's own admin checks report nothing for this
-        # registration, covering the display, filter and search declarations together.
+        # FS-006 Behaviour, "The assessment team's changelists": Django's own admin
+        # checks report nothing for this registration, covering the display, filter and
+        # search declarations together.
         from django.contrib.admin.checks import ModelAdminChecks
 
         from project.ghfdb.models import GHFDBParent
@@ -549,8 +551,8 @@ class TestGHFDBParentAdmin:
         assert errors == []
 
     def test_it_carries_the_site_import_resource_and_no_export_resource(self):
-        # FS-002 FR-021, SC-010. The negative half is as much of the requirement as the
-        # positive.
+        # FS-006 Behaviour, "The assessment team's changelists", and US-8 scenario 7.
+        # The negative half is as much of the requirement as the positive.
         from project.ghfdb.models import GHFDBParent
         from project.ghfdb.resources import GHFDBParentImportResource
 
@@ -563,7 +565,7 @@ class TestGHFDBParentAdmin:
 
 class TestGHFDBChildAdmin:
     # The determination changelist: its columns, its scoping, its search and filters,
-    # and the read-only guarantees around it (US-3).
+    # and the read-only guarantees around it (FS-006 US-7).
 
     @pytest.mark.django_db
     def test_changelist_renders_for_a_staff_user(self, staff_client, published_chain):
@@ -575,9 +577,9 @@ class TestGHFDBChildAdmin:
     def test_published_child_columns_appear_in_the_canonical_order(
         self, staff_client, published_chain
     ):
-        # FS-002 SC-007: the headings Django renders for the tail of ``list_display``
-        # equal ``CHILD_COLUMNS``, read from ``constants.py`` and never from a literal
-        # here.
+        # FS-006 US-7 scenario 1: the headings Django renders for the tail of
+        # ``list_display`` equal ``CHILD_COLUMNS``, read from ``constants.py`` and never
+        # from a literal here.
         url = reverse("admin:ghfdb_ghfdbchild_changelist")
         response = staff_client.get(url)
         headings = [
@@ -589,7 +591,7 @@ class TestGHFDBChildAdmin:
     def test_the_leading_columns_are_the_four_orientation_columns_and_nothing_else(
         self, staff_client, published_chain
     ):
-        # FS-002 US-3 acceptance scenario 2: the record's published identifier, the
+        # FS-006 US-7 scenario 2: the record's published identifier, the
         # site's published identifier, the site name and the site's two coordinate
         # columns, in that order, and no sixth.
         url = reverse("admin:ghfdb_ghfdbchild_changelist")
@@ -612,7 +614,7 @@ class TestGHFDBChildAdmin:
 
     def test_site_values_are_not_restated_on_every_row(self):
         # The intersection of ``list_display`` with the published parent columns is
-        # exactly the four orientation columns FS-002 names, and nothing further — the
+        # exactly the four orientation columns FS-006 names, and nothing further — the
         # familiarity being protected is the child block's, per the 2026-08-23
         model_admin = admin.site._registry[GHFDBChild]
         headings = set()
@@ -633,9 +635,9 @@ class TestGHFDBChildAdmin:
     def test_search_matches_site_name_and_published_site_identifier(
         self, staff_client, published_chain
     ):
-        # FS-002 FR-016: exercised through the rendered changelist with a query string,
-        # not against the search attribute — a search matching nothing must return no
-        # rows, not just a 200 status.
+        # FS-006 US-7 scenario 4: exercised through the rendered changelist with a query
+        # string, not against the search attribute — a search matching nothing must
+        # return no rows, not just a 200 status.
         url = reverse("admin:ghfdb_ghfdbchild_changelist")
         site_name = published_chain.sample.heatflowinterval.site.name
 
@@ -650,9 +652,9 @@ class TestGHFDBChildAdmin:
 
     @pytest.mark.django_db
     def test_the_eight_filters_are_offered(self, staff_client, published_chain):
-        # FS-002 FR-017: environment, heat production correction flag, exploration
-        # method, exploration purpose, country, region, continent and geological domain,
-        # each producing matching rows when applied.
+        # FS-006 US-7 scenarios 5 and 6: environment, heat production correction flag,
+        # exploration method, exploration purpose, country, region, continent and
+        # geological domain, each producing matching rows when applied.
         from heat_flow.vocabularies import (
             EXPLORATION_METHOD,
             EXPLORATION_PURPOSE,
@@ -691,9 +693,9 @@ class TestGHFDBChildAdmin:
 
     @pytest.mark.django_db
     def test_each_vocabulary_filter_offers_exactly_its_own_terms_as_labels(self):
-        # FS-002 FR-018, SC-009: every term of its own vocabulary is offered, no term of
-        # another vocabulary is, and the choice text is the label rather than the stored
-        # key.
+        # FS-006 US-7 scenario 5: every term of its own vocabulary is offered, no term
+        # of another vocabulary is, and the choice text is the label rather than the
+        # stored key.
         from heat_flow.vocabularies import (
             EXPLORATION_METHOD,
             EXPLORATION_PURPOSE,
@@ -732,7 +734,7 @@ class TestGHFDBChildAdmin:
     def test_there_is_no_route_to_add_change_or_delete(
         self, staff_client, published_chain
     ):
-        # FS-002 FR-012, SC-008: the three permission hooks refuse, and the rendered
+        # FS-006 US-7 scenario 7: the three permission hooks refuse, and the rendered
         # page carries no add link and no per-row change link. The import route is a
         # separate surface, out of this dispatch's scope.
         model_admin = admin.site._registry[GHFDBChild]
@@ -753,8 +755,8 @@ class TestGHFDBChildAdmin:
     def test_an_unpublished_determination_is_absent_from_the_rendered_rows(
         self, staff_client, published_chain, unpublished_chain
     ):
-        # FS-002 FR-002, SC-005: the assertion FS-002 R6 records as catching an
-        # override that stopped going through the scoped manager.
+        # FS-006 US-7 scenario 8: the assertion FS-006 research.md (002's R6) records as
+        # catching an override that stopped going through the scoped manager.
         url = reverse("admin:ghfdb_ghfdbchild_changelist")
         response = staff_client.get(url)
         result_list = list(response.context["cl"].result_list)
@@ -792,7 +794,7 @@ class TestGHFDBChildAdmin:
     def test_query_count_is_equal_at_two_row_counts(
         self, staff_client, published_chains, constant_query_count
     ):
-        # FS-002 FR-019, SC-003, US-3 acceptance scenario 8, measured on the rendered
+        # FS-006 US-7 scenario 9, measured on the rendered
         # changelist.
         url = reverse("admin:ghfdb_ghfdbchild_changelist")
 
@@ -803,8 +805,9 @@ class TestGHFDBChildAdmin:
         constant_query_count(published_chains, call)
 
     def test_every_declared_path_resolves_on_the_model(self):
-        # FS-002 FR-020: Django's own admin checks report nothing for this
-        # registration, covering the display, filter and search declarations together.
+        # FS-006 Behaviour, "The assessment team's changelists": Django's own admin
+        # checks report nothing for this registration, covering the display, filter and
+        # search declarations together.
         from django.contrib.admin.checks import ModelAdminChecks
 
         model_admin = admin.site._registry[GHFDBChild]
@@ -827,8 +830,9 @@ class TestGHFDBChildAdmin:
 
 
 class TestResourceAttachment:
-    # FS-002 FR-021, SC-010: the negative half of the export requirement proven across
-    # both changelists at once — no resource, import or export, is attached to both.
+    # FS-006 Behaviour, "The assessment team's changelists", and US-8 scenario 7: the
+    # negative half of the export requirement proven across both changelists at once —
+    # no resource, import or export, is attached to both.
 
     def test_no_resource_is_attached_to_both_changelists(self):
         from project.ghfdb.models import GHFDBParent
@@ -847,9 +851,10 @@ class TestResourceAttachment:
 
 
 class TestImportPermission:
-    # FS-002 FR-012: ``django-import-export`` grants the import route to any staff user
-    # while ``IMPORT_EXPORT_IMPORT_PERMISSION_CODE`` is unset — verified unset in this
-    # project — so both registrations, which declare no add, no change and no delete.
+    # FS-006 US-7 scenario 7: ``django-import-export`` grants the import route to any
+    # staff user while ``IMPORT_EXPORT_IMPORT_PERMISSION_CODE`` is unset — verified
+    # unset in this project — so both registrations, which declare no add, no change and
+    # no delete.
 
     @pytest.mark.django_db
     def test_view_only_staff_is_refused_the_determination_import_page(

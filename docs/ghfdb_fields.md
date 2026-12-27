@@ -110,7 +110,7 @@ Each flag is a separate `HeatFlowCorrection` record accessed via `heat_flow.corr
 | corr\_CONV\_flag | C18 | heat\_flow\_heatflowcorrection | HeatFlowCorrection | status (type=CONV) | HeatFlowCorrection |
 | corr\_HR\_flag | C19 | heat\_flow\_heatflowcorrection | HeatFlowCorrection | status (type=HR) | HeatFlowCorrection |
 
-##### Valid status per disturbance type (FR-028)
+##### Valid status per disturbance type (FS-001 US-1)
 
 Each flag takes the statuses of its own collection in the IHFC `heat-flow-correction`
 vocabulary, and a status outside that collection is rejected when the correction is saved.
@@ -271,7 +271,7 @@ The following fields existed in older versions of the data model but have been r
 - Import usage: `GHFDBChildImportResource.Meta.import_id_fields = ("ghfdb_id",)`
 
 > **Note:** The GHFDB spreadsheet uses string-format IDs (e.g. `R24-001588`). Parsing these
-> strings into the stored integer is handled by the import resource layer (see import/export spec).
+> strings into the stored integer is handled by the import resource layer (see FS-009).
 
 For parent imports, the corresponding stable key is `ParentHeatFlow.ghfdb_id`, mapped from
 spreadsheet `ID_parent` (e.g. `R24-P000004`).

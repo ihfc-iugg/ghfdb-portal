@@ -364,8 +364,8 @@ class TestGHFDBParentImportSiteIdentity:
 
 @pytest.mark.django_db
 class TestGHFDBParentImportRefusesSecondParent:
-    # FS-003 US-3: a second parent for a site is refused through the import path, not
-    # only through the model (FR-012, SC-005).
+    # FS-009 US-4 scenario 10: a second parent for a site is refused through the import
+    # path, not only through the model (FS-001 US-3).
 
     def test_second_parent_at_the_same_site_is_refused_on_import(self, dataset):
         # Importing a row whose coordinates resolve to a site that already has a
@@ -407,7 +407,7 @@ class TestGHFDBParentImportRefusesSecondParent:
 
 @pytest.mark.django_db
 class TestGHFDBParentImportRequiresNamedDataset:
-    # FS-003 FR-002: the import refuses to guess a dataset.
+    # FS-009 US-1: the import refuses to guess a dataset.
 
     def test_before_import_raises_when_no_dataset_is_named(self, dataset):
         # Before_import() raises rather than falling back to the first dataset.
@@ -422,8 +422,8 @@ class TestGHFDBParentImportRequiresNamedDataset:
 
 @pytest.mark.django_db
 class TestGHFDBParentImportTwoCoordinatePairs:
-    # FS-003 US-2's independent test: two sites, each with its own parent value, both
-    # in the dataset the caller named (FR-005, FR-006).
+    # FS-009 US-4 scenario 1: two sites, each with its own parent value, both in the
+    # dataset the caller named.
 
     def test_two_coordinate_pairs_produce_two_sites_in_the_named_dataset(self, dataset):
         # Two rows at two coordinate pairs each become a site carrying its own P-column
@@ -466,8 +466,8 @@ class TestGHFDBParentImportTwoCoordinatePairs:
 
 @pytest.mark.django_db
 class TestGHFDBParentImportGeographyStoredAsSupplied:
-    # FS-003 FR-008: geography columns are stored as supplied, never recomputed from
-    # the coordinates.
+    # FS-009 US-4 scenario 4: geography columns are stored as supplied, never recomputed
+    # from the coordinates.
 
     def test_geography_values_are_stored_exactly_as_supplied(self, dataset):
         # Country/Region/Continent/Domain land on HeatFlowSite unchanged, even where
@@ -503,8 +503,8 @@ class TestGHFDBParentImportGeographyStoredAsSupplied:
 
 @pytest.mark.django_db
 class TestGHFDBParentImportAcceptsUnstoredColumns:
-    # FS-003 FR-009: the reviewer columns and ID are accepted without being stored, and
-    # their presence is not an error.
+    # FS-009 US-4 scenario 6: the reviewer columns and ID are accepted without being
+    # stored, and their presence is not an error.
 
     def test_id_and_reviewer_columns_do_not_cause_an_error(self, dataset):
         # ID and the three reviewer columns are not PARENT_COLUMNS fields, so their
@@ -543,8 +543,8 @@ class TestGHFDBParentImportResourceAccessControl:
 
 @pytest.mark.django_db
 class TestGHFDBAutoParentKeyRegression:
-    # BUG-005 regression: synthetic key must not pollute ParentHeatFlow fields after
-    # no-ID import.
+    # FS-009 US-8 scenario 7 regression: synthetic key must not pollute ParentHeatFlow
+    # fields after no-ID import.
 
     def test_no_auto_parent_in_ghfdb_id_after_no_id_import(self, dataset):
         from heat_flow.models import ParentHeatFlow
@@ -583,7 +583,8 @@ class TestGHFDBAutoParentKeyRegression:
 
 
 class TestGHFDBParentColumnOrderRegression:
-    # BUG-006 regression: get_user_visible_fields() must follow PARENT_COLUMNS order.
+    # FS-009 US-12 scenario 2 regression: get_user_visible_fields() must follow
+    # PARENT_COLUMNS order.
 
     @pytest.mark.xfail(
         strict=True,

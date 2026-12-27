@@ -10,7 +10,7 @@ visible to that person too. A parent lists only the determinations that would be
 own. A determination with no parent, or with a parent that has no published identifier, is
 not part of the published structure and is not served.
 
-The first place this applies is the read API over the published structure (FS-006): the parent,
+The first place this applies is the read API over the published structure (FS-007): the parent,
 determination and flat endpoints.
 
 ## Why

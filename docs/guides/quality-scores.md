@@ -413,7 +413,7 @@ in-situ correction, for example, scores 1.0 in the toolbox and is stored as 0.8.
 ## Where the sources disagree
 
 The paper, the toolbox's schema, the toolbox's code and the toolbox's own tests do not always
-agree. The portal's choices are recorded in `specs/007-quality-scores/decisions.md`. The ones that
+agree. The portal's choices are recorded in `specs/002-quality-scores/decisions.md`. The ones that
 bear on the T-score and TC-score are these.
 
 **The toolbox decides, not the paper (D1).** The toolbox scored the release, so following it keeps

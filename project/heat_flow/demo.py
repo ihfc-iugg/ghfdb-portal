@@ -2,7 +2,7 @@
 
 ``DemoGraph`` builds sites, parents, children and everything beneath them with the values
 and proportions of the published database. Scores are never generated: the caller wraps the
-build in ``Recalculation.deferred()`` and the portal computes them (FS-008).
+build in ``Recalculation.deferred()`` and the portal computes them (FS-011).
 """
 
 import math

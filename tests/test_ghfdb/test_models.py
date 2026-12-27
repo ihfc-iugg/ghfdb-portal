@@ -122,7 +122,7 @@ class TestFixtures:
 
     def test_published_chains_builds_the_number_asked_for(self, published_chains):
         # The callable builds exactly as many chains as it is asked for, at two
-        # different sizes (R2).
+        # different sizes (FS-006 research.md, 002's R2).
         from heat_flow.models import HeatFlow
 
         first_batch = published_chains(2)
@@ -169,8 +169,9 @@ class TestFixtures:
         assert hasattr(missing.sample, "probe_metadata")
 
     def test_sites_by_contribution_covers_the_four_shapes(self, sites_by_contribution):
-        # The four contribution shapes FS-002 SC-004 names, and one site carrying two
-        # exploration purposes so the many-valued parent column is exercised.
+        # The four contribution shapes FS-006 US-2 scenario 2 names, and one site
+        # carrying two exploration purposes so the many-valued parent column is
+        # exercised.
         all_contributing = sites_by_contribution["all_contributing"]
         some_contributing = sites_by_contribution["some_contributing"]
         none_contributing = sites_by_contribution["none_contributing"]
@@ -202,8 +203,8 @@ class TestFixtures:
 
 
 class TestConstantQueryCount:
-    # The query-constancy gate (R2), proven against the defect it exists to catch rather
-    # than only against the passing case.
+    # The query-constancy gate (FS-006 research.md, 002's R2), proven against the defect
+    # it exists to catch rather than only against the passing case.
 
     def test_a_linear_callable_is_rejected(self, constant_query_count, db):
         # A callable whose query count grows with row count must fail the gate.
@@ -235,9 +236,9 @@ class TestConstantQueryCount:
 
 
 class TestSuiteHealth:
-    # FS-002 SC-011 is a statement about the suite, so it needs an assertion about the
-    # suite rather than about any one test. The decorators are found by parsing each
-    # module rather than by searching its text.
+    # "No test in the suite is expected to fail" is a statement about the suite, so it
+    # needs an assertion about the suite rather than about any one test. The
+    # decorators are found by parsing each module rather than by searching its text.
 
     #: Import and export's own thirteen expected failures, named rather than
     #: silently swept up. `test_constants.py` carries four of them, moved out

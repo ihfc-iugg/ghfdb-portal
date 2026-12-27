@@ -1,4 +1,4 @@
-"""The assessment workflow's navigation entries (FS-005 plan.md "Notification").
+"""The assessment workflow's navigation entries (FS-010 US-7).
 
 Two entries at the end of the framework's Community section, after Team. The first
 leads to the assessments and is shown to everyone, because the page it leads to is
@@ -24,7 +24,7 @@ def awaiting_decision_count():
 
 
 class AwaitingDecisionMenuItem(MenuItem):
-    """What is waiting on the signed-in Data Curator (FS-005 FR-022;
+    """What is waiting on the signed-in Data Curator (FS-010 US-7;
     docs/adr/0020-a-count-in-the-navigation-is-the-notification.md — no
     notification framework, this entry and its count are how a curator is
     told there is something to look at).

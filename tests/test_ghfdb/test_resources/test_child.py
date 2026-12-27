@@ -268,8 +268,8 @@ class TestGHFDBChildImportResourceImport:
         assert child.thermal_conductivity is None
 
     def test_geo_stratigraphy_imports_to_age_field(self, dataset):
-        # BUG-009 regression: geo_stratigraphy='Holocene' must import without error and
-        # store the matched Concept on HeatFlowInterval.age — not on
+        # FS-009 US-5 scenario 8 regression: geo_stratigraphy='Holocene' must import
+        # without error and store the matched Concept on HeatFlowInterval.age — not on
         # HeatFlowInterval.stratigraphy (which maps to stratigraphy.StratigraphicUnit).
         import_parents(dataset)
         from heat_flow.models import HeatFlow
@@ -356,8 +356,8 @@ class TestGHFDBChildImportResourceImport:
         self, dataset
     ):
         # T_grad_mean is the sentinel ``GradientWidget`` uses to decide whether to
-        # create a ``ThermalGradient`` at all (C7,
-        # specs/004-import-upload-template/decisions.md).
+        # create a ``ThermalGradient`` at all (004's D23,
+        # specs/009-importing-an-upload-template/decisions.md).
         import_parents(dataset)
         from heat_flow.models import HeatFlow, ThermalGradient
 
@@ -381,9 +381,9 @@ class TestGHFDBChildImportResourceImport:
 
 @pytest.mark.django_db
 class TestGHFDBChildImportAcceptsUnstoredColumns:
-    # FS-003 FR-009: the reviewer columns are accepted without being stored, and their
-    # presence is not an error. ``ID`` (``ghfdb_id``) is covered elsewhere; this covers
-    # the three reviewer columns specifically.
+    # FS-009 US-4 scenario 6: the reviewer columns are accepted without being stored,
+    # and their presence is not an error. ``ID`` (``ghfdb_id``) is covered elsewhere;
+    # this covers the three reviewer columns specifically.
 
     def test_reviewer_columns_do_not_cause_an_error(self, dataset):
         # Reviewer_name/Reviewer_comment/Review_date are not CHILD_COLUMNS fields, so
@@ -628,8 +628,8 @@ class TestGHFDBChildAbsentHeaderRegression:
 
 @pytest.mark.django_db
 class TestGHFDBAutoChildKeyRegression:
-    # BUG-005 regression: synthetic key must not pollute HeatFlow fields after no-ID
-    # import.
+    # FS-009 US-8 scenario 7 regression: synthetic key must not pollute HeatFlow fields
+    # after no-ID import.
 
     def test_no_auto_child_in_name_after_no_id_import(self, dataset):
         from heat_flow.models import HeatFlow
@@ -700,7 +700,8 @@ class TestGHFDBAutoChildKeyRegression:
 
 
 class TestGHFDBChildColumnOrderRegression:
-    # BUG-006 regression: get_user_visible_fields() must follow GHFDB_COLUMN_ORDER.
+    # FS-009 US-12 scenario 1 regression: get_user_visible_fields() must follow
+    # GHFDB_COLUMN_ORDER.
 
     def test_get_user_visible_fields_follows_ghfdb_column_order(self):
         from project.ghfdb.constants import GHFDB_COLUMN_ORDER
@@ -720,7 +721,7 @@ class TestGHFDBChildColumnOrderRegression:
         )
 
 
-# FS-003 BUG-010: case-sensitive column-name ordering regression
+# FS-009 US-12 scenario 1: case-sensitive column-name ordering regression
 
 
 class TestBUG010ColumnOrderCaseSensitivity:
@@ -785,7 +786,7 @@ class TestBUG010ColumnOrderCaseSensitivity:
         sentinel_idx = col_names.index(late_sentinel)
         assert idx < sentinel_idx, (
             f"'T_grad_mean' sorted to position {idx} (after sentinel '{late_sentinel}' at {sentinel_idx}). "
-            f"Lookup dict must lowercase keys: {{col.lower(): i for i, col in enumerate(GHFDB_COLUMN_ORDER)}} (FS-003 BUG-010)"
+            f"Lookup dict must lowercase keys: {{col.lower(): i for i, col in enumerate(GHFDB_COLUMN_ORDER)}} (FS-009 US-12 scenario 1)"
         )
 
 
@@ -817,8 +818,8 @@ class TestGHFDBChildPrivateDatasetRegression:
 
 @pytest.mark.django_db
 class TestGHFDBChildMultipleDeterminationsPerSite:
-    # FS-003 US-3: rows describing two determinations at one coordinate pair produce
-    # two determinations beneath one site, each with its own depth interval (FR-007).
+    # FS-009 US-5 scenario 1: rows describing two determinations at one coordinate pair
+    # produce two determinations beneath one site, each with its own depth interval.
 
     def test_two_child_rows_produce_two_determinations_with_distinct_intervals(
         self, dataset
@@ -865,9 +866,9 @@ class TestGHFDBChildMultipleDeterminationsPerSite:
 
 @pytest.mark.django_db
 class TestGHFDBChildSubMeasurementsPerDetermination:
-    # FS-003 US-3: gradient, conductivity, correction and probe values land against
-    # their own determination, using the template's real column names (T_grad_*, tc_*,
-    # corr_*_flag, probe_*) rather than invented ones (FR-007).
+    # FS-009 US-5 scenario 2: gradient, conductivity, correction and probe values land
+    # against their own determination, using the template's real column names (T_grad_*,
+    # tc_*, corr_*_flag, probe_*) rather than invented ones.
 
     def test_two_determinations_keep_distinct_sub_measurement_values(self, dataset):
         import_parents(dataset)
@@ -936,8 +937,8 @@ class TestGHFDBChildSubMeasurementsPerDetermination:
 
 @pytest.mark.django_db
 class TestGHFDBChildRelevantChildFlag:
-    # FS-003 US-3: `relevant_child` names exactly the children that fed the parent
-    # value, and no others (FR-006).
+    # FS-009 US-5 scenario 3: `relevant_child` names exactly the children that fed the
+    # parent value, and no others.
 
     def test_relevant_child_marks_exactly_the_contributing_children(self, dataset):
         import_parents(dataset)
@@ -978,9 +979,9 @@ class TestGHFDBChildRelevantChildFlag:
 
 @pytest.mark.django_db
 class TestGHFDBChildObjectsAttachToNamedDataset:
-    # US-3: every child object the import creates is attached to the dataset the caller
-    # named, not to whatever the parent pass happened to resolve, proven against a
-    # database holding a second, decoy dataset.
+    # FS-009 US-5: every child object the import creates is attached to the dataset the
+    # caller named, not to whatever the parent pass happened to resolve, proven against
+    # a database holding a second, decoy dataset.
 
     def test_child_objects_attach_to_named_dataset_not_a_decoy(self, dataset):
         from fairdm.factories import DatasetFactory
@@ -1031,7 +1032,7 @@ VALID_IGSN = "10.60516/AU1101"
 @pytest.mark.django_db
 class TestGHFDBChildImportResourceIGSN:
     # A child row's ``Ref_IGSN`` becomes a ``SampleIdentifier`` on that row's interval
-    # (FS-004).
+    # (FS-009 US-5 scenario 11).
 
     def test_a_valid_igsn_is_stored_on_the_intervals_identifiers(self, dataset):
         import_parents(dataset)
@@ -1094,8 +1095,8 @@ class TestGHFDBChildImportResourceIGSN:
 
     def test_reimporting_the_same_row_does_not_fail_or_duplicate(self, dataset):
         # The reader upserts HeatFlow by ghfdb_id, but before_save_instance rebuilds a
-        # fresh HeatFlowInterval on every save (FS-004), so the interval a re-imported
-        # row resolves to is never the same row twice.
+        # fresh HeatFlowInterval on every save (FS-009 US-5 scenario 11), so the
+        # interval a re-imported row resolves to is never the same row twice.
         import_parents(dataset)
         from heat_flow.models import HeatFlow
 

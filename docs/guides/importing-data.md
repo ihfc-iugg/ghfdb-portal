@@ -103,7 +103,7 @@ if outcome.has_errors():
 `check_only=True` runs both passes for real, exactly as a normal import does, then discards
 everything: nothing is written even when every row is clean. This is the assessment upload
 workflow's checking mode, which lets an uploader see what a file would do before confirming it
-(FR-008, FR-010).
+(FS-009 US-9).
 
 ```python
 outcome = import_ghfdb_template(f, dataset, check_only=True)
@@ -116,7 +116,7 @@ opens is rolled back unconditionally on the way out when `check_only` is set.
 
 `project.ghfdb.report.build_report` turns the outcome of either kind of call into a
 `project.ghfdb.report.GHFDBImportReport`: how many sites and determinations would be created or
-updated (FR-009), and every failure in the file rather than only the first (FR-011).
+updated, and every failure in the file rather than only the first (FS-009 US-10).
 
 ```python
 from project.ghfdb.report import build_report
@@ -131,7 +131,7 @@ report.has_failures  # True when report.failures is non-empty
 ```
 
 Each entry in `report.failures` is a `project.ghfdb.report.RowFailure`: the row number, the column
-using the template's own heading (FR-012), and a reason specific enough to act on — naming the
+using the template's own heading (FS-009 US-10), and a reason specific enough to act on — naming the
 supplied value and, for a controlled-vocabulary fault, the vocabulary it failed against.
 
 What comes back is a `project.ghfdb.importers.GHFDBImportOutcome`, a small record holding the two

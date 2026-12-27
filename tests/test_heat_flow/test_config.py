@@ -1,6 +1,5 @@
-# Tests for heat_flow FairDM registry configuration – FS-001 User Story 5: every model
-# is served by the framework, without custom view code (FR-029-FR-032, FR-034, SC-001,
-# SC-007, SC-007a).
+# Tests for heat_flow FairDM registry configuration – FS-001 US-5: every model
+# is served by the framework, without custom view code.
 
 import inspect
 
@@ -41,7 +40,7 @@ def _get_all_models():
 
 
 def _recognised_attribute_names() -> set[str]:
-    """The data attribute names `ModelConfiguration` itself recognises (FS-001).
+    """The data attribute names `ModelConfiguration` itself recognises (FS-001 US-5).
 
     Derived from the framework's own class body rather than hard-coded, so that a
     change to the framework's contract changes what this test allows without a
@@ -67,7 +66,7 @@ class TestHeatFlowRegistryConfig:
             assert bool(config.fields), f"{model.__name__} config.fields is empty"
 
     def test_metadata_carries_authority_and_citation(self):
-        # FS-001 FR-030, SC-007: every configuration's metadata carries the commission's
+        # FS-001 US-5: every configuration's metadata carries the commission's
         # authority and its citation. The registry reads `metadata`, not the bare
         # `authority`/`citation` class attributes a configuration might declare.
         from heat_flow.config import IHFCConfig
@@ -85,7 +84,7 @@ class TestHeatFlowRegistryConfig:
             assert config.metadata.citation.text == IHFCConfig.metadata.citation.text
 
     def test_filterset_and_table_classes_are_usable(self):
-        # FS-001 FR-032, SC-007: every configuration resolves to a usable filter set
+        # FS-001 US-5: every configuration resolves to a usable filter set
         # class and a usable table class, whether supplied or generated.
         for model in _get_all_models():
             config = fairdm.registry.get_for_model(model)
@@ -107,7 +106,7 @@ class TestHeatFlowRegistryConfig:
             assert form_class().fields, f"{model.__name__} form has no fields"
 
     def test_no_configuration_declares_an_unread_attribute(self):
-        # FS-001 FR-031, SC-007a: no configuration in this app declares an attribute
+        # FS-001 US-5: no configuration in this app declares an attribute
         # the registry does not read. Checked against the framework's own recognised
         # set, so the class of defect is closed rather than today's three instances.
         recognised = _recognised_attribute_names()
@@ -129,7 +128,7 @@ class TestHeatFlowRegistryConfig:
                 )
 
     def test_probe_metadata_and_correction_are_not_registered(self):
-        # FS-001 FR-029: models extending neither `Sample` nor `Measurement` are
+        # FS-001 US-5: models extending neither `Sample` nor `Measurement` are
         # absent from the registry.
         from heat_flow.models import HeatFlowCorrection, ProbeMetadata
 
@@ -138,7 +137,7 @@ class TestHeatFlowRegistryConfig:
 
     @pytest.mark.django_db
     def test_system_checks_pass(self):
-        # FS-001 FR-034, SC-001: Django system checks report no errors and no warnings.
+        # FS-001 US-5: Django system checks report no errors and no warnings.
         # The default failure level only fails on ERROR; raised to WARNING here so a
         # warning cannot hide behind an exit code of zero.
         from django.core.management import call_command

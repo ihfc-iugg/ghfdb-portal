@@ -1,9 +1,9 @@
 # Tests for the depth interval's overview page, the site's location shown on every page
 # made on an interval, FairDM's shared page on all six heat flow types, and the release
-# columns (SC-001). Read through the pages' URLs; the content is found by the ``data-``
-# hooks the templates carry, never by wording. Mirrors no Python module: the subject is
-# the templates under ``project/heat_flow/templates/`` and ``templates/cotton/``,
-# declared under ``non-mirror-paths`` in pyproject.toml.
+# columns (FS-003 US-9). Read through the pages' URLs; the content is found by the
+# ``data-`` hooks the templates carry, never by wording. Mirrors no Python module: the
+# subject is the templates under ``project/heat_flow/templates/`` and
+# ``templates/cotton/``, declared under ``non-mirror-paths`` in pyproject.toml.
 
 import pytest
 from fairdm.core.sample.models import SampleIdentifier

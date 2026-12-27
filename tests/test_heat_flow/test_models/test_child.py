@@ -22,7 +22,7 @@ class TestHeatFlowInterval:
     @pytest.mark.django_db
     def test_interval_links_to_site(self, dataset, site_fixture):
         # HeatFlowInterval.site FK resolves to site; reverse 'intervals' accessor
-        # works (FS-001 US-1 scenario 2, A9).
+        # works (FS-001 US-1).
         from heat_flow.models import HeatFlowInterval
 
         interval = HeatFlowInterval.objects.create(
@@ -42,7 +42,7 @@ class TestHeatFlowInterval:
     ):
         # ThermalGradient and IntervalConductivity link to interval and appear in
         # interval.measurements; Pint Quantity attributes present on value and depth
-        # fields (FS-001 FR-006, A5, US-1 scenario 3).
+        # fields (FS-001 US-1).
         measurements = list(interval_fixture.measurements.all())
         pks = [m.pk for m in measurements]
         assert gradient_fixture.pk in pks
@@ -92,7 +92,7 @@ class TestHeatFlowInterval:
     def test_deleting_a_site_deletes_its_intervals(
         self, dataset, site_fixture, interval_fixture
     ):
-        # Deleting a HeatFlowSite deletes its HeatFlowInterval records (FS-001 FR-007,
+        # Deleting a HeatFlowSite deletes its HeatFlowInterval records (FS-001 US-1,
         # site FK is on_delete=CASCADE).
         from heat_flow.models import HeatFlowInterval
 
@@ -140,7 +140,7 @@ class TestHeatFlow:
     ):
         # Forward and reverse FK relationships on HeatFlow child resolve
         # correctly; default US/MS score values are Ux/Mx on a fresh instance
-        # (FS-001 FR-014, A11, US-1 scenario 4).
+        # (FS-001 US-1).
         from heat_flow.models import HeatFlow
         from heat_flow.utils import MScoreOptions, UScoreOptions
 
@@ -185,7 +185,7 @@ class TestHeatFlow:
     @pytest.mark.django_db
     def test_heat_flow_save_rejects_wrong_sample(self, site_fixture, child_fixture):
         # HeatFlow.save() raises ValidationError when sample is a HeatFlowSite
-        # (wrong type); only HeatFlowInterval is valid (FS-001 FR-010a).
+        # (wrong type); only HeatFlowInterval is valid (FS-001 US-1).
         with pytest.raises(ValidationError):
             child_fixture.sample = site_fixture
             child_fixture.save()
@@ -195,7 +195,7 @@ class TestHeatFlow:
         self, dataset, interval_fixture, gradient_fixture, parent_fixture
     ):
         # Two HeatFlow children may reference the same ThermalGradient FK without
-        # IntegrityError (FS-001 FR-013).
+        # IntegrityError (FS-001 US-1).
         from heat_flow.models import HeatFlow
 
         hf1 = HeatFlow.objects.create(
@@ -221,7 +221,7 @@ class TestHeatFlow:
         self, dataset, interval_fixture, conductivity_fixture, parent_fixture
     ):
         # Two HeatFlow children may reference the same IntervalConductivity FK
-        # without IntegrityError (FS-001 FR-017), the conductivity half alongside the
+        # without IntegrityError (FS-001 US-1), the conductivity half alongside the
         # gradient case above.
         from heat_flow.models import HeatFlow
 
@@ -248,7 +248,7 @@ class TestHeatFlow:
         self, dataset, interval_fixture, gradient_fixture
     ):
         # A ThermalGradient referenced by a HeatFlow child is protected from
-        # deletion (FS-001 FR-017, on_delete=PROTECT).
+        # deletion (FS-001 US-1, on_delete=PROTECT).
         from django.db.models import ProtectedError
         from heat_flow.models import HeatFlow
 
@@ -268,7 +268,7 @@ class TestHeatFlow:
         self, dataset, interval_fixture, conductivity_fixture
     ):
         # An IntervalConductivity referenced by a HeatFlow child is protected
-        # from deletion (FS-001 FR-017, on_delete=PROTECT).
+        # from deletion (FS-001 US-1, on_delete=PROTECT).
         from django.db.models import ProtectedError
         from heat_flow.models import HeatFlow
 
@@ -306,7 +306,7 @@ class TestHeatFlow:
         self, dataset, site_fixture, interval_fixture, child_fixture
     ):
         # HeatFlow.is_probe is True when the linked interval has probe metadata;
-        # False otherwise (FS-001 US-3 independent test).
+        # False otherwise (FS-001 US-4).
         from heat_flow.models import HeatFlow, HeatFlowInterval, ProbeMetadata
 
         # Attach probe metadata to the existing interval
@@ -336,7 +336,7 @@ class TestHeatFlowCorrection:
     @pytest.mark.django_db
     def test_heat_flow_corrections(self, dataset, interval_fixture, child_fixture):
         # HeatFlowCorrection records link via FK and are accessible via
-        # child.corrections (FS-001 US-1 scenario 5).
+        # child.corrections (FS-001 US-1).
         from heat_flow.models import HeatFlowCorrection
 
         HeatFlowCorrection.objects.create(
@@ -395,7 +395,7 @@ class TestHeatFlowCorrection:
     def test_a_status_outside_the_flags_own_collection_is_refused(
         self, child_fixture, correction_type, status
     ):
-        # FS-001 FR-021: each flag takes the statuses of its own collection of the
+        # FS-001 US-1: each flag takes the statuses of its own collection of the
         # heat-flow-correction vocabulary and no others.
         from heat_flow.models import HeatFlowCorrection
 
@@ -460,7 +460,7 @@ class TestHeatFlowCorrection:
     def test_second_correction_of_the_same_type_rejected(self, child_fixture):
         # A second HeatFlowCorrection of the same correction_type on one child is
         # rejected: Meta.unique_together = ("heat_flow", "correction_type")
-        # (FS-001 FR-027).
+        # (FS-001 US-1).
         from heat_flow.models import HeatFlowCorrection
 
         HeatFlowCorrection.objects.create(
@@ -493,7 +493,7 @@ class TestThermalGradient:
         self, site_fixture, gradient_fixture
     ):
         # ThermalGradient.save() raises ValidationError when sample is a
-        # HeatFlowSite (FS-001 FR-016a).
+        # HeatFlowSite (FS-001 US-1).
         with pytest.raises(ValidationError):
             gradient_fixture.sample = site_fixture
             gradient_fixture.save()
@@ -515,7 +515,7 @@ class TestThermalGradient:
     ):
         # A gradient's corrected value, its top and bottom temperature methods,
         # its shut-in times and its recording count persist and read back
-        # (FS-001 FR-019).
+        # (FS-001 US-1).
         from heat_flow import vocabularies
         from heat_flow.models import ThermalGradient
 
@@ -640,7 +640,7 @@ class TestIntervalConductivity:
         self, site_fixture, conductivity_fixture
     ):
         # IntervalConductivity.save() raises ValidationError when sample is a
-        # HeatFlowSite (FS-001 FR-018a).
+        # HeatFlowSite (FS-001 US-1).
         with pytest.raises(ValidationError):
             conductivity_fixture.sample = site_fixture
             conductivity_fixture.save()
@@ -661,7 +661,7 @@ class TestIntervalConductivity:
         self, dataset, interval_fixture
     ):
         # A conductivity's vocabulary fields, its determination count and its
-        # score persist and read back (FS-001 FR-021).
+        # score persist and read back (FS-001 US-1).
         from heat_flow import vocabularies
         from heat_flow.models import IntervalConductivity
 
@@ -697,8 +697,8 @@ class TestIntervalConductivity:
             ]
 
         assert reloaded.number == 12
-        # The score is calculated (FR-002), not kept as supplied. This interval's site
-        # records no exploration method, so the score is not determined.
+        # The score is calculated (FS-002 US-1), not kept as supplied. This interval's
+        # site records no exploration method, so the score is not determined.
         assert reloaded.score is None
 
 
@@ -708,7 +708,7 @@ class TestProbeMetadata:
         self, dataset, site_fixture, interval_fixture
     ):
         # ProbeMetadata can be created for an interval; all fields readable via
-        # interval.probe_metadata (FS-001 US-3 scenario 1).
+        # interval.probe_metadata (FS-001 US-4).
         from heat_flow.models import ProbeMetadata
 
         ProbeMetadata.objects.create(
@@ -729,7 +729,7 @@ class TestProbeMetadata:
         self, dataset, interval_fixture
     ):
         # ProbeMetadata.probe_type accepts several probe type concepts and reads
-        # them back (FS-001 FR-023, many-to-many vocabulary field).
+        # them back (FS-001 US-4, many-to-many vocabulary field).
         from heat_flow import vocabularies
         from heat_flow.models import ProbeMetadata
 
@@ -746,7 +746,7 @@ class TestProbeMetadata:
     @pytest.mark.django_db
     def test_interval_without_probe_raises(self, dataset, site_fixture):
         # Accessing probe_metadata on an interval with none raises
-        # RelatedObjectDoesNotExist (FS-001 US-3 scenario 2).
+        # RelatedObjectDoesNotExist (FS-001 US-4).
         from heat_flow.models import HeatFlowInterval, ProbeMetadata
 
         fresh_interval = HeatFlowInterval.objects.create(
@@ -763,8 +763,8 @@ class TestProbeMetadata:
     def test_probe_metadata_cascade_on_interval_delete(
         self, dataset, site_fixture, interval_fixture
     ):
-        # Deleting the interval also deletes its ProbeMetadata (CASCADE; FS-001 US-3
-        # scenario 3, SC-004).
+        # Deleting the interval also deletes its ProbeMetadata (CASCADE; FS-001
+        # US-4).
         from heat_flow.models import ProbeMetadata
 
         probe = ProbeMetadata.objects.create(interval=interval_fixture, penetration=3.5)
@@ -774,7 +774,7 @@ class TestProbeMetadata:
 
 
 class TestCorrectionStatusDocumentation:
-    # The documented status table must match the one the code enforces. FS-001 FR-028
+    # The documented status table must match the one the code enforces. FS-001 US-1
     # requires the valid combinations to be documented.
 
     DOC = "docs/ghfdb_fields.md"
@@ -821,7 +821,7 @@ class TestCorrectionStatusDocumentation:
 
 
 class TestMeasurementScores:
-    """A gradient and a conductivity store their own uncorrected score (FS-007 US1)."""
+    """A gradient and a conductivity store their own uncorrected score (FS-002 US-1)."""
 
     @staticmethod
     def concepts(vocabulary, *names):
@@ -1084,9 +1084,10 @@ class TestMeasurementScores:
         assert str(field.help_text).strip()
 
 
-# Corrections the model refuses today (research R5), so these conformance cases reach the
-# child only through the scheme (tests/test_heat_flow/test_quality.py). The tilt waiver
-# (P1) and the borehole pT agreement (B1, B5, B7, B8) wait for the maintainer's ruling.
+# Corrections the model refuses today (FS-002 research.md, 007's R5), so these
+# conformance cases reach the child only through the scheme
+# (tests/test_heat_flow/test_quality.py). The tilt waiver (P1) and the borehole pT
+# agreement (B1, B5, B7, B8) wait for the maintainer's ruling.
 UNSTORABLE_CASES = {
     "P1-probe-with-waivers",
     "B1-agreeing-in-situ",
@@ -1103,7 +1104,7 @@ def storable_cases():
 
 
 class TestChildScores:
-    """A child stores its U-score, corrected T and TC, M-score and code (FS-007 US2)."""
+    """A child stores its U-score, corrected T and TC, M-score and code (FS-002 US-2)."""
 
     @staticmethod
     def build_child(inputs, *, value=50, uncertainty=None, corrections=None):

@@ -131,7 +131,7 @@ class HeatFlowSite(GenericHole, AbstractGeoDepthInterval, GenericEarthSample):
     def point_at(latitude, longitude):
         """Return the point a site at these coordinates is stored as.
 
-        Coordinates are kept exactly as supplied (FS-001 FR-005). Look a
+        Coordinates are kept exactly as supplied (FS-001 US-2). Look a
         site up with ``location__equals``, which compares the coordinates
         exactly: the plain ``location=`` lookup compares bounding boxes held
         in single precision, which at a longitude of 150 cannot tell the
@@ -147,7 +147,7 @@ class HeatFlowSite(GenericHole, AbstractGeoDepthInterval, GenericEarthSample):
         return Point(float(longitude), float(latitude), srid=4326)
 
     def _check_location_uniqueness(self):
-        """Refuse a location already held by another HeatFlowSite (FS-001 FR-004, FR-005).
+        """Refuse a location already held by another HeatFlowSite (FS-001 US-2).
 
         Binds only where ``location`` is set, and never rejects a site
         against itself.
