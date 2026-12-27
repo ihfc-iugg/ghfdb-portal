@@ -1,12 +1,26 @@
-# FS-008 research
+# FS-011 research
+
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/008-demo-data/research.md (every section: the opening line, "Planning notes", R1 to R11 and "What already exists")
+
+Each section below keeps its own numbers. R-numbers are the old research numbers of specification 008 (demo data, now FS-011), and the D-, FR-, SC- and US-numbers they mention belong to that old specification, named in each section's "From" line. "Stopped at N" in a section refers to the order in which existing code was looked for before anything new was written: the lower the number, the closer to hand the existing piece was. Class names, file paths, line numbers and commits describe the code when the research was done; [decisions.md](decisions.md), in its closing section "Where the code differs", says what the code does now.
+
+## How this research was done
+
+From 008.
 
 Investigated against `origin/main` at `a0ea8f3` (2026-10-20), FairDM `1c2e0819`.
 
-## Planning notes
+### Planning notes
 
 There is no `planning-notes.md` for this feature.
 
-## R1. The heat flow models cannot be inserted with `bulk_create`
+## Writing the records
+
+From 008.
+
+### R1. The heat flow models cannot be inserted with `bulk_create`
 
 Every heat flow model built on FairDM's `Sample` or `Measurement` is a concrete multi-table subclass
 of a django-polymorphic model:
@@ -45,7 +59,7 @@ At the target size, one run of about 10,000 children, this means about 50,000 OR
 inside a per-dataset transaction with the quality recalculation deferred (R2). That is the import's
 own cost profile, which the portal already accepts for real files.
 
-## R2. Quality scores: reuse the deferred recalculation
+### R2. Quality scores: reuse the deferred recalculation
 
 `heat_flow/signals.py` recomputes scores on every save through `Recalculation`, and
 `Recalculation.deferred()` (signals.py:136) collects the requests and flushes them once when the
@@ -59,7 +73,11 @@ flush reads the final rows.
 
 **Stopped at 2 on the existing-first list:** `Recalculation.deferred`.
 
-## R3. Value ranges
+## Values, coordinates and marks
+
+From 008.
+
+### R3. Value ranges
 
 `docs/ghfdb_fields.md` maps columns to fields and documents no ranges. The ranges are in
 `docs/constitution/references/GHFDB-Field-Reference.md`, and they are looser than the model limits
@@ -85,7 +103,7 @@ and gives the quality scheme believable inputs.
 test-support code that imports `factory_boy`, which is a development-only dependency, so it cannot
 be imported by a management command. The generator uses the standard library's `random` module.
 
-## R4. Coordinates, and land and sea
+### R4. Coordinates, and land and sea
 
 ADR-0006 makes a site its coordinates, checked in `HeatFlowSite.save()` and not by a database
 constraint. Telling land from sea needs either a coastline dataset, which would be a new dependency,
@@ -105,7 +123,7 @@ redraws. The ratio of sea to land boxes follows the published database, about 40
 **Stopped at 7, new code:** nothing in the repo or its dependencies places a point on land or sea
 without a geometry dataset.
 
-## R5. Marking demo data
+### R5. Marking demo data
 
 FairDM's own seeds mark what they make so they can find it again (`demo/seed/common.py`,
 `config__seed` on contributors).
@@ -119,15 +137,19 @@ demo dataset belongs to it, so that one mark identifies everything. Two further 
 
 The command only adds records, so nothing that is not demo data is ever touched (FR-012).
 
-## R6. Accounts
+## Accounts and the production refusal
+
+From 008.
+
+### R6. Accounts
 
 - FairDM's `create_dev_accounts` creates the five role accounts at `fairdm.org`, idempotently, and
   refuses outside development. The command calls it.
-- The fleet-standard development accounts are added beside them: `regular.user`, `staff.user` and
+- The standard development accounts used across the maintainer's projects are added beside them: `regular.user`, `staff.user` and
   `super.user` at `example.com`. Two role accounts follow the same `<role>.user@example.com` shape:
   `data-assessor.user@example.com` in the `Data Assessor` group and
   `data-curator.user@example.com` in the `Data Curator` group.
-- Every account has the password `password`.
+- Every account has FairDM's shared development password (`DEV_ACCOUNT_PASSWORD`).
 - Email addresses are confirmed the way `create_dev_accounts` confirms them.
 
 FairDM's `seed_contributors`, `seed_overviews` and `seed_profiles` live in its `demo` package. The
@@ -135,14 +157,18 @@ package is installed with FairDM but is not an installed app in this portal, so 
 not available and are not used. Its account list and password are, as constants in
 `fairdm.management.commands.create_dev_accounts`.
 
-## R7. Production refusal
+### R7. Production refusal
 
 FairDM's pattern is `apps.get_app_config("fairdm").resolved_environment()` checked against
 `fairdm.apps.NON_PRODUCTION_ENVIRONMENTS` (`create_dev_accounts.py:102-115`). The command uses the
 same check before it writes anything. Calling `create_dev_accounts` first would also refuse, but a
 check of its own makes the refusal the command's own and puts it ahead of the vocabulary preload.
 
-## R8. States and publication
+## States, size and where the code lives
+
+From 008.
+
+### R8. States and publication
 
 - `Review` (verbose name "Assessment") is one-to-one with a dataset and with a literature item.
 - `States` are DESCRIBED, AWAITING_DECISION, CHANGES_REQUESTED and COMPLETE.
@@ -161,7 +187,7 @@ check of its own makes the refusal the command's own and puts it ahead of the vo
 - A COMPLETE or CHANGES_REQUESTED assessment is decided by the demo Data Curator. Every assessment
   is uploaded by the demo Data Assessor, who is also its reviewer.
 
-## R9. Size
+### R9. Size
 
 - The size counts datasets.
 - Each dataset holds 20 sites, one designated parent per site.
@@ -173,7 +199,7 @@ check of its own makes the refusal the command's own and puts it ahead of the vo
   200 datasets give 10,000 children.
 - The default is 20 datasets, 1,000 children.
 
-## R10. Where the code lives
+### R10. Where the code lives
 
 Neither `heat_flow` nor `review` imports the other today. The heat flow graph is generated in
 `heat_flow` (`project/heat_flow/demo.py`), because `heat_flow` owns those models. The command
@@ -182,7 +208,11 @@ composes datasets, literature, assessments and accounts as well, so it lives in 
 `review` → `heat_flow`, which follows the one already there: an assessment exists to put heat flow
 data into a dataset. `ghfdb` is not involved, and standing constraint 4 is untouched.
 
-## R11. FairDM pins
+## FairDM pins and what already existed
+
+From 008.
+
+### R11. FairDM pins
 
 | Package | Pinned | Latest | Action |
 |---|---|---|---|
@@ -191,7 +221,7 @@ data into a dataset. `ghfdb` is not involved, and standing constraint 4 is untou
 | fairdm-discussions | `643d0af` | `643d0af` | none |
 | fairdm-docs | `bead56e` | `847fee1` | move, then build the docs |
 
-## What already exists
+### What already exists
 
 | Piece | Stopped at | Found |
 |---|---|---|
