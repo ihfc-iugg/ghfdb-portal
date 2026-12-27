@@ -6,7 +6,9 @@ The International Heat Flow Commission publishes the Global Heat Flow Database a
 
 ## User stories
 
-### US-1 — A developer stores a complete heat flow record and reads every part of it back
+### US-1 — A developer stores a complete heat flow record and reads every part of it back — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -20,7 +22,9 @@ The International Heat Flow Commission publishes the Global Heat Flow Database a
 8. **Given** an interval whose bottom is not below its top, **When** it is validated, **Then** it is refused.
 9. **Given** a gradient or a conductivity a child was calculated from, **When** it is deleted, **Then** the deletion is refused. **Given** a site, **When** it is deleted, **Then** its intervals go with it.
 
-### US-2 — A developer cannot store a second site at a coordinate pair another site holds
+### US-2 — A developer cannot store a second site at a coordinate pair another site holds — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 Coordinates are the one identifier every contributor supplies, so one location's measurements are never split across two sites ([ADR 0006](../../docs/adr/0006-a-site-is-its-coordinates.md)).
 
@@ -32,7 +36,9 @@ Coordinates are the one identifier every contributor supplies, so one location's
 4. **Given** two coordinate pairs a few metres apart, or differing only in the fifth decimal place, **When** both are saved, **Then** both are accepted, because coordinates are kept exactly as supplied, with no rounding, tolerance or merging.
 5. **Given** a site at a coordinate pair, **When** a file is imported whose row carries that pair and a different site identifier, **Then** the row resolves to the existing site and no second site is created (FS-009).
 
-### US-3 — A developer links a site's children to its one parent and records which of them the parent rests on
+### US-3 — A developer links a site's children to its one parent and records which of them the parent rests on — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -42,7 +48,9 @@ Coordinates are the one identifier every contributor supplies, so one location's
 4. **Given** a parent with no children, **When** it is read, **Then** it is a valid record.
 5. **Given** a parent, **When** it is created or saved, **Then** its value is never written by the portal; only the quality it inherits is (FS-002).
 
-### US-4 — A developer records the probe that took a marine measurement
+### US-4 — A developer records the probe that took a marine measurement — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -51,7 +59,9 @@ Coordinates are the one identifier every contributor supplies, so one location's
 3. **Given** an interval with probe metadata, **When** the interval is deleted, **Then** its probe metadata is deleted with it.
 4. **Given** a child over an interval with probe metadata, **When** it is asked `is_probe`, **Then** it answers yes, and no for a child over an interval without.
 
-### US-5 — A developer registers every heat flow type with FairDM's registry by configuration
+### US-5 — A developer registers every heat flow type with FairDM's registry by configuration — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -61,7 +71,9 @@ Coordinates are the one identifier every contributor supplies, so one location's
 4. **Given** every configuration in the portal, **When** the attributes it declares are compared with those the registry reads, **Then** none is declared that the registry ignores.
 5. **Given** all six registrations, **When** Django's system checks run, **Then** they report no errors and no warnings.
 
-### US-6 — A visitor browses and filters the heat flow records in tables
+### US-6 — A visitor browses and filters the heat flow records in tables — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -72,14 +84,18 @@ Coordinates are the one identifier every contributor supplies, so one location's
 5. **Given** the site list's filters, **When** a visitor narrows by name, environment, exploration method or purpose, country, continent, region, domain, lithology, age or stratigraphy, **Then** only matching sites are listed.
 6. **Given** the child list's filters, **When** a visitor opens them, **Then** no filter is offered on a location, a location elevation or uncertainty, the acquisition date or a bookkeeping field.
 
-### US-7 — A developer builds every heat flow table from an empty database
+### US-7 — A developer builds every heat flow table from an empty database — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** an empty PostGIS database, **When** the migrations are applied, **Then** they run without error and build the tables of all eight heat flow models.
 2. **Given** the models, **When** the migration state is compared with them, **Then** no model change is unrecorded.
 
-### US-8 — A developer upgrading to a vocabulary release that renamed concepts keeps every stored term
+### US-8 — A developer upgrading to a vocabulary release that renamed concepts keeps every stored term — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 The IHFC vocabularies renamed every concept identifier to one style and then made every vocabulary name singular, which moved the address of each concept a record stores.
 
@@ -90,7 +106,9 @@ The IHFC vocabularies renamed every concept identifier to one style and then mad
 3. **Given** the old concept or vocabulary held by the portal, **When** the migrations run, **Then** it becomes the new one where the new release is not loaded yet, and is dropped where it is.
 4. **Given** the renaming migrations applied, **When** they are reversed, **Then** every record holds the address the release before held.
 
-### US-9 — A developer reads a term from the text a person or a file wrote for it
+### US-9 — A developer reads a term from the text a person or a file wrote for it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 The rule is shared by the importer (FS-009) and the forms (FS-004). The concepts the portal holds decide what a term may be ([ADR 0011](../../docs/adr/0011-the-portal-concepts-decide-a-vocabulary-value.md)); the vocabulary sheet inside an upload template is never consulted.
 
@@ -102,7 +120,9 @@ The rule is shared by the importer (FS-009) and the forms (FS-004). The concepts
 4. **Given** semicolon-separated text, **When** several terms are read, **Then** each token gives its concept, and a collection, where one is named, limits the terms the text can name.
 5. **Given** text naming no concept the portal holds for that vocabulary, even one an upload template's vocabulary sheet lists, **When** it is read, **Then** it is refused with an error naming each unknown token and the vocabulary.
 
-### US-10 — A researcher reads the diagram of the heat flow model in the documentation
+### US-10 — A researcher reads the diagram of the heat flow model in the documentation — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

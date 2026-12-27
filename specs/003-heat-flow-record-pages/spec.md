@@ -8,7 +8,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 
 ## User stories
 
-### US-1 — A visitor reads a child heat flow value and what it was calculated from
+### US-1 — A visitor reads a child heat flow value and what it was calculated from — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -21,7 +23,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 7. **Given** a child, **When** a visitor opens its page, **Then** the page names its depth interval with its depth range and its site, and links to both.
 8. **Given** a child with an empty field, such as its surface temperature, date acquired, expedition, GHFDB child ID or comment, **When** a visitor opens its page, **Then** the field says it is not recorded and is never shown as zero.
 
-### US-2 — A visitor reads how a child's quality code was reached
+### US-2 — A visitor reads how a child's quality code was reached — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -32,7 +36,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 5. **Given** a child scored under a scheme revision that is not the current one, **When** a visitor opens its page, **Then** the page says its scores are stale and still shows them as stored. **Given** the current revision, **Then** no such notice is shown.
 6. **Given** a child whose gradient or conductivity the visitor may not open, **When** a visitor opens its page, **Then** the quality card shows no own score for it.
 
-### US-3 — A visitor reads a site's heat flow
+### US-3 — A visitor reads a site's heat flow — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -42,7 +48,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 4. **Given** an interval carrying several children, **When** a visitor opens the site's page, **Then** each child is listed under that interval with its value and quality code, and links to its page. **Given** an interval with no children, **Then** it says so. **Given** a site with no intervals, **Then** the page says none are recorded.
 5. **Given** a site, **When** a visitor opens its page, **Then** its geographic environment, exploration method, exploration purpose and site type are shown as vocabulary terms, with its access geometry (top, bottom, length, vertical depth, inclination, azimuth and elevation) and where it lies (country, region, continent and domain). A field with nothing recorded says so.
 
-### US-4 — A visitor reads a thermal gradient's or an interval conductivity's own record and score
+### US-4 — A visitor reads a thermal gradient's or an interval conductivity's own record and score — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -55,7 +63,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 7. **Given** a gradient or a conductivity, **When** a visitor opens its page, **Then** the depth interval and site it was measured over are named and linked.
 8. **Given** a gradient or a conductivity used by two children, **When** a visitor opens its page, **Then** both children are listed, each with its value and quality code and linked. **Given** one no child uses, **Then** the page says so.
 
-### US-5 — A visitor reads a parent heat flow value and what its quality rests on
+### US-5 — A visitor reads a parent heat flow value and what its quality rests on — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -67,7 +77,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 6. **Given** a parent, **When** a visitor opens its page, **Then** its value with its uncertainty and unit, its GHFDB parent ID, the curator's comment and whether a heat production correction was applied are shown. A correction recorded as not applied is shown as not applied, and one not decided as not recorded.
 7. **Given** a parent, **When** a visitor opens its page, **Then** the page links to the site it represents.
 
-### US-6 — A visitor reads a depth interval and where it lies
+### US-6 — A visitor reads a depth interval and where it lies — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -77,7 +89,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 4. **Given** an interval whose site has no location, **When** a visitor opens one of those pages, **Then** the page says no location is recorded for the site.
 5. **Given** a site the visitor may not open, **When** they open one of those pages, **Then** no location is shown and the card says why.
 
-### US-7 — A visitor reads only the related records they may open
+### US-7 — A visitor reads only the related records they may open — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -87,7 +101,9 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 4. **Given** a visitor who holds a level on a hidden record's dataset, **When** they open the page, **Then** the record is shown and linked.
 5. **Given** a parent with a child the visitor may not open, **When** a visitor opens the parent's page, **Then** that child still counts towards what the quality rests on.
 
-### US-8 — A visitor opens every record of a long list
+### US-8 — A visitor opens every record of a long list — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -96,14 +112,18 @@ A **visitor** in these stories is anyone reading the portal, signed in or not. T
 3. **Given** a page opened with `?show=all`, **When** it renders, **Then** it lists every interval or child the visitor may open and shows no **Show all** link.
 4. **Given** a list within the cut, **When** a visitor opens the page, **Then** no remainder and no link are shown.
 
-### US-9 — A visitor reads every column of a published row without a download
+### US-9 — A visitor reads every column of a published row without a download — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** any column the release export writes, **When** a visitor opens the page of the child or of a record it links to, as the column table in `docs/guides/record-pages.md` names, **Then** the field holding that column is on that page.
 2. **Given** the column table, **When** it is read against the export, **Then** it names no column the export does not write.
 
-### US-10 — A developer adds heat flow content to a record's page
+### US-10 — A developer adds heat flow content to a record's page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

@@ -6,7 +6,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 
 ## User stories
 
-### US-1 — A researcher reads a heat flow site with its parent, its intervals and their children
+### US-1 — A researcher reads a heat flow site with its parent, its intervals and their children — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -19,7 +21,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 7. **Given** a request with no credentials, **When** a public site is requested, **Then** it is served rather than refused.
 8. **Given** a site, **When** it is read, **Then** it carries its type and its own elevation.
 
-### US-2 — A researcher reads a parent heat flow with the children it rests on
+### US-2 — A researcher reads a parent heat flow with the children it rests on — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -28,7 +32,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 3. **Given** a child of the parent in a dataset the requester may not see, **When** the parent is read, **Then** that child is absent from its children.
 4. **Given** the parent list, **When** it is requested, **Then** each parent carries its site and its scores, and no children.
 
-### US-3 — A researcher reads a child heat flow with how it was reached
+### US-3 — A researcher reads a child heat flow with how it was reached — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -42,7 +48,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 8. **Given** a child whose gradient or conductivity is in a dataset the requester may not see, **When** it is read in the list or on its own, **Then** that gradient or conductivity is `null`. **Given** a child whose site the requester may not see, **Then** its coordinates and its site are `null`, and the reference to its interval stays.
 9. **Given** a negative heat flow value, **When** the child is read, **Then** it is served as stored.
 
-### US-4 — A researcher reads a thermal gradient, an interval conductivity or a depth interval on its own
+### US-4 — A researcher reads a thermal gradient, an interval conductivity or a depth interval on its own — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -52,7 +60,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 4. **Given** an interval with probe metadata, **When** its own record is requested, **Then** it carries the probe metadata with its terms and its units, and a reference to each child, gradient and conductivity made over it the requester may see. An interval with no probe metadata carries `null`, and the interval list carries neither the probe metadata nor the related records.
 5. **Given** an interval, a gradient, a conductivity or a parent, **When** it is read in the list or on its own, **Then** it carries the coordinates of the site it is placed at and a reference to that site. **Given** a site the requester may not see, **Then** both are `null`.
 
-### US-5 — A researcher reads terms and units without looking anything up
+### US-5 — A researcher reads terms and units without looking anything up — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -62,7 +72,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 4. **Given** any record, **When** it is read, **Then** its `units` names the unit of every quantity it carries, exactly the units its model declares. **Given** an empty value with a unit, **Then** the value is `null` and its unit is still named.
 5. **Given** a record nested in another, such as a site's parent, a child's gradient or an interval's probe metadata, **When** it is read, **Then** it carries its own `units`.
 
-### US-6 — A researcher writes a record through the API, and the portal keeps what it works out
+### US-6 — A researcher writes a record through the API, and the portal keeps what it works out — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -73,7 +85,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 5. **Given** a write that supplies a site's stratigraphy or the terms of a many-valued field, **When** it is accepted, **Then** they are left unchanged, and the request is not refused for them.
 6. **Given** an update of a gradient, a conductivity or a parent, **When** it is sent, **Then** it is saved.
 
-### US-7 — A developer building on the API reads each record's shape in the OpenAPI schema
+### US-7 — A developer building on the API reads each record's shape in the OpenAPI schema — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -84,7 +98,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 5. **Given** a correction, **When** it is read in the schema, **Then** its type and its status are objects limited to their choices, and the status may be `null` while the type may not. Probe metadata is an object with its units, or `null`.
 6. **Given** the schema is generated, **When** it is built, **Then** it emits no component warnings.
 
-### US-8 — A developer gives a heat flow type its API shape with a declared serializer
+### US-8 — A developer gives a heat flow type its API shape with a declared serializer — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -92,7 +108,9 @@ The portal's API serves two things. One is the published GHFDB structure, the fl
 2. **Given** a full serializer naming a `summary_serializer`, **When** a list is served, **Then** each record in it is given in the summary's shape, and a single record in the full one.
 3. **Given** the system checks, **When** they run, **Then** none reports a required field the API cannot accept.
 
-### US-9 — A developer finds that a page costs the same however many records are stored
+### US-9 — A developer finds that a page costs the same however many records are stored — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

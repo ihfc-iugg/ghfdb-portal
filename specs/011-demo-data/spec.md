@@ -6,7 +6,9 @@ A fresh development database is empty: nothing appears on the map, the parent ta
 
 ## User stories
 
-### US-1 — A developer fills an empty database with demo data
+### US-1 — A developer fills an empty database with demo data — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -21,7 +23,9 @@ A fresh development database is empty: nothing appears on the map, the parent ta
 9. **Given** a database already holding records that are not demo data, **When** the command runs, **Then** none of them is changed and nothing is added to them.
 10. **Given** the environment is production, **When** the command runs, **Then** it refuses with an error and writes nothing.
 
-### US-2 — A developer chooses how much demo data they get
+### US-2 — A developer chooses how much demo data they get — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -31,7 +35,9 @@ A fresh development database is empty: nothing appears on the map, the parent ta
 4. **Given** a size below 4 or above 200, **When** the command runs, **Then** it refuses with a message naming the accepted range and writes nothing.
 5. **Given** demo data is already loaded, **When** the developer runs the command again, **Then** the new datasets and projects are added beside the old, every site still has a coordinate pair of its own, and no published identifier is used twice.
 
-### US-3 — A developer sees the portal in every state, as each person who uses it
+### US-3 — A developer sees the portal in every state, as each person who uses it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -45,7 +51,9 @@ A fresh development database is empty: nothing appears on the map, the parent ta
 8. **Given** demo data is loaded, **When** the projects are read, **Then** there are public demo projects, each owned by an organization and credited, each holding demo datasets, and there are demo datasets in no project; an anonymous visitor sees the projects listed.
 9. **Given** the command runs again, **When** the accounts are counted, **Then** no account was created twice.
 
-### US-4 — A developer opens every state a heat flow record's page answers for
+### US-4 — A developer opens every state a heat flow record's page answers for — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -54,7 +62,9 @@ A fresh development database is empty: nothing appears on the map, the parent ta
 3. **Given** a run without `--page-states`, **When** it finishes, **Then** nothing is varied: every site has a location and every record is scored under the current revision.
 4. **Given** `--page-states` on a database that already holds varied demo data, **When** the command runs again, **Then** it varies another dataset and fails on nothing.
 
-### US-5 — A developer builds a realistic heat flow record in a test
+### US-5 — A developer builds a realistic heat flow record in a test — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

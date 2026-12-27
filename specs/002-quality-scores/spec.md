@@ -6,7 +6,9 @@ The heat flow community grades every heat flow determination with a quality sche
 
 ## User stories
 
-### US-1 — A member of the data assessment team reads a thermal gradient's and an interval conductivity's own score
+### US-1 — A member of the data assessment team reads a thermal gradient's and an interval conductivity's own score — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 When a thermal gradient or an interval conductivity is saved or changed, the portal scores it by the probe-sensing or the borehole and mine rules, chosen by its site's exploration method, and records whether any information the score needed was missing.
 
@@ -22,7 +24,9 @@ When a thermal gradient or an interval conductivity is saved or changed, the por
 8. **Given** one gradient used by two children with different corrections, **When** both children are read, **Then** the gradient's own T-score is the same for both.
 9. **Given** a vocabulary value added to, removed from or cleared out of a field the score reads, **When** the change is saved, **Then** the score is recalculated. **Given** a change to a field the score does not read, **Then** the score is left alone.
 
-### US-2 — A researcher reads a child heat flow's quality code
+### US-2 — A researcher reads a child heat flow's quality code — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 Each child carries a U-score from its value and uncertainty, a corrected T-score and TC-score, an M-score, its seven perturbation flags and the quality code they make together.
 
@@ -43,7 +47,9 @@ Each child carries a U-score from its value and uncertainty, a corrected T-score
 13. **Given** children whose corrected T-scores differ from their gradients' own scores, **When** children are queried by corrected T-score or corrected TC-score, **Then** exactly the children whose own corrected score matches are returned.
 14. **Given** an upload template that carries a quality code column, **When** it is imported, **Then** the file is refused and no code is stored (FS-009).
 
-### US-3 — A researcher reads the quality a parent inherits from its children
+### US-3 — A researcher reads the quality a parent inherits from its children — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 A parent carries the poorest U-score and the poorest M-score among the children it rests on, and the perturbation flags of its poorest child.
 
@@ -57,7 +63,9 @@ A parent carries the poorest U-score and the poorest M-score among the children 
 6. **Given** relevant children with M-scores that are and are not marked as reached with missing information, **When** the poorest is chosen, **Then** any marked M-score counts as poorer than any unmarked one, and `Mx` counts as poorest of all.
 7. **Given** a parent whose quality is derived, **When** its value is read, **Then** it is unchanged.
 
-### US-4 — A researcher reads scores that are current after any change
+### US-4 — A researcher reads scores that are current after any change — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 Every score is recalculated whenever one of its inputs is written, wherever that change is made, and records the revision of the scheme that produced it.
 
@@ -71,7 +79,9 @@ Every score is recalculated whenever one of its inputs is written, wherever that
 6. **Given** a dataset imported from a file, **When** the import completes, **Then** every record it wrote carries its scores.
 7. **Given** any stored score, **When** it is read, **Then** the revision of the scheme it was calculated under can be read with it.
 
-### US-5 — A developer rescores records with `refresh_quality`
+### US-5 — A developer rescores records with `refresh_quality` — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 Records written before scoring existed, records scored under an earlier revision, and records written in a way that sends no signal are scored by a command.
 
@@ -83,7 +93,9 @@ Records written before scoring existed, records scored under an earlier revision
 4. **Given** records whose inputs have not changed, **When** `refresh_quality --all` recalculates them, **Then** the scores it stores are identical to the ones already stored.
 5. **Given** any run, **When** it ends, **Then** it reports how many gradients, conductivities, children and parents it refreshed.
 
-### US-6 — A developer writes many heat flow records and each score is recalculated once
+### US-6 — A developer writes many heat flow records and each score is recalculated once — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 A form, an import or a script that writes a record through several saves, or deletes many records at once, recalculates each affected score once.
 

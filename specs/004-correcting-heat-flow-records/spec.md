@@ -6,7 +6,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 
 ## User stories
 
-### US-1 — A researcher corrects a heat flow site in their dataset
+### US-1 — A researcher corrects a heat flow site in their dataset — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -19,7 +21,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 7. **Given** a researcher in no team role who owns the dataset, **When** they correct a site's elevation and true vertical depth on its edit page and save, **Then** the stored site holds the corrected values.
 8. **Given** a dataset waiting for a Data Curator's decision, **When** the researcher corrects a site in it, **Then** the site is no more visible to an anonymous visitor or to another user than it was before the save.
 
-### US-2 — A researcher corrects a child heat flow, its corrections and what it was calculated from
+### US-2 — A researcher corrects a child heat flow, its corrections and what it was calculated from — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -34,7 +38,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 9. **Given** a researcher who owns the dataset, **When** they choose a gradient on the child's interval and set the topographic correction to present and corrected on its edit page and save, **Then** the child, its link and its correction are stored, and the child's stored perturbation flags change from `-------` to `--T----`.
 10. **Given** a child corrected through its form, **When** it is exported, **Then** its correction cells, the changed one and the untouched ones, are those an import of a template carrying the same values gives.
 
-### US-3 — A researcher corrects a thermal gradient or an interval conductivity
+### US-3 — A researcher corrects a thermal gradient or an interval conductivity — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -44,7 +50,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 4. **Given** the gradient's form, **When** the measured gradient and the corrected gradient are entered in different units, **Then** each is converted with its own unit.
 5. **Given** a researcher who owns the dataset, **When** they change a gradient's scored inputs, or a conductivity's location and number of measurements, on its edit page and save, **Then** the record's stored score and the score of every child calculated from it change to what the portal calculates from the new data.
 
-### US-4 — A researcher corrects a depth interval and the marine probe it was measured with
+### US-4 — A researcher corrects a depth interval and the marine probe it was measured with — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -56,7 +64,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 6. **Given** the interval's form, **When** the researcher enters a bottom depth that is not below the top, **Then** the save is refused and nothing is written.
 7. **Given** a researcher who owns the dataset, **When** they enter a probe type and a tilt on an interval's edit page and save, **Then** the interval's probe metadata holds them.
 
-### US-5 — A researcher states a site's parent value and the children it rests on
+### US-5 — A researcher states a site's parent value and the children it rests on — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -68,7 +78,9 @@ A researcher with heat flow data of their own keeps the records in their dataset
 6. **Given** a parent whose value the researcher does not touch, **When** they change only which children are relevant and save, **Then** the parent's value is unchanged. A parent's value is never calculated.
 7. **Given** a researcher who owns the dataset, **When** they mark two of a parent's three children relevant on its edit page and save, **Then** the parent's stored quality changes to the one it inherits from those two.
 
-### US-6 — A researcher types terms and values on a form the way the published file writes them
+### US-6 — A researcher types terms and values on a form the way the published file writes them — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 How the text of a term is matched to a concept is FS-001's (FS-001 US-9). This story is how a form shows, keeps and reads it.
 
@@ -83,7 +95,9 @@ How the text of a term is matched to a concept is FS-001's (FS-001 US-9). This s
 7. **Given** a value and its uncertainty, **When** the form is opened, **Then** they are shown as two numbers in the field's base units with one unit for both.
 8. **Given** a value entered in a unit the field allows other than its base unit, **When** the form is saved, **Then** the value and its uncertainty are stored converted to the base units and rounded to the places the field keeps. **Given** a value entered in the base unit, **Then** it is stored as entered, and refused against its field if it has more places than the field keeps.
 
-### US-7 — A developer gets the portal's form for each heat flow type from FairDM's registry
+### US-7 — A developer gets the portal's form for each heat flow type from FairDM's registry — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -91,7 +105,9 @@ How the text of a term is matched to a concept is FS-001's (FS-001 US-9). This s
 2. **Given** any of the six forms, **When** it is built, **Then** it is built without touching the database, and only the site's form takes a location.
 3. **Given** the child's or the parent's form with no record yet, as a page that adds one would build it, **When** it is built and validated, **Then** it raises nothing, the parent's form offers no children, and the child's form refuses no measurement until the child has an interval.
 
-### US-8 — A developer builds a heat flow form on the shared form base
+### US-8 — A developer builds a heat flow form on the shared form base — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

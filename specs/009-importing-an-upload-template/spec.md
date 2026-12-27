@@ -6,7 +6,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 
 ## User stories
 
-### US-1 — A developer imports one upload template file into a dataset they name
+### US-1 — A developer imports one upload template file into a dataset they name — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -17,7 +19,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 5. **Given** a private dataset, **When** it is named, **Then** the records are attached to it.
 6. **Given** a second dataset in the database, **When** the import names the first, **Then** every site, interval, child, gradient and conductivity it writes belongs to the first.
 
-### US-2 — A member of the data assessment team has their completed template recognised by its header
+### US-2 — A member of the data assessment team has their completed template recognised by its header — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -28,7 +32,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 5. **Given** a file that leaves out `ID`, `ID_parent`, `Ref_IGSN`, `igsn`, `Reviewer_name`, `Reviewer_comment` or `Review_date`, **When** it is imported, **Then** it is still recognised.
 6. **Given** a file using the revision's `Surface_temperature` column and its four new temperature columns, **When** it is imported, **Then** its header is recognised, and leaving out any of the four temperature columns refuses it.
 
-### US-3 — A developer changing the template's columns is told by the test suite
+### US-3 — A developer changing the template's columns is told by the test suite — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -36,7 +42,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 2. **Given** a column of the template that no field reads and that is not accepted without being stored, **When** the test suite runs, **Then** it fails, naming the column.
 3. **Given** the template fixture, **When** the test suite runs, **Then** it differs from the published template in exactly the two corrected header cells.
 
-### US-4 — A member of the data assessment team gets the sites and parent values of their file in the dataset
+### US-4 — A member of the data assessment team gets the sites and parent values of their file in the dataset — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -52,7 +60,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 10. **Given** a site that already has a parent value, **When** a file gives it a second, **Then** the file is refused.
 11. **Given** a row with a parent identifier, **When** the file is imported, **Then** the parent value is named by it; without one, by its site's name.
 
-### US-5 — A member of the data assessment team gets the children of their file beneath their sites
+### US-5 — A member of the data assessment team gets the children of their file beneath their sites — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -69,7 +79,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 11. **Given** a `Ref_IGSN` value (or the 2024 release's `igsn`), **When** the file is imported, **Then** it is stored as the IGSN identifier of the child's interval; a `-` or an empty cell stores none, a malformed value is a fault on its row, and two intervals in one file claiming the same IGSN refuse the file.
 12. **Given** a file that has been imported, **When** the import ends, **Then** every gradient, conductivity, child and parent it wrote carries its quality scores (FS-002), each calculated once.
 
-### US-6 — A member of the data assessment team has a file the portal cannot store refused whole, with every fault named
+### US-6 — A member of the data assessment team has a file the portal cannot store refused whole, with every fault named — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -79,7 +91,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 4. **Given** a row leaving a mandatory value such as `qc` empty, **When** it is imported, **Then** the file is refused, naming the row and the column.
 5. **Given** a date of acquisition written as a month without its leading zero, **When** the file is imported, **Then** it is refused on that row.
 
-### US-7 — A member of the data assessment team has their vocabulary cells checked against the portal's own vocabularies
+### US-7 — A member of the data assessment team has their vocabulary cells checked against the portal's own vocabularies — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 [ADR 0011](../../docs/adr/0011-the-portal-concepts-decide-a-vocabulary-value.md). How a term is read from text is FS-001's.
 
@@ -95,7 +109,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 8. **Given** `surface` as the bottom temperature method, **When** the file is imported, **Then** it is refused, naming the row and the column.
 9. **Given** a number in a vocabulary column, **When** the file is imported, **Then** it is refused as a value the vocabulary does not hold.
 
-### US-8 — A member of the data assessment team imports a corrected copy of the same file and the records are updated
+### US-8 — A member of the data assessment team imports a corrected copy of the same file and the records are updated — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -107,7 +123,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 6. **Given** rows carrying `ID` and `ID_parent`, **When** the file is imported again with a value changed, **Then** the records with those identifiers are updated.
 7. **Given** a file without `ID` and `ID_parent`, **When** it is imported, **Then** no made-up identifier is stored in a child's or parent value's identifier or shown in place of one.
 
-### US-9 — A developer checks a file without writing it
+### US-9 — A developer checks a file without writing it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -118,7 +136,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 5. **Given** a call that does not pass `check_only`, **When** it runs, **Then** the file is written.
 6. **Given** a check followed by an import, **When** both have run, **Then** the check stored no score and the import's records carry theirs.
 
-### US-10 — A developer turns an import's outcome into a report in the template's own terms
+### US-10 — A developer turns an import's outcome into a report in the template's own terms — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -129,7 +149,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 5. **Given** a fault inside a related record, or a child whose parent failed to import, **When** the report is built, **Then** no model name appears in the failure.
 6. **Given** several faults, **When** the report is built, **Then** all of them are listed, in row order.
 
-### US-11 — A member of the data assessment team opens the import page of a GHFDB changelist in the administration interface
+### US-11 — A member of the data assessment team opens the import page of a GHFDB changelist in the administration interface — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -140,7 +162,9 @@ The data assessment team, and the community behind it, fill in the official GHFD
 5. **Given** the child changelist's import page, **When** its resource is read, **Then** it is the child import resource; the parent changelist's is the site import resource.
 6. **Given** a file submitted on either import page, **When** it is read, **Then** it is refused because the page names no dataset, and nothing is written.
 
-### US-12 — A member of the data assessment team reads an import preview in the template's column order
+### US-12 — A member of the data assessment team reads an import preview in the template's column order — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

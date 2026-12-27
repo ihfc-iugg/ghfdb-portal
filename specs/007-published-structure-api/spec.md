@@ -6,7 +6,9 @@ FairDM's API already serves the portal's own records, and FS-005 shapes the heat
 
 ## User stories
 
-### US-1 — A researcher reads the published parents through the API
+### US-1 — A researcher reads the published parents through the API — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -18,7 +20,9 @@ FairDM's API already serves the portal's own records, and FS-005 shapes the heat
 6. **Given** a parent without a published identifier, a parent in a private dataset, or a public parent whose site is in a private dataset, **When** an anonymous visitor requests either parent route, **Then** it is absent from the list and its own route answers not found.
 7. **Given** a parent's `environment`, `explo_method`, `lat_NS` and `long_EW`, **When** its record is read, **Then** the two vocabulary columns carry the term's identifier (for example `onshore-continental`) and the coordinates are numbers.
 
-### US-2 — A researcher reads the published children through the API, and reaches each one's parent
+### US-2 — A researcher reads the published children through the API, and reaches each one's parent — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -32,7 +36,9 @@ FairDM's API already serves the portal's own records, and FS-005 shapes the heat
 8. **Given** a child whose method, lithology or conductivity terms hold several values, **When** it is read, **Then** each such column is a list of the terms' labels; **Given** none, **Then** the column is an empty list.
 9. **Given** a child without a published identifier, a child in a private dataset, a public child whose parent is in a private dataset, or a child whose parent has no published identifier, **When** an anonymous visitor requests either route, **Then** it is absent from the list and its own route answers not found.
 
-### US-3 — A researcher reads the released row through the API, as it is published
+### US-3 — A researcher reads the released row through the API, as it is published — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -44,7 +50,9 @@ FairDM's API already serves the portal's own records, and FS-005 shapes the heat
 6. **Given** a child without a published identifier, a child in a private dataset, or a child whose parent is not served, **When** an anonymous visitor requests the route, **Then** no row for it appears.
 7. **Given** the vocabulary and coordinate columns, **When** a row is read, **Then** they carry the term's identifier and numbers, as on the other two routes.
 
-### US-4 — A researcher reads the three routes as any reader may, and cannot change anything through them
+### US-4 — A researcher reads the three routes as any reader may, and cannot change anything through them — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -56,7 +64,9 @@ FairDM's API already serves the portal's own records, and FS-005 shapes the heat
 6. **Given** any response from the children or flat route, **When** it is searched, **Then** neither published misspelling (`tc_pT_fuction`, `Ref_ISGN`) appears in it.
 7. **Given** the API index, **When** it is read, **Then** it lists `ghfdb/parents`, `ghfdb/children` and `ghfdb/flat`; **Given** the generated schema, **Then** it describes both parent routes, both shapes of a child (the list record and the single record) and both flat routes.
 
-### US-5 — A program reads a description of the published columns from the column metadata route
+### US-5 — A program reads a description of the published columns from the column metadata route — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

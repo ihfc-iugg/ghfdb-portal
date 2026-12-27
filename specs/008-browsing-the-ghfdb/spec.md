@@ -6,7 +6,9 @@ A visitor, signed in or not, has two ways to browse the GHFDB in the portal, bot
 
 ## User stories
 
-### US-1 — A visitor opens the map viewer
+### US-1 — A visitor opens the map viewer — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -21,7 +23,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/256
 
 1. **Given** the map viewer's host does not answer, **When** a visitor opens the map viewer page, **Then** they read that the interactive map is temporarily unavailable, rather than an empty box.
 
-### US-3 — A visitor browses the parents in a table
+### US-3 — A visitor browses the parents in a table — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -36,7 +40,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/256
 9. **Given** one more parent than a page of 100 holds, **When** the visitor moves to the next page, **Then** it holds the one remaining parent.
 10. **Given** three parents or thirty, **When** the table is opened, **Then** the same number of database queries is issued.
 
-### US-4 — A visitor narrows the table with filters
+### US-4 — A visitor narrows the table with filters — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -54,7 +60,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/256
 12. **Given** a bound that is not a number, or an upper bound below the lower, **When** the table is shown, **Then** the error is reported on that filter and the table is not narrowed by it.
 13. **Given** the table, **When** it is shown, **Then** the site name search and the heat production correction, U-score and M-score filters are above it, and every other filter is in a panel opened by its toggle, with project before dataset.
 
-### US-5 — A visitor sees a parent's children from its row
+### US-5 — A visitor sees a parent's children from its row — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -69,7 +77,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/256
 9. **Given** an open window, **When** the visitor closes it, **Then** the table is as it was, at the same address.
 10. **Given** the table, **When** it is opened, **Then** no child is loaded; **Given** a window for two children or for ten, **Then** the same number of database queries is issued.
 
-### US-6 — A visitor finds both ways of browsing in one GHFDB group in the sidebar
+### US-6 — A visitor finds both ways of browsing in one GHFDB group in the sidebar — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

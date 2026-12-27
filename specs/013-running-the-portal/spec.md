@@ -6,47 +6,61 @@ The portal is one FairDM portal, set up by one `fairdm.setup()` call, and run at
 
 ## User stories
 
-### US-1 — A visitor sees the portal as Heatflow.world, with the IHFC's icon
+### US-1 — A visitor sees the portal as Heatflow.world, with the IHFC's icon — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** any page, **When** the sidebar is shown, **Then** its title reads "Heatflow.world".
 2. **Given** the icon set, **When** a template asks for the `ihfc` icon, **Then** the IHFC's emblem is drawn.
 
-### US-2 — A visitor finds the project's links in the Resources menu
+### US-2 — A visitor finds the project's links in the Resources menu — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** any page, **When** the visitor opens FairDM's Resources group, **Then** after its own entries it lists "GitHub Repository", "Portal Documentation", "WHFDB Project Website" and "IHFC Website", in that order, each with its icon.
 2. **Given** each of those entries, **When** the visitor follows it, **Then** they reach the repository on GitHub, the portal's documentation, the World Heat Flow Database Project's website and the IHFC's website.
 
-### US-3 — A visitor finds no Discussion page on any record
+### US-3 — A visitor finds no Discussion page on any record — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** a project, dataset, sample or measurement type, **When** its registered record plugins are read, **Then** none of them is the Discussion page.
 2. **Given** a dataset's, a site's or a measurement's page, opened by a superuser, **When** it is shown, **Then** it has no link to a discussion, and no discussion address can be made for the record.
 
-### US-4 — A developer's portal loads every vocabulary it declares
+### US-4 — A developer's portal loads every vocabulary it declares — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the settings, **When** `sync_vocabularies` runs, **Then** FairDM's `contributor-roles`, `date-types`, `description-types`, `identifier-types` and `sample-status` are loaded from `https://w3id.org/fairdm/vocabularies/`, and the IHFC's `heat-flow-correction` from `https://w3id.org/ihfc-iugg/vocabularies/`, each from its address with `.ttl` added.
 2. **Given** the correction statuses loaded, **When** a correction's status is chosen, **Then** the choices are the statuses the vocabulary's collections hold.
 
-### US-5 — A visitor's form posted on the public site is accepted from its own address
+### US-5 — A visitor's form posted on the public site is accepted from its own address — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the production settings with the site's host names allowed, **When** a signed-in visitor posts a form from `https://` one of those hosts, **Then** the origin is trusted and the post is not refused for its origin.
 
-### US-6 — A developer keeps the production portal's files on GFZ's S3 service
+### US-6 — A developer keeps the production portal's files on GFZ's S3 service — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** `DJANGO_ENV=production`, **When** the portal stores a file, **Then** it is written to the portal's bucket on GFZ's S3 endpoint, with checksums calculated and validated only when required.
 
-### US-7 — A developer builds the production image on FairDM's base images
+### US-7 — A developer builds the production image on FairDM's base images — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -54,21 +68,27 @@ The portal is one FairDM portal, set up by one `fairdm.setup()` call, and run at
 2. **Given** the built image, **When** it starts, **Then** it runs with `DJANGO_ENV=production` and `DJANGO_SETTINGS_MODULE=config.settings`, so `config/development.py` never loads, and serves with four Gunicorn workers.
 3. **Given** a pull request, **When** its checks run, **Then** the image is built, started, and must answer before the check passes.
 
-### US-8 — A developer's container scores every record the current scheme has not scored before it serves
+### US-8 — A developer's container scores every record the current scheme has not scored before it serves — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the image, **When** the container starts, **Then** after migrating and collecting static files it runs `refresh_quality` (FS-002) from the start step `10-refresh-quality`, and only then serves.
 2. **Given** `refresh_quality` fails, **When** the container starts, **Then** it stops before serving and restarts, and the next start carries on with the records still unscored.
 
-### US-9 — A developer's container refreshes the vocabularies on every start, and starts anyway when a vocabulary server does not answer
+### US-9 — A developer's container refreshes the vocabularies on every start, and starts anyway when a vocabulary server does not answer — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the image, **When** the container starts, **Then** after collecting static files it runs `sync_vocabularies` from the start step `05-sync-vocabularies`, before the quality step, so a new release of a vocabulary reaches the portal with no portal release.
 2. **Given** a vocabulary server that does not answer, **When** the step runs, **Then** it reports the failure and the portal starts with the terms the database already holds.
 
-### US-10 — A maintainer releases a new version
+### US-10 — A maintainer releases a new version — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -76,7 +96,9 @@ The portal is one FairDM portal, set up by one `fairdm.setup()` call, and run at
 2. **Given** the release pull request merged, **When** `pyproject.toml` changes on `main` with a version that has no tag, **Then** the Tag Release workflow cuts the tag and the GitHub release.
 3. **Given** a published release, **When** the Image workflow runs, **Then** the image is pushed to `ghcr.io/ihfc-iugg/ghfdb-portal` tagged with the version and with `latest`.
 
-### US-11 — A new release reaches the public site without anyone logging in
+### US-11 — A new release reaches the public site without anyone logging in — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -92,7 +114,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/277
 1. **Given** `deploy/docker-compose.yml`, **When** the production stack starts, **Then** its database service runs `postgis/postgis:17-3.5`, the version FairDM declares and the tests run on.
 2. **Given** the production database, **When** the portal migrates, **Then** the PostGIS extension is present and FairDM's check for a PostGIS database passes.
 
-### US-13 — A developer repairs stored literature identifiers before the literature upgrade
+### US-13 — A developer repairs stored literature identifiers before the literature upgrade — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

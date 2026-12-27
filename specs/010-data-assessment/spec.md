@@ -6,7 +6,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 
 ## User stories
 
-### US-1 — A visitor reads the assessments and narrows the list
+### US-1 — A visitor reads the assessments and narrows the list — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -17,7 +19,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 5. **Given** a person filter, **When** its choices are read, **Then** it offers only the people who hold that part on some assessment.
 6. **Given** two states, **When** their badges are drawn, **Then** they are in different colours.
 
-### US-2 — A member of the data assessment team describes an assessment before choosing a file
+### US-2 — A member of the data assessment team describes an assessment before choosing a file — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -32,7 +36,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 9. **Given** an end date earlier than the start date, **When** the form is submitted, **Then** it is refused, naming both dates. A date that cannot be read is refused on its own field.
 10. **Given** a new assessment, **When** its dataset's contributors are read, **Then** its uploader is the dataset's Data Manager, with the right to view, change and delete it and no Creator role, and each named assessor is credited as a Data Collector.
 
-### US-3 — A member of the data assessment team corrects an assessment's description
+### US-3 — A member of the data assessment team corrects an assessment's description — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -40,7 +46,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 2. **Given** an assessment uploaded by someone else, **When** a Data Curator opens its Correct page, **Then** they may correct it.
 3. **Given** an assessment uploaded by someone else, **When** a Data Assessor opens its Correct page, **Then** it is refused, and an anonymous visitor is sent to sign in.
 
-### US-4 — A member of the data assessment team has a file checked before anything is written
+### US-4 — A member of the data assessment team has a file checked before anything is written — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -50,7 +58,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 4. **Given** a checked file, **When** the uploader leaves the page instead of confirming, **Then** the dataset still holds no data and the assessment can be given another file.
 5. **Given** every route the portal serves, **When** their views are read, **Then** none calls the import resources directly, and the confirmation route is the only one that imports without `check_only`.
 
-### US-5 — A member of the data assessment team reads what is wrong with a file in the spreadsheet's own terms
+### US-5 — A member of the data assessment team reads what is wrong with a file in the spreadsheet's own terms — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -61,7 +71,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 5. **Given** a failing file, **When** a corrected file is uploaded against the same assessment, **Then** it is checked afresh, the earlier problems are gone, and the failing file stays retrievable.
 6. **Given** a real failing file or a refused header, **When** the report renders, **Then** no internal field name, model name or traceback appears in it.
 
-### US-6 — A member of the data assessment team confirms a checked file, and their role decides who sees the dataset
+### US-6 — A member of the data assessment team confirms a checked file, and their role decides who sees the dataset — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -73,7 +85,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 6. **Given** an assessment with an earlier submission and a newer one, **When** the record is read, **Then** both are retrievable and the newer one is the current one.
 7. **Given** a template whose reviewer columns are filled in, **When** it is confirmed, **Then** nothing from them is stored and the assessment's assessors are unchanged.
 
-### US-7 — A Data Curator sees in the navigation how many assessments are waiting
+### US-7 — A Data Curator sees in the navigation how many assessments are waiting — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -82,7 +96,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 3. **Given** assessments that start or stop waiting, **When** the next page renders, **Then** the count follows them.
 4. **Given** a Data Assessor or an anonymous visitor, **When** a page renders, **Then** the entry is absent, and the Data Assessment entry carries no count for anyone.
 
-### US-8 — A Data Curator approves or sends back a waiting assessment
+### US-8 — A Data Curator approves or sends back a waiting assessment — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -92,7 +108,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 4. **Given** a Data Assessor, including the assessment's own uploader, **When** they post a decision, **Then** it is refused.
 5. **Given** an assessment that is not Awaiting decision, **When** a decision is posted, **Then** nothing changes and the curator returns to its page.
 
-### US-9 — A Data Assessor replaces a file that was sent back
+### US-9 — A Data Assessor replaces a file that was sent back — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -100,7 +118,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 2. **Given** that assessment, **When** the uploader supplies a corrected file and confirms it, **Then** it is checked and written as before, over the data already in the dataset, and the assessment returns to Awaiting decision.
 3. **Given** an assessment no longer Changes requested, **When** its pages render, **Then** the note from the earlier round is not shown.
 
-### US-10 — A visitor reads an assessment's own page
+### US-10 — A visitor reads an assessment's own page — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -108,7 +128,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 2. **Given** an assessment with submitted files, **When** its page renders, **Then** they are listed newest first, each with its file name, who submitted it and when, and whether it was written or only checked.
 3. **Given** a decided assessment, **When** its page renders, **Then** it names the curator who decided and the date.
 
-### US-11 — A member of the data assessment team finds on an assessment's page what their role allows
+### US-11 — A member of the data assessment team finds on an assessment's page what their role allows — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -116,7 +138,9 @@ Data assessment is the one workflow by which a publication becomes a dataset in 
 2. **Given** a Data Curator and an assessment that is not Awaiting decision, **When** its page renders, **Then** no decision is offered.
 3. **Given** a Data Assessor who did not upload the assessment, or an anonymous visitor, **When** they open its page, **Then** no action is offered.
 
-### US-12 — A Portal Administrator finds assessments in the administration interface
+### US-12 — A Portal Administrator finds assessments in the administration interface — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -133,7 +157,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/356
 2. **Given** their confirmed upload, **When** it is written, **Then** the dataset stays private and waits for a Data Curator's decision, as a Data Assessor's does.
 3. **Given** a Data Curator's approval, **When** it is recorded, **Then** the dataset becomes public; until then nothing of it is public.
 
-### US-14 — A developer finds the Data Assessor role installed and asks the role questions in one place
+### US-14 — A developer finds the Data Assessor role installed and asks the role questions in one place — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -141,7 +167,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/356
 2. **Given** a user, **When** `is_data_assessor`, `is_data_curator` or `is_assessment_team_member` is asked, **Then** it answers from group membership, a user in both groups being both, and `is_assessment_team_member` asks the database once.
 3. **Given** an assessment, **When** `can_manage_upload(user, review)` is asked, **Then** it is true for its uploader and for any Data Curator, and false for a different Data Assessor and for an anonymous user.
 
-### US-15 — A developer moves an assessment only through the transitions its states allow
+### US-15 — A developer moves an assessment only through the transitions its states allow — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

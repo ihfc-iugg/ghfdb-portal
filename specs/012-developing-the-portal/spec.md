@@ -6,7 +6,9 @@ A developer works on the portal on their own machine before any change reaches t
 
 ## User stories
 
-### US-1 — A developer starts the whole local stack with one command
+### US-1 — A developer starts the whole local stack with one command — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -14,7 +16,9 @@ A developer works on the portal on their own machine before any change reaches t
 2. **Given** the stack is running, **When** the developer edits the source, **Then** the development server reloads it, because the source is mounted into the container.
 3. **Given** the stack, **When** the test suite runs many workers against its database, **Then** none fails for lack of locks, because the database allows 256 locks per transaction.
 
-### US-2 — A developer runs Django on their own machine against the local databases
+### US-2 — A developer runs Django on their own machine against the local databases — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -23,7 +27,9 @@ A developer works on the portal on their own machine before any change reaches t
 3. **Given** no `REDIS_URL`, **When** the development server or a test starts, **Then** the caches are in process memory, so the login rate limiter is not blocked by an unreachable Redis, and the downloaded vocabularies are kept on disk in `.vocabularies-cache`, so they are downloaded once.
 4. **Given** the shared settings module and the production one, **When** they are read, **Then** neither assigns `ALLOWED_HOSTS`, `SESSION_COOKIE_SECURE` or `CSRF_COOKIE_SECURE`; those are assigned in `config/development.py` only, and the production image loads the shared module with `DJANGO_ENV=production`.
 
-### US-3 — A developer runs the test suite
+### US-3 — A developer runs the test suite — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -34,7 +40,9 @@ A developer works on the portal on their own machine before any change reaches t
 5. **Given** no Playwright browser installed on the developer's machine, **When** the suite runs, **Then** the browser tests are skipped; **Given** a CI run with no browser, **Then** they fail rather than skip.
 6. **Given** many API tests on one worker within a minute, **When** they run, **Then** none is refused by the API's rate limit, because each test counts from zero.
 
-### US-4 — A developer builds any record a test needs from a factory
+### US-4 — A developer builds any record a test needs from a factory — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -43,7 +51,9 @@ A developer works on the portal on their own machine before any change reaches t
 3. **Given** a test, **When** it builds a site, an interval, a gradient, a conductivity, a parent and a child from factory calls alone, **Then** the whole record resolves: the child names its gradient, conductivity and parent, and the parent its site.
 4. **Given** two sites built by the factory, **When** their coordinates are compared, **Then** they differ, because a site is its coordinates (FS-001).
 
-### US-5 — A developer builds the documentation, with its diagrams drawn
+### US-5 — A developer builds the documentation, with its diagrams drawn — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -59,7 +69,9 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/124
 1. **Given** a pull request that breaks the documentation build, **When** its checks run, **Then** a check builds the documentation and fails.
 2. **Given** a change merged to `main`, **When** the documentation workflow runs, **Then** the built site is published.
 
-### US-7 — A developer's pull request is checked before it is merged
+### US-7 — A developer's pull request is checked before it is merged — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -67,27 +79,35 @@ Issue: https://github.com/ihfc-iugg/ghfdb-portal/issues/124
 2. **Given** a draft pull request, **When** it is opened or updated, **Then** the checks are skipped until it is marked ready for review.
 3. **Given** a pull request that changes only documentation or a release, **When** its checks run, **Then** the test suite is skipped.
 
-### US-8 — A developer is told when the tests fail on `main`
+### US-8 — A developer is told when the tests fail on `main` — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** a push to `main`, **When** the tests fail, **Then** an issue titled "Tests failing on main" is opened, or rewritten with the latest failing run, and it closes itself when the tests pass on `main` again.
 
-### US-9 — A developer receives dependency updates grouped, and merged once their checks pass
+### US-9 — A developer receives dependency updates grouped, and merged once their checks pass — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the update cycle, weekly for Python and monthly for GitHub Actions, **When** Dependabot finds updates for an ecosystem, **Then** they arrive as one pull request for that ecosystem, not one per package; `mvp-shared` is left out, because its tag moves together with the workflows that call the same repository.
 2. **Given** a Dependabot pull request, **When** its required checks pass, **Then** it is merged automatically.
 
-### US-10 — A developer records a change as a changelog fragment
+### US-10 — A developer records a change as a changelog fragment — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** a change a user or a developer would notice, **When** the developer runs `uvx scriv create`, **Then** a Markdown file is created in `changelog.d/` with one of the categories Added, Changed, Deprecated, Removed, Fixed and Security, and `CHANGELOG.md` is not edited by hand.
 2. **Given** fragments in `changelog.d/`, **When** a release is prepared, **Then** they are collected into `CHANGELOG.md` under the release's version and date (FS-013).
 
-### US-11 — A developer runs the common chores through invoke
+### US-11 — A developer runs the common chores through invoke — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 

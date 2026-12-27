@@ -6,7 +6,9 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 
 ## User stories
 
-### US-1 — A developer reads children as published rows
+### US-1 — A developer reads children as published rows — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -18,7 +20,9 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 6. **Given** a child whose `ghfdb_id` is not set, **When** any query is made through the proxy, **Then** it is not among the results.
 7. **Given** an interval carrying an IGSN identifier, **When** its child's row is read, **Then** `Ref_IGSN` carries it, and is empty for an interval without one.
 
-### US-2 — A developer reads sites as published parent rows, with their child counts
+### US-2 — A developer reads sites as published parent rows, with their child counts — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -28,7 +32,9 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 4. **Given** a parent whose `ghfdb_id` is not set, **When** any query is made through the proxy, **Then** it is not among the results, however the queryset is filtered, ordered, counted, sliced or chained.
 5. **Given** a relevant child in a dataset a visitor may not see, **When** `with_visible_child_counts()` counts for that visitor, **Then** the child is in neither count, and a contributor on that dataset has it counted in both.
 
-### US-3 — A developer asks which parents a request is served
+### US-3 — A developer asks which parents a request is served — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -37,7 +43,9 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 3. **Given** a public parent whose site sits in a private dataset, **When** `served_parents` is called for an anonymous request, **Then** it is not served.
 4. **Given** a parent in a private dataset, **When** `served_parents` is called for a contributor on that dataset, **Then** it is served to them.
 
-### US-4 — A developer reads every published column name, in its published casing and order, from one module
+### US-4 — A developer reads every published column name, in its published casing and order, from one module — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 [ADR 0002](../../docs/adr/0002-published-column-names-are-preserved-exactly.md), [ADR 0003](../../docs/adr/0003-misspelled-published-columns-are-corrected-and-rejected.md).
 
@@ -47,20 +55,26 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 2. **Given** the column lists, **When** the names are read, **Then** they carry the published casing (`lat_NS`, `corr_HP_flag`, `total_depth_MD`, `T_grad_mean`), and no lowercased form of them is present.
 3. **Given** the column lists, **When** the two misspelled published names are looked for, **Then** only the corrected spellings `tc_pT_function` and `Ref_IGSN` are present.
 
-### US-5 — A developer adding a published column is told every place that does not cover it
+### US-5 — A developer adding a published column is told every place that does not cover it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** a column added to the published column lists but not to the field map, **When** the test suite runs, **Then** it fails and names the missing column.
 2. **Given** a column added to the published column lists but not to the changelists' column mapping, **When** the changelists are built, **Then** the application refuses to start and names the column.
 
-### US-6 — A researcher follows a published column to the field that holds it
+### US-6 — A researcher follows a published column to the field that holds it — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
 1. **Given** the field map in the documentation, **When** a researcher looks up any published column, **Then** it is there once, naming the model it is read from, the field or accessor that holds it, the model that declares that field and the database table the value is stored in, and each of these exists.
 
-### US-7 — A member of the data assessment team reads the published database in the administration interface, in the names they know
+### US-7 — A member of the data assessment team reads the published database in the administration interface, in the names they know — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
@@ -74,7 +88,9 @@ The portal stores heat flow as related records (FS-001). The database the Intern
 8. **Given** a record whose `ghfdb_id` is not set, **When** either changelist is opened, **Then** it is not among the rows.
 9. **Given** either changelist, **When** the number of stored records is increased, **Then** the number of queries the page issues is unchanged.
 
-### US-8 — A member of the data assessment team exports children from the administration interface
+### US-8 — A member of the data assessment team exports children from the administration interface — **delivered**
+
+Delivered before this spec was written; described from the code in https://github.com/ihfc-iugg/ghfdb-portal/pull/367
 
 **Acceptance scenarios**
 
