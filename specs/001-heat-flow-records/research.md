@@ -1,11 +1,22 @@
-# Research — 001 heat flow data model
+# FS-001 research
+
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/001-heat-flow-data-model/research.md (the opening, R1, R4 and R5; R2 and R3 are FS-012's, and R6 is FS-006's)
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/009-heat-flow-forms/research.md ("The term reading moves into `heat_flow`"; the rest of that file is FS-004's)
+
+Each section below keeps its own numbers. R-, D-, FR-, US- and T-numbers belong to the old specification named in the section's "From" line: 001 (the heat flow data model, now FS-001) and 009 (the heat flow forms, now FS-004). A D-number in a section from 001 refers to 001's decision of that number in [decisions.md](decisions.md). File paths with line numbers point into the code as it stood when the research was done; [decisions.md](decisions.md) closes with where the code now differs.
+
+## A site is its coordinates
+
+From 001.
 
 What had to be established before the open tasks could be planned. Every claim below was checked
 against the installed framework source or verified at runtime, and cites where.
 
 Framework paths are relative to the installed `fairdm`, `research_vocabs` and `fairdm_geo` packages.
 
-## R1 — How to enforce one site per coordinate pair
+### R1 — How to enforce one site per coordinate pair
 
 **Question**: the specification requires the rule to hold on every write path. Where does it go?
 
@@ -57,60 +68,11 @@ as D2.
 carries one and by coordinates when it does not, so the two paths can disagree and the first
 contradicts the rule. Issue #143 raised this alongside the constraint, and the story carries it.
 
-## R2 — Controlled vocabulary fields in factories
+## Registration
 
-**Question**: every vocabulary declaration in `factories.py` is commented out. What does it take to
-populate them?
+From 001.
 
-**Findings**
-
-Two field types, and they behave differently.
-
-`ConceptField` stores a plain string — it subclasses `CharField`
-(`research_vocabs/fields.py:151`). `FuzzyChoice(Model.<field>_vocab.values)` is correct and is
-already in use (`project/heat_flow/factories.py:21`).
-
-`ConceptManyToManyField` is a real many-to-many to `research_vocabs.Concept`
-(`research_vocabs/fields.py:169`), so it needs database rows. `Concept` has a non-nullable foreign
-key to `Vocabulary` and `unique_together = ("vocabulary", "name")`
-(`research_vocabs/models.py:126`), so the concepts must exist before a factory can attach them.
-
-`<field>_vocab` is set on the model class by the field's `contribute_to_class`
-(`research_vocabs/fields.py:87` for the scalar field, `:200` for the related ones) and is the
-instantiated vocabulary, whose `.values` is the list of concept names (`research_vocabs/core.py:182`
-with `:259`).
-
-`Concept.preload()` creates the vocabulary and its concepts from the registry
-(`research_vocabs/models.py:139`), and `Concept.get_for_vocabulary()` scopes a queryset to one
-vocabulary, accepting the vocabulary class (`research_vocabs/models.py:166`).
-
-**The reason the declarations are commented out** is visible in the test layout rather than the
-factories. `tests/test_ghfdb/conftest.py:17` carries an autouse fixture calling `Concept.preload()`.
-`tests/test_heat_flow/conftest.py` carries no equivalent, so no concept row exists in any
-`heat_flow` test, and any factory attaching one would fail. The one test that does exercise a
-vocabulary many-to-many builds its vocabulary and concept by hand
-(`tests/test_heat_flow/test_models.py:48`).
-
-**Decision**: preload concepts for the `heat_flow` tests the same way the extraction tests already
-do, then set many-to-many fields through `post_generation` hooks — a many-to-many cannot be
-assigned before the row exists. Note `RelatedConceptMixin` forces `related_name="+"`
-(`research_vocabs/fields.py:190`), so there is no reverse accessor from a concept.
-
-No working example of a concept many-to-many factory exists in any of the three packages to copy
-from. The nearest idiom is `fairdm/core/abstract.py:83`, which filters concepts by vocabulary name
-and calls `.set()`.
-
-## R3 — What the factory bases provide
-
-`SampleFactory` and `MeasurementFactory` are abstract and live in `fairdm/factories/core.py:476`
-and `:610`. Both supply `name` and a `dataset` via sub-factory. `SampleFactory` also supplies
-`local_id`, `status` and a null `location`. **`MeasurementFactory` supplies no `sample`**, and
-`Measurement.sample` is non-nullable (`fairdm/core/measurement/models.py:70`), so every measurement
-factory must supply one — which the app's factories already do.
-
-Both carry opt-in `descriptions` and `dates` hooks that do nothing unless passed a count.
-
-## R4 — What the registry actually reads
+### R4 — What the registry actually reads
 
 **Question**: several configuration attributes in this app are not in the framework's vocabulary.
 Which, exactly, and what is the real contract?
@@ -152,7 +114,11 @@ maintainer='', maintainer_email='')`.
 - `ThermalConductivityTable` is defined at `project/heat_flow/tables.py:143` and referenced by
   nothing.
 
-## R5 — Rendering the diagram
+## The documentation
+
+From 001.
+
+### R5 — Rendering the diagram
 
 **Question**: what does it take for the diagram to reach a reader as a diagram?
 
@@ -177,28 +143,19 @@ committed images generated from them are frozen against a schema that has since 
 The rendering test asserts against built output rather than source, since the failure being guarded
 against is precisely a source file that is valid and never rendered.
 
-## R6 — Checking the field map against the code
+## Reading a term from text
 
-**Question**: what is the map checked against, and how?
+From 009.
 
-**Findings**
+### The term reading moves into `heat_flow`
 
-`project/ghfdb/constants.py` defines `PARENT_COLUMNS`, `CHILD_COLUMNS` and `META_FIELDS`, with
-`GHFDB_COLUMN_ORDER` derived as their concatenation. Tests already pin that derivation and its
-casing, and they pass.
+`ConceptTextField` reads text the way the importer reads a cell, by the same code. That code is in
+`project/ghfdb/resources/widgets.py` (`normalize_vocab_token`, and the label-or-key matching inside
+`ConceptWidget.clean` and `MultiConceptWidget.clean`). `heat_flow` owns the models and `ghfdb`
+extracts them (ADR-0001), so `heat_flow` must not import from `ghfdb`; the sketch dodged a circular import by importing inside the method.
 
-`docs/ghfdb_fields.md` is a set of pipe tables keyed by published column name, carrying the
-database table, the model it is reached from, the accessor and the model that declares it. Names are
-markdown-escaped, so a parser must unescape before comparing.
-
-The map is already stale in at least one row: `ID` maps to `local_id` on the child, and that field
-was replaced by `ghfdb_id` in migration `0011`.
-
-**This is a different mapping from the one issue #122 covers.** That issue is about published
-columns against import and export *resource* fields, and about a metadata file's vocabulary. This
-map is published columns against *model* fields. The two do not depend on each other, and this
-feature does not touch the resources.
-
-**Decision**: parse the map's tables, assert every canonical column appears, and resolve each
-mapping's model and accessor against the real model. Fourteen tests in the extraction suite are
-quarantined as strict expected failures pointing at #122; nothing here touches them.
+The matching moves to `project/heat_flow/vocabularies.py`, next to the vocabularies it reads: one
+function that resolves a token to a single concept key, one that resolves semicolon-separated
+tokens to concepts, both raising `ValueError` naming the unknown tokens. The `ghfdb` widgets call
+them and keep their own message prefixes (the column name). The importer's behaviour does not
+change, and the existing widget tests are the check.
