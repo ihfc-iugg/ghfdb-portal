@@ -1,9 +1,14 @@
-# Research: A filterable table of GHFDB parents
+# FS-008 research
 
-**Input**: [spec.md](spec.md), [planning-notes.md](planning-notes.md), [sketch.md](sketch.md),
-read against `main` on 2026-10-24.
+Built from:
 
-## Planning notes
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/012-ghfdb-parent-table/research.md (every section: the date in its input line, the planning notes N1 to N4, the sketch's requirements, R1 to R5, and what already exists)
+
+Each section below keeps its own numbers. R-, D-, N-, FR-, SC- and US-numbers belong to old specification 012 (the GHFDB parent table, now FS-008), named in each section's "From" line. N-numbers are the planning notes in [planning-notes.md](planning-notes.md); a D-number refers to 012's decision of that number in [decisions.md](decisions.md). The research was read against `main` on 2026-10-24. `sketch.md` was the page sketched before the build; it was not carried over, and the repository's history at the commit linked above holds it. Where a section says "the spec" or "this feature", it means old specification 012. File paths and versions describe the code as it stood when the research was done; [decisions.md](decisions.md) closes with where the code now differs.
+
+## The planning notes, answered
+
+From 012.
 
 ### N1. Load the children with htmx
 
@@ -21,7 +26,7 @@ reads the two counts as annotations.
 | Every bound (`q`, `q_uncertainty`, `elevation`, both depths) | `RangeInput`, as a join | The package's range widget. Its `joined` layout keeps both ends on one row |
 | `lat_NS`, `long_EW` | `RangeInput`, with `LatitudeField` and `LongitudeField` as the two ends | The package's coordinate fields refuse a value outside the earth's range and more than six decimal places, so a box cannot be written that names no place |
 | Environment, exploration method and purpose | `TomSelectMultiple(counted=True)` | The counted multiple choice. The standard multiple select is never used in these projects |
-| `corr_HP_flag`, U-score, M-score | none: the toolbar's own checkbox dropdown | Sam chose the control FairDM's project list uses for status, which django-mvp draws for a plain `MultipleChoiceFilter` |
+| `corr_HP_flag`, U-score, M-score | none: the toolbar's own checkbox dropdown | The maintainer chose the control FairDM's project list uses for status, which django-mvp draws for a plain `MultipleChoiceFilter` |
 
 The sketch settled one layout the package does not have: [min][–][max], the dash framed as the
 package frames text in a `Join`. `RangeInput` offers `joined` (two framed ends, each named) and
@@ -46,6 +51,8 @@ not to a branch.
 
 ## The sketch's requirements
 
+From 012.
+
 Each line of `sketch.md` "What the screens need from the code" and "What the sketch faked", and
 where it is met:
 
@@ -64,7 +71,11 @@ where it is met:
 | No glossary entry | CONTEXT.md, US-1 |
 | The range layout written in the portal | N2 |
 
-## R1. One visibility rule for the API and the table
+## One visibility rule for the API and the table
+
+From 012.
+
+### R1. One visibility rule for the API and the table
 
 `project/ghfdb/viewsets.py` already holds the rule as `served_parents_for(request, view)`: FairDM's
 `FairDMVisibilityFilter` applied to the parents and to the sites, and a parent kept only when its
@@ -75,7 +86,11 @@ from both the viewsets and the table. One function, so the table and the API can
 which parents exist (FR-002, spec clarification). The sketch's `visible_parents(user)` used
 `visible_to`, a second spelling of nearly the same rule, and is dropped.
 
-## R2. The table
+## The table and its filters
+
+From 012.
+
+### R2. The table
 
 `FairDMTableView` (FairDM) over django-mvp's `MVPTableView`, with a django-tables2 table, is what
 the portal's sample and measurement listings use. It brings the toolbar, the filter panel, sorting
@@ -83,7 +98,7 @@ by heading, the count, the pager and the empty state.
 
 - **Columns**: the scalar published columns come from `GHFDBParentQuerySet.as_ghfdb_flat()`,
   keyed under their published names. `with_child_counts()` adds `total_children` and
-  `relevant_children`. Both exist and are tested (FS-002).
+  `relevant_children`. Both exist and are tested (FS-006).
 - **Labels**: `environment` and `explo_method` are `ConceptField`s, a `CharField` holding the
   term's key (`research_vocabs/fields.py:151`). The column looks the label up in the vocabulary's
   choices. `explo_purpose` is many-valued and is prefetched.
@@ -97,7 +112,7 @@ by heading, the count, the pager and the empty state.
 - **Units**: hover text on the heading, a `title` on the `<th>`.
 - **Page size**: `paginate_by = 100`.
 
-## R3. Range filters
+### R3. Range filters
 
 django-filter's `RangeFilter` cleans a `slice`. Its field does not compare the two ends, so an
 upper bound below the lower one matches nothing in silence. A `RangeField` subclass raises
@@ -106,24 +121,34 @@ and reports it against the field (`MVPListViewMixin.get_filterset`), which is FR
 sent as `<name>_min` and `<name>_max` (`widgets_names`), so an address reads as the bounds it
 holds.
 
-## R4. The children window
+## The children window
+
+From 012.
+
+### R4. The children window
 
 A `TemplateView` at `ghfdb/parents/<ghfdb_id>/children/` looks the parent up inside
 `served_parents(request)` and answers 404 for anything else. Its list is
 `HeatFlowPage.listing()` over `ParentHeatFlow.children_relevant_first()`, the order the parent page uses, which lists relevant children
-first, splits off those the visitor may not open and counts them (FS-011). The fragment uses the
+first, splits off those the visitor may not open and counts them (FS-003). The fragment uses the
 portal's `c-heat_flow.child_row` with a new `relevance_badge` attribute.
 
 The dialog opens on htmx's `htmx:afterSwap` on its target. That is script behaviour, so it is
 checked in headless Chrome against the served page: press a count, read that the dialog is open
 and lists that parent's children, close it, read that the table's address is unchanged (FR-022).
 
-## R5. The sidebar group
+## The sidebar group
+
+From 012.
+
+### R5. The sidebar group
 
 django-mvp's `MenuCollapse` is a group that opens on any page it holds. `ghfdb/menus.py` replaces
 the single map viewer entry with it, at the same position.
 
 ## What already exists
+
+From 012.
 
 | Piece | Where the search stopped |
 |---|---|
