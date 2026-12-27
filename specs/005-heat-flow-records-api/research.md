@@ -1,11 +1,23 @@
-# Research — 010 heat flow API representations
+# FS-005 research
 
-Investigated against `origin/main` at `54509ad` (FS-011 merged), FairDM pinned at `f69c9cb`,
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/010-heat-flow-api/research.md (all of it: the opening and every section)
+
+Each section below keeps the FR-, SC- and US-numbers it cites, which belong to the old heat flow API specification, 010, named in its section's "From 010." line; D-numbers are 010's decisions, in [decisions.md](decisions.md) under their topics. Where a section says "this feature", it means 010. FS-003 is this repository's specification of the heat flow record pages, and FS-007 of the published structure through the API. Issue numbers are this repository's. This research was read against an earlier FairDM pin, while five of the six lists still failed; "Where the code differs", at the end of [decisions.md](decisions.md), says what the code does now.
+
+## How this research was done
+
+From 010.
+
+Investigated against `origin/main` at `54509ad` (FS-003 merged), FairDM pinned at `f69c9cb`,
 Django REST Framework 3.18.1, drf-spectacular 0.29.0, pint 0.26.1.
 
 There is no `planning-notes.md` and no `sketch.md` for this feature.
 
 ## What the six routes do today
+
+From 010.
 
 The router builds each type's endpoints from its registration
 (`fairdm.api.router.FairDMAPIRouter.register_types`), at `samples/heat-flow-sites/`,
@@ -46,6 +58,8 @@ The generated fields, per type:
 
 ## How a type gets its own serializer
 
+From 010.
+
 A registration names its serializer with `serializer_class` (a class or a dotted path), and
 `generate_viewset` requires it to build on the kind's base serializer, `BaseSampleSerializer` or
 `BaseMeasurementSerializer`. The registry otherwise builds one from the configuration's `fields`
@@ -69,6 +83,8 @@ cannot be replaced without editing the router's internal list.
 
 ## A list and a single record in different shapes
 
+From 010.
+
 `generate_viewset` gives a type one serializer for every action. DRF documents two ways to change
 what a list holds without a viewset of one's own; the one that fits is `many_init`, the classmethod
 DRF calls to build the list serializer when a serializer is created with `many=True` ("Customizing
@@ -85,6 +101,8 @@ types. Extensions are found by import, so the module holding it is imported from
 `ready()`.
 
 ## Queries
+
+From 010.
 
 `generate_viewset` builds the queryset once, as
 `load_relations(serializer.load_related(queryset), serializer)`: our `load_related` classmethod
@@ -104,6 +122,8 @@ narrowed by visibility, so the count does not grow with the number of related re
 
 ## Visibility
 
+From 010.
+
 - References: `RecordReferenceField` already returns `null` for a record the requester may not see,
   using FairDM's own list rule (`FairDMVisibilityFilter`).
 - Lists of related records: `FairDMVisibilityFilter().filter_queryset`, the rule each record's own
@@ -115,6 +135,8 @@ narrowed by visibility, so the count does not grow with the number of related re
   as `HeatFlowPage.site_location` does on the pages. Otherwise `location` is `null`.
 
 ## Vocabulary terms
+
+From 010.
 
 Two kinds of value arrive at the serializer:
 
@@ -135,6 +157,8 @@ The two choice fields on a correction (`correction_type`, `status`) are Django c
 vocabulary terms. They are served as `{name, label}`.
 
 ## Units
+
+From 010.
 
 Every quantity field (`fairdm.db.models.QuantityField`, `DecimalQuantityField`,
 `PositiveIntegerQuantityField`, all from `quantityfield`) carries `base_units` and its unit
@@ -158,6 +182,8 @@ the API's unit text follows the declaration when it is corrected.
 
 ## Scores
 
+From 010.
+
 Served as stored, read-only: on a child `U_score`, `M_score`, `T_score`, `T_score_missing`,
 `TC_score`, `TC_score_missing`, `quality` and `quality_scheme`; on a parent `U_score`, `M_score`,
 `quality`, `quality_scheme`; on a gradient or conductivity `score`, `score_missing`,
@@ -166,17 +192,23 @@ are the scheme's own grades for "not determined" and are served as stored (SC-00
 
 ## Writes
 
+From 010.
+
 Every field this feature adds is `read_only`. The generated writable fields are kept, so what is
 accepted today is accepted after. Scores, quality codes and `ghfdb_id` are `editable=False` on the
 models and never writable. A single vocabulary field keeps taking the term's name.
 
 ## Documentation
 
-`docs/guides/published-structure-api.md` documents the FS-006 endpoints. This feature adds
+From 010.
+
+`docs/guides/published-structure-api.md` documents the FS-007 endpoints. This feature adds
 `docs/guides/heat-flow-records-api.md` beside it, listed in the same toctree in `docs/index.md`,
 with the shape of each type and an example request and response (FR-019).
 
 ## What already exists
+
+From 010.
 
 | Piece | Stopped at | Found |
 |---|---|---|
