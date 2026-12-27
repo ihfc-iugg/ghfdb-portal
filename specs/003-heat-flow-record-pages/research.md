@@ -1,14 +1,34 @@
-# FS-011 research
+# FS-003 research
+
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/011-heat-flow-overview-pages/research.md (all of it: the opening, the planning notes line, the sketch's requirements, R1 to R5 and what already exists)
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/007-quality-scores/research.md (the opening and R6, on the measurement page; the opening is also FS-002's, and R1 to R5 and R7 are FS-002's)
+
+Each section below keeps its own R-numbers and D-numbers, and the FR-, SC- and US-numbers it cites belong to the old specification named in the "From" line above it: 011, the heat flow content on the site and measurement overview pages, or 007, the quality scores. Both old specifications use R1 and D21, so a number is read against the "From" line it sits under. An R-number of 011 refers to the sections of this file. A D-number of 011 refers to [decisions.md](decisions.md); a D-number of 007 to 007's decisions, of which D21, D37, D38, D39 and D40 are in [decisions.md](decisions.md) and the rest in [FS-002's decisions](../002-quality-scores/decisions.md). FS-002 is this repository's specification of the quality scores, FS-007 of the published structure through the API and FS-011 of the demo data. "The sketch" is the page sketch 011 was built from, [`sketch.md`](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/011-heat-flow-overview-pages/sketch.md); 011's [`plan.md`](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/011-heat-flow-overview-pages/plan.md) and [`tasks.md`](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/011-heat-flow-overview-pages/tasks.md) were not carried over and are linked here at the commit the consolidation started from. Issue numbers are this repository's. 007's R6 describes the measurement page as it was before FairDM's overview pages replaced it (#263); "Where the code differs", at the end of [decisions.md](decisions.md), says what the code does now.
+
+## How this research was done
+
+From 007.
+
+The evidence behind the plan. The conclusions are in [plan.md](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/007-quality-scores/plan.md) and
+[decisions.md](decisions.md). This file records where they came from.
+
+From 011.
 
 Against origin/main at aab8e99 and FairDM f69c9cb, after the sketch (95005d0) was passed.
 
-## Planning notes
+### Planning notes
 
 None. The spec directory has no `planning-notes.md`.
 
-## The sketch's requirements
+## What the sketch needed from the code
 
-Each line of `sketch.md` "What the screens need from the code" and "What the sketch faked", and how
+From 011.
+
+### The sketch's requirements
+
+Each line of [`sketch.md`](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/011-heat-flow-overview-pages/sketch.md) "What the screens need from the code" and "What the sketch faked", and how
 it is met.
 
 | # | Need | How it is met |
@@ -24,10 +44,14 @@ it is met.
 | 9, 10 | Every interval, every child | A "Show all" link that reloads the page with `?show=all`, on the site (intervals) and on the gradient, conductivity and parent pages (children). Replaces the disabled placeholder the sketch used. |
 | faked | Context through a tag | Kept, by R1. Made a class (Article X) and cached (need 1). |
 | faked | Seeded states | R4. |
-| faked | No tests; FS-007's skipped tests | Every story is rebuilt test-first. FS-007's card tests are brought back against the child, gradient and conductivity pages (decision D4). |
-| faked | FS-007's spec | Edited in this pull request so its page story points at FS-011 (D4). |
+| faked | No tests; FS-002's skipped tests | Every story is rebuilt test-first. FS-002's card tests are brought back against the child, gradient and conductivity pages (decision D4). |
+| faked | 007's spec | Edited in this pull request so its page story points at 011 (D4). |
 
-## R1. How a heat flow type adds its content to FairDM's page
+## How a heat flow type adds its content to FairDM's page
+
+From 011.
+
+### R1. How a heat flow type adds its content to FairDM's page
 
 FairDM registers one `Overview` plugin per base model (`fairdm.core.sample.plugins.Overview`,
 `fairdm.core.measurement.plugins.Overview`). Its ADR 0023 names three routes: a template that
@@ -51,7 +75,7 @@ This meets the bar for an ADR (it is architectural, every future heat flow page 
 the reason is not visible in the code). FairDM ADR 0023's "Revisit if" names exactly this case, so
 a hook upstream would retire it.
 
-## R2. Where each piece of logic lives
+### R2. Where each piece of logic lives
 
 - **Which children a parent's quality rests on** is a rule about one record:
   `ParentHeatFlow.quality_basis()`, returning the basis (`single`, `relevant`, `none`, `empty`) and
@@ -63,30 +87,51 @@ a hook upstream would retire it.
 - **Reused markup** is Cotton components under `templates/cotton/heat_flow/` and the existing
   `templates/cotton/card/quality/`, never `{% include %}`.
 
-## R3. FS-007's quality card
+## The quality card
+
+From 011.
+
+### R3. FS-002's quality card
 
 The card's components call `<c-data_field>`, which was the old name of django-mvp's
 `<c-mvp.data_field>` (`mvp/templates/cotton/mvp/data_field.html`), so the card fails to render.
 The sketch moved them, split out the grades and the flags so the parent's card reuses them, and
 added `card/quality/parent.html`. `tests/test_templates/test_measurement_detail.py` carries
-FS-007's tests, skipped module-wide since #263 because the page they drove was removed. They are
+FS-002's tests, skipped module-wide since #263 because the page they drove was removed. They are
 re-pointed at the measurement overview pages and unskipped.
 
-## R4. Development data for every state
+From 007.
+
+### R6 — The measurement page
+
+`/measurement/<uuid>/` is served by the framework's `MeasurementDetailView` with the template
+`measurement/detail.html`, a placeholder showing name, UUID, dataset and sample. The framework's
+measurement plugins module says measurements have no plugin surface. A project template of the same
+name takes precedence, which is how `templates/fairdm_core/dataset_detail.html` already works.
+
+## Development data for every state
+
+From 011.
+
+### R4. Development data for every state
 
 The walkthrough needs a site with no parent, a parent with no children and one with none marked
 relevant, a child with no gradient, conductivity, corrections or parent, a stale score, an
 unscored child, a site with no location, a site with more than twenty intervals, and records in an
-unpublished dataset listed beside published ones. `seed_demo_data` (FS-008) makes none of these
+unpublished dataset listed beside published ones. `seed_demo_data` (FS-011) makes none of these
 on purpose. The development seeding path is extended so one dataset of each run carries them,
 documented in `docs/development/demo-data.md`. Development-only, never a migration or a fixture.
 
-## R5. Out of reach of this feature
+## What stays out, and what already existed
+
+From 011.
+
+### R5. Out of reach of this feature
 
 - FairDM's "Other measurements on this sample" list on a measurement page stays as FairDM draws it.
 - Translations: strings are wrapped; no `.po` changes are needed for `en`.
 
-## What already exists
+### What already exists
 
 | New piece | Search stopped at | Found |
 |---|---|---|
@@ -102,7 +147,7 @@ documented in `docs/development/demo-data.md`. Development-only, never a migrati
 | Labelled field, "Not recorded" when empty | 3, installed package | `<c-mvp.data_field missing=…>` (django-mvp), wrapped as `<c-heat_flow.field>` to fix the empty text |
 | Location card | 3, installed package | FairDM `<c-card.location>` |
 | Cut list wording, hidden counts | 3, installed package | FairDM's sample and measurement templates (copied wording) |
-| Quality card, own-score card | 2, this repo | `templates/cotton/card/quality/` (FS-007) |
+| Quality card, own-score card | 2, this repo | `templates/cotton/card/quality/` (FS-002) |
 | List rows, stats strip | 3, installed package | daisyUI `list`, FairDM `<c-stats>` |
 | "Show all" | 5, the browser | a plain link with `?show=all` |
 | Seeded states | 2, this repo | `heat_flow.demo.DemoGraph`, extended |
