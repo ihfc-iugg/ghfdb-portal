@@ -1,8 +1,7 @@
 """Admin registration for the review app."""
 
 from django.contrib import admin
-from django.utils.html import format_html
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 from fairdm.contrib.contributors.models import Person
 
@@ -72,8 +71,11 @@ class ReviewAdmin(admin.ModelAdmin):
     @admin.display(description="Reviewers")
     def _reviewers(self, obj):
         """Display reviewers as a comma-separated list."""
-        links = []
-        for reviewer in obj.reviewers.all():
-            url = reviewer.get_absolute_url()
-            links.append(f'<a href="{url}">{reviewer}</a>')
-        return mark_safe(", ".join(links))
+        return format_html_join(
+            ", ",
+            '<a href="{}">{}</a>',
+            (
+                (reviewer.get_absolute_url(), reviewer)
+                for reviewer in obj.reviewers.all()
+            ),
+        )
