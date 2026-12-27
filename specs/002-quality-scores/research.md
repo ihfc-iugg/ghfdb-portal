@@ -1,9 +1,23 @@
-# Research — 007 quality scores
+# FS-002 research
 
-The evidence behind the plan. The conclusions are in [plan.md](plan.md) and
+Built from:
+
+- https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/007-quality-scores/research.md (the opening and R1 to R5 and R7; R6, on the measurement page, is FS-003's, and the opening is also FS-003's)
+
+Each section below keeps its own R-numbers and D-numbers, and the FR-, SC- and US-numbers it cites belong to the old quality scores specification, 007, named in its section's "From 007." line. A D-number refers to that specification's decisions, now in [decisions.md](decisions.md); an R-number to the sections of this file. FS-001 is this repository's specification of the heat flow records. 007's research on the page a measurement is shown on (R6) is in [FS-003's research](../003-heat-flow-record-pages/research.md), the specification of the heat flow record pages. Issue numbers are this repository's. Much of this was written before each correction type took its statuses from the published IHFC vocabulary (#336) and before the deployment moved to the FairDM base images; "Where the code differs", at the end of [decisions.md](decisions.md), says what the code does now.
+
+## How this research was done
+
+From 007.
+
+The evidence behind the plan. The conclusions are in [plan.md](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/007-quality-scores/plan.md) and
 [decisions.md](decisions.md). This file records where they came from.
 
-## R1 — The toolbox, as it scored the release
+## The toolbox, as it scored the release
+
+From 007.
+
+### R1 — The toolbox, as it scored the release
 
 Heat Flow Quality Analysis Toolbox (hfqa_tool) V0.2, commit `e1688bf` of
 github.com/viktoriadergunova/hfqa_tool. The rules live in two places, and both were read:
@@ -94,7 +108,7 @@ anything else gives `-`.
 the poorest U (U1 < U2 < U3 < U4 < Ux), the poorest M (M1 < … < M4 < M1x < … < M4x < Mx), and the
 flags of the child with the poorest U, with the poorest M deciding a tie.
 
-## R2 — The toolbox's own tests at V0.2
+### R2 — The toolbox's own tests at V0.2
 
 `pytest testing/unit/quality_score_test` at `e1688bf`: 43 pass, 2 fail.
 
@@ -107,7 +121,7 @@ flags of the child with the poorest U, with the poorest M deciding a tie.
 M-scores match the code's classes, and the code adds the mark to all five because no row carries an
 in-situ correction (D12).
 
-## R3 — Conformance cases
+### R3 — Conformance cases
 
 Produced by running the toolbox's own functions (`calculate_u_score`, `calculate_m_score` with
 `return_debug=True`, `calculate_p_flags`) at `e1688bf` on these inputs. T and TC are the toolbox's
@@ -163,7 +177,11 @@ The harness that produced this table (a thin wrapper that normalises published l
 toolbox's ETL does and calls the three functions) is kept outside the repository. Nothing in the
 portal depends on the toolbox or on pandas.
 
-## R4 — Where each input lives in the portal
+## Where each input lives in the portal
+
+From 007.
+
+### R4 — Where each input lives in the portal
 
 | Toolbox | Portal |
 |---|---|
@@ -186,9 +204,9 @@ Concept identifiers map one to one onto the toolbox's tokens by label:
 - `probe-continuous-heating` has no toolbox token. It fits no case, so it takes the fallback.
 - Temperature method `HT-FT-equilibrium` is HT-FTeq, and `HT-FT-perturbed` is HT-FTpert (D15).
 
-## R5 — The correction-status validation blocks two child rules
+### R5 — The correction-status validation blocks two child rules
 
-`HeatFlowCorrection.save()` refuses a status its type does not allow (FS-001 FR-028). As written,
+`HeatFlowCorrection.save()` refuses a status its type does not allow (001's FR-028, now FS-001). As written,
 the in-situ type accepts "tilt corrected" and "drift corrected" but not "considered – p/T/pT", and
 the temperature type refuses "tilt corrected". The published structure (`C11`, `C12` in
 `docs/validation/ghfdb-spec-v1.0.yaml`) and the portal's own `GenericFlagChoices` vocabulary have
@@ -198,16 +216,13 @@ C12 takes tilt corrected, drift corrected, not corrected, corrected and unspecif
 So no child can currently record the tilt correction the probe waiver reads (D11), nor the
 "considered" values the borehole pT agreement reads. Changing it changes a behaviour an existing
 test pins (`test_correction_invalid_status_rejected` asserts that in-situ plus "considered – p" is
-refused), so it waits on the maintainer's ruling. See plan.md, *Open items*.
+refused), so it waits on the maintainer's ruling. See [plan.md](https://github.com/ihfc-iugg/ghfdb-portal/blob/14997d8ab8993eee263b12a758d5c8587723d946/specs/007-quality-scores/plan.md), *Open items*.
 
-## R6 — The measurement page
+## Deployment
 
-`/measurement/<uuid>/` is served by the framework's `MeasurementDetailView` with the template
-`measurement/detail.html`, a placeholder showing name, UUID, dataset and sample. The framework's
-measurement plugins module says measurements have no plugin surface. A project template of the same
-name takes precedence, which is how `templates/fairdm_core/dataset_detail.html` already works.
+From 007.
 
-## R7 — Deployment
+### R7 — Deployment
 
 `deploy/Dockerfile` starts the container with `python manage.py migrate --noinput && … && exec
 gunicorn …`, so a command added after `migrate` runs on every deployment before the site serves.
