@@ -1,203 +1,57 @@
 # Spec-Driven Development
 
-The spec-driven workflow breaks feature development into discrete phases, each producing specific artifacts that guide implementation and facilitate review. This approach ensures features are well-planned, aligned with project governance, and properly documented before code is written.
+Every feature of the portal is described by one specification in `specs/`, written before the code
+and kept true after it. A contributor reads the specification to learn what a feature does and why,
+and changes it in the same pull request as the code that changes the feature.
 
-## Workflow Phases
+## One specification per feature
 
-### Phase 0: Specification
+A feature is a directory, `specs/NNN-slug/`, numbered in the order the features were specified
+(`specs/012-developing-the-portal/` is a complete example). Its `spec.md` carries the feature's
+identifier, `FS-NNN`, in its title, and has these parts in this order:
 
-Create a feature specification that defines the problem, user stories, requirements, and success criteria.
+1. **Title and `Serves` line.** `# FS-NNN: Title`, then the project goals the feature serves.
+2. **An opening paragraph.** What the feature gives a user or a developer, in plain words.
+3. **User stories.** Each one is `### US-n — A person does something`, followed by **Acceptance
+   scenarios**: numbered Given / When / Then sentences that a test could assert. A story that is
+   built carries the mark `— **delivered**` after its title.
+4. **Behaviour.** What the feature does, by topic, where the stories do not say it.
+5. **Decisions.** The choices that shaped the feature, each in one line, with the full reasoning and
+   the alternatives that were rejected in `decisions.md` beside the specification.
+6. **Out of scope.** What a reader might expect here and will find in another feature, or nowhere.
+7. **Code.** The files that implement the feature.
 
-**Artifact**: `specs/[###-feature]/spec.md`
+`research.md` and `decisions.md` sit beside `spec.md` when the feature needed them. A specification
+has no requirement or success-criterion numbers and no separate plan or task files: the stories and
+their scenarios are the list of what is built.
 
-**Contents**:
+## Working with a specification
 
-- Feature ID and branch name
-- User stories with priorities (P1, P2, P3, etc.)
-- Functional requirements (FR-###)
-- Success criteria (SC-###)
-- Edge cases and assumptions
+1. **Specify.** For a new feature, write `spec.md` from the user's point of view: the stories and
+   their scenarios come first, then the behaviour, decisions and scope. Check it against
+   [`CONSTITUTION.md`](https://github.com/ihfc-iugg/ghfdb-portal/blob/main/CONSTITUTION.md), the
+   project's engineering standards, and against the goals in `GOALS.md`.
+2. **Build story by story.** Write the tests from a story's acceptance scenarios, then the code. Run
+   the tests, the linter and `python manage.py check` between stories.
+3. **Keep the specification true.** A change to what a feature does edits its specification in the
+   same pull request. Mark a story `— **delivered**` when it is built.
+4. **Update the documentation.** The [Feature Documentation Checklist](./feature-documentation-checklist.md)
+   lists the pages a feature touches.
+5. **Open the pull request.** It is ready to merge when the tests and checks pass, the
+   documentation matches the code and the specification describes what the code does.
 
-**Constitutional Alignment**: Specifications must reference relevant constitutional principles (see [Constitution](../../constitution/index.md)).
+A fix that adds no new way of working with the portal needs no new specification. It edits the
+specification that describes the behaviour, if there is one.
 
-### Phase 1: Planning
+## Why one file per feature
 
-Create an implementation plan that translates requirements into technical decisions and design.
+- A reader learns a feature from one place, in the order a user meets it.
+- The scenarios are the acceptance tests in sentences, so a reviewer can check the tests against them.
+- A specification that is edited with the code cannot describe an earlier version of the feature.
 
-**Artifact**: `specs/[###-feature]/plan.md`
+## See also
 
-**Contents**:
-
-- Technical approach and architecture
-- Technology stack and libraries
-- Project structure (file organization)
-- Phase breakdown (phases 0-6)
-- Dependencies and external documentation
-
-**Supporting Artifacts** (created alongside plan.md):
-
-- `research.md`: Technical research and decisions
-- `data-model.md`: Entity definitions and relationships (if applicable)
-- `contracts/`: API specifications or test requirements (if applicable)
-- `quickstart.md`: Integration scenarios (if applicable)
-
-### Phase 2: Task Breakdown
-
-Break the implementation plan into concrete, actionable tasks organized by user story.
-
-**Artifact**: `specs/[###-feature]/tasks.md`
-
-**Contents**:
-
-- Task list with IDs (T001, T002, etc.)
-- Phase organization (Setup, Foundational, User Story 1, User Story 2, etc., Polish)
-- Parallel execution markers [P] for independent tasks
-- File paths and specific implementation details
-- Dependencies and execution order
-
-**Task Format**: `[ID] [P?] [Story] Description`
-
-- `[P]`: Optional parallel execution marker
-- `[Story]`: User story tag (US1, US2, etc.)
-
-### Phase 3: Implementation
-
-Execute tasks in phase order, marking each task complete as you finish it.
-
-**Artifacts**:
-
-- Code changes in feature branch
-- Updated tasks.md with completed checkboxes
-
-**Process**:
-
-1. Create feature branch: `git checkout -b [###-feature]`
-2. Implement tasks phase by phase
-3. Mark completed tasks: `- [X] T001 ...`
-4. Run validation after each phase
-5. Commit regularly with descriptive messages
-
-**Validation**:
-
-- Run tests: `pytest`
-- Run linting: `ruff check .`
-- Run docs build: `sphinx-build -b html -W --keep-going`
-- Run linkcheck: `sphinx-build -b linkcheck -W --keep-going`
-
-### Phase 4: Review & Merge
-
-Submit a pull request for review and address feedback.
-
-**PR Requirements**:
-
-- [ ] All tasks marked complete in tasks.md
-- [ ] Tests pass
-- [ ] Documentation updated (see [Feature Documentation Checklist](./feature-documentation-checklist.md))
-- [ ] Constitutional alignment verified
-- [ ] Success criteria validated
-
-**Review Focus**:
-
-- Alignment with specification requirements
-- Code quality and maintainability
-- Documentation completeness
-- Test coverage
-
-## Relationship Between Artifacts
-
-```text
-spec.md
-  ↓
-  defines user stories, requirements, success criteria
-  ↓
-plan.md
-  ↓
-  translates requirements into technical approach
-  ↓
-tasks.md
-  ↓
-  breaks plan into actionable implementation steps
-  ↓
-feature branch
-  ↓
-  implements tasks and validates against spec
-```
-
-## Benefits of Spec-Driven Development
-
-1. **Clear Requirements**: Specifications prevent scope creep and ensure alignment with project goals
-2. **Constitutional Compliance**: Planning phase validates features against governance principles
-3. **Reduced Rework**: Detailed planning catches issues before implementation
-4. **Better Reviews**: Reviewers can check implementations against documented plans
-5. **Improved Onboarding**: New contributors can understand features by reading specs first
-6. **Traceable Decisions**: Technical decisions are documented and justified
-
-## Example: Documentation Infrastructure Feature
-
-Let's trace a real example through the workflow:
-
-### 1. Specification (spec.md)
-
-```markdown
-# Feature Specification: Documentation Infrastructure & Conventions
-
-**User Story 1**: As a contributor, I want clear documentation conventions
-**FR-001**: Documentation MUST define audiences
-**SC-001**: Contributors can find placement in under 2 minutes
-```
-
-### 2. Planning (plan.md)
-
-```markdown
-# Implementation Plan: Documentation Infrastructure
-
-**Tech Stack**: Sphinx + sphinx-book-theme + MyST Markdown
-**Phase Breakdown**:
-- Phase 1: Setup (audit existing structure)
-- Phase 2: Conventions (create conventions guide)
-- Phase 3: CI Validation (automated quality gates)
-```
-
-### 3. Task Breakdown (tasks.md)
-
-```markdown
-# Tasks: Documentation Infrastructure
-
-- [ ] T001: Audit existing documentation structure
-- [ ] T006 [P] [US1]: Create documentation-conventions.md
-- [ ] T011 [P] [US2]: Create .github/workflows/docs-validation.yml
-```
-
-### 4. Implementation
-
-```bash
-git checkout -b 001-data-model
-# Implement T001, T006, T011...
-# Mark tasks complete in tasks.md
-git commit -m "feat: establish and test data model"
-```
-
-### 5. Review & Merge
-
-Submit PR with:
-
-- Completed tasks.md
-- New documentation files
-- GitHub Actions workflow
-- Updated contributing guide
-
-## Tips for Effective Spec-Driven Development
-
-- **Start Small**: Begin with a minimal specification and expand as needed
-- **Iterate**: Refine specs based on feedback before implementation
-- **Be Specific**: Include concrete examples and file paths in plans and tasks
-- **Validate Early**: Run validation steps after completing each phase
-- **Document Decisions**: Capture "why" in research.md or plan.md comments
-- **Stay Aligned**: Regularly check implementation against spec requirements
-
-## See Also
-
-- [Feature Documentation Checklist](./feature-documentation-checklist.md) - Documentation requirements for features
-- [Documentation Conventions](./documentation-conventions.md) - File placement and authoring format
-- [Constitution](../../constitution/index.md) - Governance principles guiding development
-- [Contributing Guide](./contributing/index.md) - General contribution guidelines
+- [Feature Documentation Checklist](./feature-documentation-checklist.md): the documentation a feature needs.
+- [Documentation Conventions](./documentation-conventions.md): where files go and how they are written.
+- [Constitution](../constitution/index.md): the governance principles behind the standards.
+- [Code documentation standard](../contributing/standards/code-documentation.md): what docstrings say.

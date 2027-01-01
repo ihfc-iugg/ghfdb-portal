@@ -115,7 +115,8 @@ Serves G4. With R5 withdrawn, this is the only route by which data enters the po
 
 A heat flow researcher with their own data, and no place on the assessment team, should be able to
 create a dataset and upload into it unaided. The role, the private-until-approved rule and the
-decision queue this needs already exist and gate the assessment team's own uploads: a Data
+decision step this needs already exist (a filter on the assessments list that a Data Curator
+decides from) and gate the assessment team's own uploads: a Data
 Assessor's stays private until a Data Curator decides on it, a Data Curator's does not. What is
 missing is a route into that same workflow for someone holding neither role.
 

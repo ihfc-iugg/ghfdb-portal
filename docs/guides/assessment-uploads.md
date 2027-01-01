@@ -19,8 +19,8 @@ way, that is not a mistake on your part and not a portal defect to report.
 
 ## What each role may do
 
-Two roles see the assessment pages at all. Neither is visible to anyone else, in the navigation or
-by a direct link.
+The list of assessments and every assessment's own page are public: anyone can read them, signed
+in or not. Two roles can do more than read.
 
 - **Data Assessor** — a member of the assessment team. Can describe an assessment, upload a file
   against it, and see every assessment's progress. An upload confirmed by a Data Assessor stays
@@ -29,9 +29,15 @@ by a direct link.
   assessment, approving it or sending it back with a comment. An upload confirmed by a Data Curator
   is public immediately, without anyone else's decision.
 
-Sign in and look for **Assessments** in the site navigation. It leads to the list of assessments
-uploaded so far, each showing the publication it covers and the state it has reached — Described,
-Awaiting decision, Changes requested or Complete.
+Look for **Data Assessment** in the site navigation, in the Community group after Team. It leads to
+the list of assessments uploaded so far, each showing the publication it covers and the state it has
+reached — Described, Awaiting decision, Changes requested or Complete. The list can be searched by
+publication title and narrowed by state, assessor, uploader and the curator who decided.
+
+Select an assessment to open its own page. It shows the publication, the dataset, the assessors,
+who uploaded it and when it ran, who decided and when, the comment, and the files submitted against
+it, each marked as written or only checked. A Data Assessor or Data Curator also finds **Correct**
+(to change the description) and **Supply a file** (to upload) there.
 
 ## Describing an assessment
 
@@ -73,16 +79,16 @@ row-level problems are reported in that case, because the portal never gets far 
 ## After you confirm
 
 - A **Data Curator's** confirmed upload is public immediately.
-- A **Data Assessor's** confirmed upload stays private and joins the queue of assessments awaiting a
-  decision.
+- A **Data Assessor's** confirmed upload stays private and waits for a decision.
 
 Either way, the file you uploaded is kept against the assessment record — including a file that was
 later replaced — so the dataset can always be traced back to exactly what produced it.
 
 ## Deciding on a waiting assessment
 
-Data Curators see **Assessments awaiting a decision** listing every upload waiting on them, naming
-its publication and who uploaded it. For each one:
+A Data Curator sees an **Awaiting a decision** entry in the navigation, carrying the number of
+assessments waiting. It opens the list of assessments narrowed to that state. Open one, and its own
+page offers:
 
 - **Approve** makes the dataset public and records the decision, who made it and when.
 - **Send back** takes a comment saying what needs to change, leaves the dataset private, and returns
@@ -91,7 +97,7 @@ its publication and who uploaded it. For each one:
 A Data Assessor cannot approve any assessment, including their own — that decision belongs to a
 Data Curator alone.
 
-A sent-back assessment shows the curator's comment on its upload page. Its uploader corrects the
+A sent-back assessment shows the curator's comment on its own page and on its upload page. Its uploader corrects the
 file and uploads it again through the same page; it is checked afresh and, once confirmed, returns
 to waiting on a decision.
 

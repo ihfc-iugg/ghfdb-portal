@@ -36,7 +36,8 @@ class HeatFlowPage:
         Args:
             record: The heat flow record whose overview page is being rendered.
             user: The visitor, signed in or anonymous.
-            show_all: Lift the cut on a site's list of intervals.
+            show_all: Lift the cut on a site's intervals and on a gradient's,
+                a conductivity's and a parent's children.
         """
         self.record = record
         self.user = user

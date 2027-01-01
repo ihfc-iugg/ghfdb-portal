@@ -18,7 +18,7 @@ the dataset's team.
 The site's form has these groups:
 
 - **The name**, at the top.
-- **Location.** The coordinates, the elevation with its datum, and the geographic environment.
+- **Location.** The coordinates, the elevation and the geographic environment.
 - **Borehole.** The measured length, the true vertical depth, the azimuth and the inclination.
 - **Exploration.** The exploration method and the exploration purpose.
 - **Rock.** The lithology, the geologic age and the stratigraphy.
@@ -202,7 +202,7 @@ A site with no parent has no parent form. This form does not create one.
 ## For developers
 
 The forms are in `project/heat_flow/forms.py` and are registered as each model's `form_class` in
-`project/heat_flow/config.py`, so FairDM's edit and add pages use them. The pieces shared by every
+`project/heat_flow/config.py`, so FairDM's edit page uses them, and a page that adds one of these records will. The pieces shared by every
 form are below.
 
 ### `SectionedForm`
@@ -241,16 +241,20 @@ drawn as the model draws it.
 
 ### `resolve_term` and `resolve_terms`
 
-In `project/heat_flow/vocabularies.py`, the one place a vocabulary term is read from text. The
-importer and the forms both call them. `resolve_term(vocabulary, text)` returns the term's key, or
-`None` for blank text and `unspecified`. `resolve_terms(vocabulary, text)` reads semicolon-separated
-text and returns the matching concepts as a queryset. Both raise `ValueError` naming each token the
-vocabulary does not hold.
+In `project/heat_flow/vocabularies/__init__.py`, the one place a vocabulary term is read from text.
+The importer and the forms both call them. `resolve_term(vocabulary, text, collection=None)` returns
+the term's key, or `None` for blank text and `unspecified`. `resolve_terms(vocabulary, text,
+collection=None)` reads semicolon-separated text and returns the matching concepts as a queryset.
+Both raise `ValueError` naming each token the vocabulary does not hold. A term is matched by its
+label, its identifier, or an alternative or hidden label. The optional `collection` limits the terms
+accepted to the members of one of the vocabulary's collections: `FIELD_COLLECTIONS` in
+`project/heat_flow/forms.py` uses it to limit the gradient's temperature methods. How a term is
+matched, and which match wins, is described in [Importing data](importing-data.md).
 
 ### `HeatFlowSiteForm`
 
 The site's form. `location` is a `LocationField(full=False)`, which takes a latitude and a longitude
-only. The elevation and its datum are the site's own fields, and FairDM's `location_elevation` stays
+only. The elevation is the site's own field, and FairDM's `location_elevation` stays
 empty.
 
 Two rules live on the model, not the form, so every way of saving a site follows them:
@@ -312,8 +316,7 @@ The parent's form. `relevant_children` is a FairDM `MeasurementMultipleChoiceFie
 with `scope="edit"`. It cannot be narrowed to the parent's children, so `clean_relevant_children`
 refuses a child that is not the parent's own, with the code `other_site`. `children()` returns the
 heat flows whose `parent` is this record, the ones its quality reads, and `managed_children()`
-narrows them to the records the field offers
-the request's user. The initial value and `save_related` read `managed_children()`, so a child in a
+narrows them to the records the field offers the request's user. The initial value and `save_related` read `managed_children()`, so a child in a
 dataset the user may not change keeps its relevance. `save_related` marks exactly the chosen
 children relevant and the other managed children not, and writes nothing to the parent's own
 fields. Pass `request=` when you build the form outside FairDM's edit page, as for `HeatFlowForm`.
