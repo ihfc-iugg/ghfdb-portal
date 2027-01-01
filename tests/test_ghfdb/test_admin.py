@@ -915,3 +915,66 @@ class TestImportPermission:
         url = reverse("admin:ghfdb_ghfdbparent_import")
         response = client.get(url)
         assert response.status_code == 200
+
+
+class TestExportPermission:
+    # FS-006 US-8 scenarios 8 and 9: ``django-import-export`` grants the export route
+    # to any staff user while ``IMPORT_EXPORT_EXPORT_PERMISSION_CODE`` is unset, and the
+    # child changelist it sits on needs view permission.
+
+    @pytest.mark.django_db
+    def test_staff_without_view_permission_is_refused_the_export_page(self, client, db):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_user(
+            email="ghfdb-no-view@example.com",
+            password="ghfdb-no-view-password",
+            is_staff=True,
+        )
+        client.force_login(user)
+
+        response = client.get(reverse("admin:ghfdb_ghfdbchild_export"))
+
+        assert response.status_code == 403
+
+    @pytest.mark.django_db
+    def test_staff_without_view_permission_cannot_download_the_export(
+        self, client, db, heat_flow_chain
+    ):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_user(
+            email="ghfdb-no-view-post@example.com",
+            password="ghfdb-no-view-post-password",
+            is_staff=True,
+        )
+        client.force_login(user)
+
+        response = client.post(
+            reverse("admin:ghfdb_ghfdbchild_export"), {"format": "0"}
+        )
+
+        assert response.status_code == 403
+
+    @pytest.mark.django_db
+    def test_staff_holding_view_permission_reaches_the_export_page(self, staff_client):
+        response = staff_client.get(reverse("admin:ghfdb_ghfdbchild_export"))
+
+        assert response.status_code == 200
+
+    @pytest.mark.django_db
+    def test_the_changelist_of_staff_without_view_permission_offers_no_export(
+        self, client, db
+    ):
+        from django.contrib.auth import get_user_model
+
+        user = get_user_model().objects.create_user(
+            email="ghfdb-no-view-list@example.com",
+            password="ghfdb-no-view-list-password",
+            is_staff=True,
+        )
+        client.force_login(user)
+
+        response = client.get(reverse("admin:ghfdb_ghfdbchild_changelist"))
+
+        assert response.status_code == 403

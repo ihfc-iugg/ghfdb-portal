@@ -143,7 +143,7 @@ class GHFDBExportResource(ModelResource):
     # while the underlying field is now HeatFlow.surface_temperature.
     water_temperature = fields.Field(attribute="surface_temperature")
 
-    # Geological context M2M (not yet mapped to model fields — returns "")
+    # Geological context M2M: the interval's lithology and geological timescale terms
     geo_lithology = fields.Field(attribute=None)
     geo_stratigraphy = fields.Field(attribute=None)
 
@@ -393,12 +393,18 @@ class GHFDBExportResource(ModelResource):
         return ""
 
     def dehydrate_geo_lithology(self, obj) -> str:
-        """Return empty: not yet mapped to a model field."""
-        return ""
+        """Render the interval's lithology terms, semicolon-joined."""
+        try:
+            return _labels(obj.sample.heatflowinterval.lithology.all())
+        except AttributeError:
+            return ""
 
     def dehydrate_geo_stratigraphy(self, obj) -> str:
-        """Return empty: not yet mapped to a model field."""
-        return ""
+        """Render the interval's geological timescale terms, semicolon-joined."""
+        try:
+            return _labels(obj.sample.heatflowinterval.age.all())
+        except AttributeError:
+            return ""
 
     def get_queryset(self):
         """Use the annotated, prefetched export queryset."""

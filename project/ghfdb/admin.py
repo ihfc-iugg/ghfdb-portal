@@ -190,6 +190,18 @@ class GHFDBChildAdmin(ImportExportMixin, admin.ModelAdmin):
         codename = get_permission_codename("add", opts)
         return request.user.has_perm(f"{opts.app_label}.{codename}")
 
+    def has_export_permission(self, request):
+        """Gate the export route on the model's view permission.
+
+        ``IMPORT_EXPORT_EXPORT_PERMISSION_CODE`` is unset in this project, so
+        the framework's own hook is a no-op and any staff user could otherwise
+        download every published determination, which the changelist itself
+        shows only to a user holding the view permission.
+        """
+        opts = self.opts
+        codename = get_permission_codename("view", opts)
+        return request.user.has_perm(f"{opts.app_label}.{codename}")
+
     def get_queryset(self, request):
         """Scope to published records and prefetch every many-valued column."""
         return GHFDBChild.objects.for_export()
