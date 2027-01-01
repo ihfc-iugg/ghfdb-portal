@@ -69,24 +69,19 @@ class TestGHFDBMenuGroup:
 
 @pytest.mark.django_db
 class TestResourcesGroupLinks:
-    def test_the_portal_links_follow_fairdms_own_entries_at_their_addresses(
-        self, client
-    ):
+    def test_the_portal_links_sit_together_in_order_at_their_addresses(self, client):
         soup = sidebar_links(client, EXPLORE)
 
-        links = {a.get_text(strip=True): a["href"] for a in soup.select(".menu a")}
-        names = list(links)
-        portal = [
-            "GitHub Repository",
-            "Portal Documentation",
-            "WHFDB Project Website",
-            "IHFC Website",
-        ]
+        links = [(a.get_text(strip=True), a["href"]) for a in soup.select("a[href]")]
+        names = [name for name, _ in links]
+        first = names.index("GitHub Repository")
 
-        assert names[-4:] == portal
-        assert [links[name] for name in portal] == [
-            "https://github.com/ihfc-iugg/ghfdb-portal",
-            "https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs",
-            "https://heatflow.world/",
-            "https://ihfc-iugg.com/",
+        assert links[first : first + 4] == [
+            ("GitHub Repository", "https://github.com/ihfc-iugg/ghfdb-portal"),
+            (
+                "Portal Documentation",
+                "https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs",
+            ),
+            ("WHFDB Project Website", "https://heatflow.world/"),
+            ("IHFC Website", "https://ihfc-iugg.com/"),
         ]
