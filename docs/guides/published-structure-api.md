@@ -394,7 +394,7 @@ the three routes above but outside their API router, at the portal's own address
 | `name` | The column's descriptive name |
 | `unit` | The unit of its values, or `null` |
 | `min_value`, `max_value` | The smallest and largest value allowed, or `null` |
-| `obligation` | Whether the column is mandatory, conditional or optional |
+| `obligation` | The column's obligation code: `M`, `R` or `O` |
 | `quality_relevance` | The quality score the column bears on, or `null` |
 | `domain` | The domains the column applies to |
 

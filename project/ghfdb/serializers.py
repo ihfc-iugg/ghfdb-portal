@@ -38,7 +38,7 @@ COLUMN_METADATA_SCHEMA = {
             },
             "obligation": {
                 "type": "string",
-                "description": "Whether the column is mandatory, conditional or optional.",
+                "description": "The obligation code: M, R or O.",
             },
             "quality_relevance": {
                 "type": "string",
