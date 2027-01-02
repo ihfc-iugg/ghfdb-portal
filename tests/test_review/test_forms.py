@@ -266,3 +266,24 @@ class TestReviewDescriptionFormBibliographyFileForCataloguedPublication:
         assert not form.is_valid()
         assert existing.title in " ".join(form.errors.get("bibliography_file", []))
         assert Item.objects.count() == before
+
+    def test_a_file_with_a_doi_the_catalogue_lacks_is_added(self):
+        LiteratureItemFactory(doi="10.1234/someone-elses")
+
+        form = self.submit(
+            {
+                "id": "a-new-key",
+                "title": "A New Paper",
+                "type": "article-journal",
+                "DOI": "10.1234/not-catalogued",
+            }
+        )
+
+        assert form.is_valid(), form.errors
+        assert form.cleaned_data["literature"].title == "A New Paper"
+
+    def test_a_file_with_neither_a_doi_nor_a_key_is_refused_by_the_catalogue(self):
+        form = self.submit({"title": "No Key", "type": "article-journal"})
+
+        assert not form.is_valid()
+        assert "bibliography_file" in form.errors
