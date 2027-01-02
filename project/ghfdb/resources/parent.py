@@ -27,7 +27,9 @@ from .widgets import ParentWidget, QuantityWidget, YesNoWidget
 class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
     """Import resource for GHFDB parent-level data.
 
-    Parses the 18 PARENT_COLUMNS from the GHFDB spreadsheet and upserts
+    Parses the parent-level columns of the GHFDB spreadsheet (those in
+    PARENT_COLUMNS, plus the four geography columns Country, Region,
+    Continent and Domain) and upserts
     ``ParentHeatFlow`` + ``HeatFlowSite`` records keyed on ``ID_parent``.
     For rows without an explicit ``ID_parent``, the upsert key is the site
     location (``lat_NS`` / ``long_EW``); ``ParentHeatFlow.ghfdb_id`` is left

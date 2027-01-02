@@ -4,40 +4,15 @@ Tests mirror the source tree. A test module sits at the path its subject sits at
 
 ## Layout
 
-```
-tests/
-├── conftest.py                 # settings and database setup for the whole suite
-├── fixtures/                   # sample spreadsheets and JSON, see fixtures/README.md
-├── test_migrations.py
-│
-├── test_ghfdb/                 # project/ghfdb/
-│   ├── conftest.py
-│   ├── test_admin.py
-│   ├── test_columns.py
-│   ├── test_managers.py
-│   ├── test_models.py
-│   ├── test_views.py
-│   └── test_resources/         # project/ghfdb/resources/
-│       ├── conftest.py
-│       ├── test_child_import.py
-│       ├── test_export.py
-│       ├── test_managers.py
-│       ├── test_parent_import.py
-│       ├── test_roundtrip.py
-│       ├── test_schema_coverage.py
-│       └── test_widgets.py
-│
-└── test_heat_flow/             # project/heat_flow/
-    ├── conftest.py
-    ├── test_config.py
-    ├── test_factories.py
-    ├── test_vocabularies.py
-    └── test_models/            # project/heat_flow/models/
-        ├── test_child.py
-        └── test_parent.py
-```
+Every directory under `tests/` that starts with `test_` mirrors one directory of the source tree, and the tree is not
+listed here because it would go stale with every new module: `tests/test_ghfdb/` tests `project/ghfdb/`, `tests/test_heat_flow/`
+tests `project/heat_flow/` and `tests/test_review/` tests `project/review/`. Directly under `tests/`:
 
-`project/review/` has no tests yet.
+- `conftest.py` sets up the settings and the database for the whole suite.
+- `factories.py` holds the model factories, and `test_factories.py` tests them.
+- `fixtures/` holds the shared spreadsheets and JSON, see `fixtures/README.md`.
+- `test_config/`, `test_templates/` and `test_docs/` test `config/`, the project's templates and the documentation checks.
+- `test_migrations.py` applies the real migrations to an empty database.
 
 ## Vocabulary concepts
 
@@ -71,7 +46,7 @@ The suite runs against PostgreSQL with PostGIS, and Django needs the GDAL, GEOS 
 docker compose up -d postgres            # PostGIS on localhost:5432, as stack.development.env expects
 pytest                                   # everything
 pytest tests/test_heat_flow/             # one app
-pytest tests/test_heat_flow/test_models.py::TestHeatFlowInterval
+pytest tests/test_heat_flow/test_models/test_child.py
 pytest --cov --cov-report=html           # with coverage
 ```
 
@@ -90,6 +65,7 @@ The suite runs one worker per core, and each worker creates its test database in
 | `heat_flow`, `ghfdb`, `review` | the app a test belongs to |
 | `integration` | needs the full stack rather than one unit |
 | `slow` | takes more than a few seconds |
+| `e2e` | browser-rendered tests, which CI runs as their own job |
 
 Select with `pytest -m heat_flow` or exclude with `pytest -m "not slow"`.
 

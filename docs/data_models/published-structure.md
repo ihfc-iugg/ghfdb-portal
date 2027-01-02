@@ -46,7 +46,7 @@ The restriction survives filtering, ordering, counting, slicing and chaining.
 
 ## The query surface
 
-Five methods, available on both the queryset and its manager.
+Six methods, available on both the queryset and its manager.
 
 ### `GHFDBChild.objects.as_ghfdb_flat()`
 

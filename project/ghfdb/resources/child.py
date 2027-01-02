@@ -9,7 +9,9 @@ and creates/updates child-level records:
   - ProbeMetadata (optional, created in after_save_instance)
   - HeatFlowCorrection x 9 (created in after_save_instance via CORRECTION_COL_MAP)
 
-Upsert key: HeatFlow.ghfdb_id <- spreadsheet column ID
+Upsert key: HeatFlow.ghfdb_id <- spreadsheet column ID. A row without an ID is
+matched by a natural key built from its site location, its publication
+reference and its position in the file (see ``_child_natural_key``).
 
 References:
     - Fuchs et al. (2021). A new database structure for the IHFC Global Heat

@@ -15,7 +15,8 @@ class GHFDBImportFormat(XLSX):
 
     The official GHFDB XLSX template has a non-standard layout:
 
-    - Rows 1-5: Title, description, and metadata (skipped)
+    - Rows 1-5: Identifier, obligation, domain, quality relevance and name
+      rows (skipped)
     - Row 6:    Technical column headers (used as tablib Dataset headers)
     - Row 7:    Unit labels (skipped)
     - Row 8:    Allowed range of values (skipped)

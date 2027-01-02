@@ -10,7 +10,7 @@ class GHFDBReviewConfig(AppConfig):
     name = "review"
 
     def ready(self):
-        """Import the app's navigation entries so they register at startup."""
-        # Nothing autodiscovers a "menus" module the way Django's own admin
-        # autodiscovery finds admin.py, so the import has to happen explicitly.
+        """Import the app's navigation entries."""
+        # django-flex-menus discovers every installed app's "menus" module
+        # itself, so this import is not what registers the entries.
         from . import menus  # noqa: F401
