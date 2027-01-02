@@ -52,11 +52,15 @@ class Page(HTMLParser):
         self.cards = []
         self.alerts = 0
         self._open = []
+        self.templates_open = 0
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get("role") == "alert":
+        if tag == "template":
+            self.templates_open += 1
+        # An alert inside a <template> is markup a script may copy later, not one shown.
+        if attrs.get("role") == "alert" and not self.templates_open:
             self.alerts += 1
         if "data-quality-card" in attrs:
             self.cards.append(attrs["data-quality-card"])
@@ -70,6 +74,8 @@ class Page(HTMLParser):
             self._open.append((tag, mark))
 
     def handle_endtag(self, tag):
+        if tag == "template" and self.templates_open:
+            self.templates_open -= 1
         if self._open and self._open[-1][0] == tag:
             self._open.pop()
 

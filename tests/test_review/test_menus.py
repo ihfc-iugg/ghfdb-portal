@@ -17,7 +17,7 @@ from tests.factories import ReviewFactory
 @pytest.mark.review
 class TestAssessmentEntryPlacement:
     # The entries close the framework's Community section rather than taking a
-    # heading of their own: People, Organizations, Team, then Data Assessment.
+    # heading of their own: every entry FairDM puts there, then Data Assessment.
 
     def test_both_entries_sit_under_community(self):
         community = AppMenu.get("Community", maxlevel=1)
@@ -25,12 +25,11 @@ class TestAssessmentEntryPlacement:
         assert assessment_entry.parent is community
         assert awaiting_decision_entry.parent is community
 
-    def test_data_assessment_comes_directly_after_team(self):
+    def test_data_assessment_closes_the_section_after_team(self):
         community = AppMenu.get("Community", maxlevel=1)
         names = [child.name for child in community.children]
 
-        assert names.index(assessment_entry.name) == names.index("Team") + 1
-        assert names.index(awaiting_decision_entry.name) == names.index("Team") + 2
+        assert names.index(assessment_entry.name) > names.index("Team")
         assert names[-2:] == [assessment_entry.name, awaiting_decision_entry.name]
 
     def test_there_is_no_data_assessment_heading(self):

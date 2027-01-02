@@ -116,7 +116,7 @@
   </c-card>
   <c-card class="bg-base-100" id="intervals">
     <c-card.header title="{% translate 'Depth intervals' %}">
-      <c-slot name="badges">{% if hf.intervals.total %}<span class="badge badge-ghost badge-sm">{{ hf.intervals.total }}</span>{% endif %}</c-slot>
+      {% if hf.intervals.total %}<span class="badge badge-ghost badge-sm">{{ hf.intervals.total }}</span>{% endif %}
     </c-card.header>
     <c-card.body>
       <div data-heat-flow="intervals"

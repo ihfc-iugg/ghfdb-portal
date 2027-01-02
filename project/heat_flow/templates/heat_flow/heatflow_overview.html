@@ -69,7 +69,7 @@
   </c-card>
   <c-card class="bg-base-100">
     <c-card.header title="{% translate 'Corrections' %}">
-      <c-slot name="badges">{% if hf.corrections %}<span class="badge badge-ghost badge-sm">{{ hf.corrections|length }}</span>{% endif %}</c-slot>
+      {% if hf.corrections %}<span class="badge badge-ghost badge-sm">{{ hf.corrections|length }}</span>{% endif %}
     </c-card.header>
     <c-card.body>
       <div data-heat-flow="corrections"
