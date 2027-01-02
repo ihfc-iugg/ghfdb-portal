@@ -160,7 +160,13 @@ row, the whole file, including every row that was otherwise clean:
 
 A site's coordinates are a value the model cannot store unless `lat_NS` lies between -90 and 90 and
 `long_EW` between -180 and 180. A row outside those ranges is a fault naming the column and the
-value, as is a row that names a site and leaves either coordinate empty.
+value, as is a row that names a site and leaves either coordinate empty. A row that carries a
+coordinate or a parent value `q` and leaves `name` empty is a fault naming the `name` column: a
+site with no name could not be shown or found again.
+
+Faults are reported against the row's place in the file, whichever pass finds them and however
+many rows an earlier site took. A marine probe's type must be a term of the probe type vocabulary,
+and its penetration, length and tilt numbers; anything else is a fault naming the column.
 
 ```python
 outcome = import_ghfdb_template(xlsx_bytes, dataset)

@@ -439,6 +439,78 @@ class TestGHFDBChildProbeMetadata:
         child = HeatFlow.objects.get(ghfdb_id=1)
         assert ProbeMetadata.objects.filter(interval=child.sample).exists()
 
+    def test_a_probe_type_is_stored_with_the_other_probe_columns(self, dataset):
+        import_parents(dataset)
+        from heat_flow.models import HeatFlow, ProbeMetadata
+
+        from project.ghfdb.resources import GHFDBChildImportResource
+
+        row = dict(CHILD_ROW)
+        row["probe_type"] = "Hybrid Lister-Outrigger probe (HyLO)"
+        row["probe_length"] = "3.5"
+
+        result = GHFDBChildImportResource().import_data(
+            make_dataset(row), dry_run=False, raise_errors=False, fairdm_dataset=dataset
+        )
+
+        assert not result.has_errors(), result.row_errors()
+        child = HeatFlow.objects.get(ghfdb_id=1)
+        metadata = ProbeMetadata.objects.get(interval=child.sample)
+        assert [concept.pref_label for concept in metadata.probe_type.all()] == [
+            "Hybrid Lister-Outrigger probe (HyLO)"
+        ]
+        assert float(metadata.length.magnitude) == pytest.approx(3.5)
+
+    def test_a_row_with_only_a_probe_type_stores_probe_metadata(self, dataset):
+        import_parents(dataset)
+        from heat_flow.models import HeatFlow, ProbeMetadata
+
+        from project.ghfdb.resources import GHFDBChildImportResource
+
+        row = dict(CHILD_ROW)
+        row["probe_type"] = "Hybrid Lister-Outrigger probe (HyLO)"
+
+        GHFDBChildImportResource().import_data(
+            make_dataset(row), dry_run=False, raise_errors=False, fairdm_dataset=dataset
+        )
+
+        child = HeatFlow.objects.get(ghfdb_id=1)
+        metadata = ProbeMetadata.objects.get(interval=child.sample)
+        assert metadata.probe_type.count() == 1
+
+    def test_a_probe_type_that_is_not_a_term_refuses_the_row(self, dataset):
+        import_parents(dataset)
+        from project.ghfdb.resources import GHFDBChildImportResource
+
+        row = dict(CHILD_ROW)
+        row["probe_type"] = "not a probe"
+
+        result = GHFDBChildImportResource().import_data(
+            make_dataset(row), dry_run=False, raise_errors=False, fairdm_dataset=dataset
+        )
+
+        assert result.has_errors()
+        assert "Column 'probe_type'" in str(result.row_errors()[0][1][0].error)
+
+    @pytest.mark.parametrize(
+        "column", ["probe_penetration", "probe_length", "probe_tilt"]
+    )
+    def test_a_probe_quantity_that_is_not_a_number_refuses_the_row(
+        self, dataset, column
+    ):
+        import_parents(dataset)
+        from project.ghfdb.resources import GHFDBChildImportResource
+
+        row = dict(CHILD_ROW)
+        row[column] = "3,5"
+
+        result = GHFDBChildImportResource().import_data(
+            make_dataset(row), dry_run=False, raise_errors=False, fairdm_dataset=dataset
+        )
+
+        assert result.has_errors()
+        assert f"Column '{column}'" in str(result.row_errors()[0][1][0].error)
+
     def test_probe_metadata_not_created_when_empty(self, dataset):
         import_parents(dataset)
         from heat_flow.models import HeatFlow, ProbeMetadata

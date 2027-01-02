@@ -73,6 +73,57 @@ class TestBuildReportFailures:
         assert failure.column == "environment"
         assert "not_a_real_value" in failure.reason
 
+    def test_a_site_fault_after_a_repeated_site_is_reported_against_its_own_row(
+        self, dataset
+    ):
+        from project.ghfdb.importers import import_ghfdb_template
+        from project.ghfdb.report import build_report
+
+        children_of_site_a = []
+        for number, (top, bottom) in enumerate([(0, 100), (100, 200), (200, 300)], 1):
+            row = dict(ROW)
+            row["ID"] = str(number)
+            row["q_top"] = str(top)
+            row["q_bottom"] = str(bottom)
+            children_of_site_a.append(row)
+        first_row_of_site_b = dict(ROW)
+        first_row_of_site_b.update(
+            {
+                "ID_parent": "2",
+                "ID": "4",
+                "name": "Test Site Beta",
+                "lat_NS": "50.0",
+                "long_EW": "8.0",
+                "elevation": "abc",
+            }
+        )
+
+        outcome = import_ghfdb_template(
+            make_dataset(*children_of_site_a, first_row_of_site_b),
+            dataset,
+            check_only=True,
+        )
+        report = build_report(outcome)
+
+        # Rows 1 to 3 also fail: the parent pass refused the file, so their sites
+        # were never written. Only the fault itself is in question here.
+        faulty_cell = [f.row_number for f in report.failures if "abc" in f.reason]
+        assert faulty_cell == [4]
+
+    def test_a_row_with_a_location_and_no_site_name_is_reported_against_the_name(
+        self, dataset
+    ):
+        from project.ghfdb.importers import import_ghfdb_template
+        from project.ghfdb.report import build_report
+
+        row = dict(ROW)
+        row["name"] = ""
+
+        outcome = import_ghfdb_template(make_dataset(row), dataset, check_only=True)
+        report = build_report(outcome)
+
+        assert (1, "name") in [(f.row_number, f.column) for f in report.failures]
+
     def test_an_empty_mandatory_field_failure_carries_the_templates_column_name(
         self, dataset
     ):

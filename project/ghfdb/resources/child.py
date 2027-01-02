@@ -403,32 +403,37 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         return identifier(concept)
 
     def _create_probe_metadata(self, instance, row):
-        """Create or update ProbeMetadata when probe columns are non-empty."""
-        probe_penetration = row.get("probe_penetration", "")
-        probe_length = row.get("probe_length", "")
-        probe_tilt = row.get("probe_tilt", "")
-        if not any([probe_penetration, probe_length, probe_tilt]):
+        """Create or update ProbeMetadata when any probe column holds a value.
+
+        A penetration, length or tilt that is not a number, or a probe type
+        that is not a term of the vocabulary, refuses the row naming the
+        column.
+        """
+        from heat_flow import vocabularies
+        from heat_flow.models import ProbeMetadata
+
+        columns = ("probe_penetration", "probe_length", "probe_tilt", "probe_type")
+        if not any(str(row.get(column) or "").strip() for column in columns):
             return
 
-        from heat_flow.models import ProbeMetadata
-        from quantityfield.units import ureg
+        quantities = {}
+        for field, column, unit in (
+            ("penetration", "probe_penetration", "m"),
+            ("length", "probe_length", "m"),
+            ("tilt", "probe_tilt", "°"),
+        ):
+            try:
+                quantities[field] = QuantityWidget(unit).clean(row.get(column))
+            except ValueError as error:
+                raise ValueError(f"Column '{column}': {error}") from error
 
-        def _qty(val, unit):
-            if val:
-                try:
-                    return ureg.Quantity(float(val), unit)
-                except (ValueError, TypeError):
-                    pass
-            return None
-
-        ProbeMetadata.objects.update_or_create(
-            interval=instance.sample,
-            defaults={
-                "penetration": _qty(probe_penetration, "m"),
-                "length": _qty(probe_length, "m"),
-                "tilt": _qty(probe_tilt, "°"),
-            },
+        probe_types = MultiConceptWidget(vocabularies.PROBE_TYPE).clean(
+            row.get("probe_type"), row=row, column="probe_type"
         )
+        metadata = ProbeMetadata.objects.update_or_create(
+            interval=instance.sample, defaults=quantities
+        )[0]
+        metadata.probe_type.set(probe_types)
 
     def _create_igsn_identifier(self, instance, row):
         """Attach this row's IGSN reference to the interval as a SampleIdentifier.
