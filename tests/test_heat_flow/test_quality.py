@@ -1,7 +1,7 @@
 # Tests for the quality scheme. Mirrors ``project/heat_flow/quality.py``.
 #
 # The expected values of the conformance cases are the output of the toolbox's own
-# functions (hfqa_tool V0.2, specs/007-quality-scores/research.md R3). They are never
+# functions (hfqa_tool V0.2, specs/002-quality-scores/research.md R3). They are never
 # re-derived here. The factories attach random concepts, so every concept a score reads
 # is set explicitly.
 

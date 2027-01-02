@@ -33,7 +33,7 @@ def random_concept(vocabulary):
 
 def attach_random_concept(instance, field_name, vocabulary):
     """Attach one concept drawn from *vocabulary* to *instance*'s *field_name*
-    many-to-many field (FS-001 FR-036).
+    many-to-many field (FS-012 US-4).
     """
     getattr(instance, field_name).set([random_concept(vocabulary)])
 
@@ -60,7 +60,7 @@ class HeatFlowSiteFactory(SampleFactory):
 
     @factory.post_generation
     def explo_purpose(obj, create, extracted, **kwargs):
-        """Attach an exploration-purpose concept (ConceptManyToManyField; FS-001 FR-036)."""
+        """Attach an exploration-purpose concept (ConceptManyToManyField; FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -87,7 +87,7 @@ class HeatFlowFactory(MeasurementFactory):
 
     @factory.post_generation
     def method(obj, create, extracted, **kwargs):
-        """Attach a heat-flow-method concept (ConceptManyToManyField; FS-001 FR-036)."""
+        """Attach a heat-flow-method concept (ConceptManyToManyField; FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -119,7 +119,7 @@ class ThermalGradientFactory(MeasurementFactory):
 
     @factory.post_generation
     def method_top(obj, create, extracted, **kwargs):
-        """Attach a temperature-method concept for the interval top (FS-001 FR-036)."""
+        """Attach a temperature-method concept for the interval top (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -129,7 +129,7 @@ class ThermalGradientFactory(MeasurementFactory):
 
     @factory.post_generation
     def method_bottom(obj, create, extracted, **kwargs):
-        """Attach a temperature-method concept for the interval bottom (FS-001 FR-036)."""
+        """Attach a temperature-method concept for the interval bottom (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -139,7 +139,7 @@ class ThermalGradientFactory(MeasurementFactory):
 
     @factory.post_generation
     def correction_top(obj, create, extracted, **kwargs):
-        """Attach a temperature-correction concept for the interval top (FS-001 FR-036)."""
+        """Attach a temperature-correction concept for the interval top (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -151,7 +151,7 @@ class ThermalGradientFactory(MeasurementFactory):
 
     @factory.post_generation
     def correction_bottom(obj, create, extracted, **kwargs):
-        """Attach a temperature-correction concept for the interval bottom (FS-001 FR-036)."""
+        """Attach a temperature-correction concept for the interval bottom (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -174,7 +174,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def source(obj, create, extracted, **kwargs):
-        """Attach a conductivity-source concept (FS-001 FR-036)."""
+        """Attach a conductivity-source concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -184,7 +184,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def conductivity_location(obj, create, extracted, **kwargs):
-        """Attach a conductivity-location concept (FS-001 FR-036)."""
+        """Attach a conductivity-location concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -196,7 +196,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def method(obj, create, extracted, **kwargs):
-        """Attach a conductivity-method concept (FS-001 FR-036)."""
+        """Attach a conductivity-method concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -206,7 +206,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def saturation(obj, create, extracted, **kwargs):
-        """Attach a conductivity-saturation concept (FS-001 FR-036)."""
+        """Attach a conductivity-saturation concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -216,7 +216,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def pT_conditions(obj, create, extracted, **kwargs):
-        """Attach a conductivity pT-conditions concept (FS-001 FR-036)."""
+        """Attach a conductivity pT-conditions concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -228,7 +228,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def pT_function(obj, create, extracted, **kwargs):
-        """Attach a conductivity pT-function concept (FS-001 FR-036)."""
+        """Attach a conductivity pT-function concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -238,7 +238,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
     @factory.post_generation
     def strategy(obj, create, extracted, **kwargs):
-        """Attach a conductivity-strategy concept (FS-001 FR-036)."""
+        """Attach a conductivity-strategy concept (FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:
@@ -248,7 +248,7 @@ class IntervalConductivityFactory(MeasurementFactory):
 
 
 class ParentHeatFlowFactory(MeasurementFactory):
-    """Factory for ParentHeatFlow.  sample is a HeatFlowSite (one SubFactory level per R10)."""
+    """Factory for ParentHeatFlow.  sample is a HeatFlowSite (one SubFactory level per FS-012)."""
 
     sample = factory.SubFactory(HeatFlowSiteFactory)
 
@@ -259,7 +259,7 @@ class ParentHeatFlowFactory(MeasurementFactory):
 
 
 class ProbeMetadataFactory(factory.django.DjangoModelFactory):
-    """Factory for ProbeMetadata.  Requires an interval (depth-1 SubFactory acceptable per R10)."""
+    """Factory for ProbeMetadata.  Requires an interval (depth-1 SubFactory acceptable per FS-012)."""
 
     interval = factory.SubFactory(HeatFlowIntervalFactory)
     penetration = Faker("pyfloat", min_value=0.1, max_value=10.0)
@@ -271,7 +271,7 @@ class ProbeMetadataFactory(factory.django.DjangoModelFactory):
 
     @factory.post_generation
     def probe_type(obj, create, extracted, **kwargs):
-        """Attach a probe-type concept (ConceptManyToManyField; FS-001 FR-036)."""
+        """Attach a probe-type concept (ConceptManyToManyField; FS-012 US-4)."""
         if not create:
             return
         if extracted is not None:

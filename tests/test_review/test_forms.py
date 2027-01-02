@@ -1,6 +1,6 @@
-# Tests for review.forms.ReviewDescriptionForm (FS-005 User Story 2).
+# Tests for review.forms.ReviewDescriptionForm (FS-010 US-2).
 # Publication, assessors, dates and an optional title, collected before any file is
-# chosen (FR-003 through FR-007).
+# chosen (FS-010 US-2).
 
 import json
 
@@ -85,7 +85,7 @@ class TestReviewDescriptionFormValidation:
 @pytest.mark.review
 class TestReviewDescriptionFormBibliographyFile:
     # A publication absent from the catalogue is added from a bibliography file supplied
-    # through the same form (FS-005 User Story 2 scenario 2, FR-004).
+    # through the same form (FS-010 US-2 scenario 4).
 
     def test_a_bibliography_file_adds_the_publication_and_links_it(self):
         assessor = PersonFactory(is_claimed=True, password="test-pass-123")
@@ -177,7 +177,7 @@ class TestReviewDescriptionFormBibliographyFile:
 @pytest.mark.review
 class TestReviewDescriptionFormDuplicateLiterature:
     # A publication that already has an assessment is refused, naming the existing
-    # assessment (FS-005 User Story 2 scenario 4, FR-007).
+    # assessment (FS-010 US-2 scenario 7).
 
     def test_a_publication_with_an_existing_assessment_is_refused(self):
         existing = ReviewFactory()
@@ -195,3 +195,95 @@ class TestReviewDescriptionFormDuplicateLiterature:
         assert not form.is_valid()
         errors = " ".join(form.errors.get("literature", []))
         assert existing.dataset.name in errors
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewDescriptionFormBibliographyFileForCataloguedPublication:
+    # A bibliography file for a publication the catalogue already holds is refused,
+    # naming the publication, instead of adding it a second time (FS-010 US-2).
+
+    def submit(self, record):
+        assessor = PersonFactory(is_claimed=True, password="test-pass-123")
+        bibliography_file = SimpleUploadedFile(
+            "publication.json",
+            json.dumps(record).encode(),
+            content_type="application/json",
+        )
+        return ReviewDescriptionForm(
+            data={
+                "reviewers": [assessor.pk],
+                "start_date": "2026-01-01",
+                "end_date": "2026-02-01",
+            },
+            files={"bibliography_file": bibliography_file},
+        )
+
+    def test_a_file_with_the_doi_of_a_catalogued_publication_is_refused(self):
+        existing = LiteratureItemFactory(doi="10.1234/already-here")
+        before = Item.objects.count()
+
+        form = self.submit(
+            {
+                "id": "another-key",
+                "title": "The Same Paper",
+                "type": "article-journal",
+                "DOI": "https://doi.org/10.1234/ALREADY-HERE",
+            }
+        )
+
+        assert not form.is_valid()
+        assert existing.title in " ".join(form.errors.get("bibliography_file", []))
+        assert Item.objects.count() == before
+
+    def test_a_catalogued_publication_that_has_an_assessment_is_not_added_again(self):
+        assessed = ReviewFactory(literature=LiteratureItemFactory(doi="10.1234/taken"))
+        before = Item.objects.count()
+
+        form = self.submit(
+            {
+                "id": "another-key",
+                "title": "The Same Paper",
+                "type": "article-journal",
+                "DOI": "10.1234/taken",
+            }
+        )
+
+        assert not form.is_valid()
+        assert assessed.literature.title in " ".join(
+            form.errors.get("bibliography_file", [])
+        )
+        assert Item.objects.count() == before
+
+    def test_a_file_with_the_citation_key_of_a_catalogued_publication_is_refused(self):
+        existing = LiteratureItemFactory(citation_key="smith2020")
+        before = Item.objects.count()
+
+        form = self.submit(
+            {"id": "smith2020", "title": "Another Paper", "type": "article-journal"}
+        )
+
+        assert not form.is_valid()
+        assert existing.title in " ".join(form.errors.get("bibliography_file", []))
+        assert Item.objects.count() == before
+
+    def test_a_file_with_a_doi_the_catalogue_lacks_is_added(self):
+        LiteratureItemFactory(doi="10.1234/someone-elses")
+
+        form = self.submit(
+            {
+                "id": "a-new-key",
+                "title": "A New Paper",
+                "type": "article-journal",
+                "DOI": "10.1234/not-catalogued",
+            }
+        )
+
+        assert form.is_valid(), form.errors
+        assert form.cleaned_data["literature"].title == "A New Paper"
+
+    def test_a_file_with_neither_a_doi_nor_a_key_is_refused_by_the_catalogue(self):
+        form = self.submit({"title": "No Key", "type": "article-journal"})
+
+        assert not form.is_valid()
+        assert "bibliography_file" in form.errors

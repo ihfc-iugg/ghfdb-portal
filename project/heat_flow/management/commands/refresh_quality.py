@@ -1,4 +1,4 @@
-"""Score every gradient, conductivity, child and parent (FS-007).
+"""Score every gradient, conductivity, child and parent (FS-002 US-5).
 
 Scores are stored, and a write that bypasses the ORM (a queryset ``update`` or a
 ``bulk_create``) leaves them out of date, as do records written before scoring existed. The

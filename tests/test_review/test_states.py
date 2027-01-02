@@ -37,7 +37,7 @@ def review_in(state):
 @pytest.mark.review
 class TestConfirmUpload:
     # DESCRIBED or CHANGES_REQUESTED -> AWAITING_DECISION (assessor) or COMPLETE
-    # (curator) — FS-005 FR-017/FR-018 hold regardless of which of the two origin
+    # (curator) — FS-010 US-15 holds regardless of which of the two origin
     # states the confirmation started from.
 
     def test_assessor_confirming_from_described_reaches_awaiting_decision(
@@ -97,7 +97,7 @@ class TestApprove:
         assert review.state == States.COMPLETE
 
     def test_a_non_curator_cannot_approve(self, assessor):
-        # The one rule FS-005's acceptance criteria name explicitly: a non-curator must
+        # The one rule FS-010 US-15's scenarios name explicitly: a non-curator must
         # not reach COMPLETE from AWAITING_DECISION.
         from review.states import IllegalTransition, States, approve
 

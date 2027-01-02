@@ -117,7 +117,7 @@ class Review(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        """The assessment's own page (FS-005 FR-027)."""
+        """The assessment's own page (FS-010 US-10)."""
         return reverse("review-detail", kwargs={"pk": self.pk})
 
     @property
@@ -136,8 +136,17 @@ class Review(models.Model):
         return self.state == States.CHANGES_REQUESTED
 
     @property
+    def wants_a_file(self):
+        """Whether the assessment is waiting for a file from its uploader.
+
+        Only while it is Described or Changes requested: once it waits on a
+        curator, or is complete, a newly supplied file could not be confirmed.
+        """
+        return self.state in (States.DESCRIBED, States.CHANGES_REQUESTED)
+
+    @property
     def current(self):
-        """The most recent submitted file, or ``None`` if none has been submitted yet (FS-005 data-model.md "review.SubmittedFile")."""
+        """The most recent submitted file, or ``None`` if none has been submitted yet (FS-010 US-6 scenario 6)."""
         return self.submissions.order_by("-submitted_at", "-pk").first()
 
 
@@ -147,11 +156,11 @@ def submission_upload_path(instance, filename):
 
 
 class SubmittedFile(models.Model):
-    """One completed upload template as supplied, kept against its assessment (FS-005 data-model.md "review.SubmittedFile").
+    """One completed upload template as supplied, kept against its assessment (FS-010 US-6 scenario 6).
 
     A row per submission rather than a field on ``Review``: a curator can
     send an assessment back, and the replacement must not erase what was
-    rejected (FS-005 FR-015).
+    rejected (FS-010 US-6 scenario 6).
     """
 
     review = models.ForeignKey(

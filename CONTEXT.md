@@ -103,8 +103,9 @@ no location of their own, and the site's `elevation` is its only elevation
 
 Two cautions about coordinates:
 
-- Nothing currently enforces the uniqueness that the definition asserts. Tracked as
-  [#143](https://github.com/ihfc-iugg/ghfdb-portal/issues/143).
+- **The portal enforces it.** A site whose coordinates another site already holds is refused on
+  save and on validation, on every write path, the import included. The comparison is exact: no
+  rounding, no tolerance and no merging of nearby sites.
 - **A coordinate's stated precision is not its actual precision.** Values are supplied to five
   decimal places regardless of how precisely they were originally determined, so a coordinate
   reported to two decimal places arrives padded with zeros. Never infer accuracy from the number of
@@ -223,8 +224,7 @@ A child's T-score or TC-score after its own corrections are taken into account: 
 bottom-water corrections waive the probe criteria they cover, and its in-situ correction must agree
 with a borehole conductivity's pT conditions. Stored on the child as `T_score` and `TC_score`, so a
 query on them finds the children whose corrected score matches. These are the T and TC the toolbox
-reports for a row that records neither a tilt-corrected temperature correction nor a "considered"
-in-situ correction, and the M-score is made from them.
+reports for a row, and the M-score is made from them.
 
 ### Uncorrected score
 
@@ -283,9 +283,9 @@ three are called "the template" somewhere in older documents.
 
 | Spreadsheet | What it is | How the portal treats it |
 |---|---|---|
-| **Upload template** | The official template published with a DOI and distributed to the community. What a contributor fills in. Currently 70 columns. | Imported. Supported indefinitely, since not every contributor will ever work directly in the portal. |
+| **Upload template** | The official template published with a DOI and distributed to the community. What a contributor fills in. Currently 74 columns (revision 2026.03). | Imported. Supported indefinitely, since not every contributor will ever work directly in the portal. |
 | **Management spreadsheet** | The assessment team's internal working file for quality-controlling the database as a whole. Contains fields their own scripts calculate. | Never imported. The portal calculates those values itself. |
-| **Release format** | The format a published GHFDB release is distributed in. A superset of the upload template: the same columns plus `Review_status`, `Year`, `Quality_Code` and `ID_parent`. | **Exports are always in this format.** Imported at least once, to seed the portal with the current published product. |
+| **Release format** | The format a published GHFDB release is distributed in. A superset of the upload template. Which columns a release carries is still open ([#122](https://github.com/ihfc-iugg/ghfdb-portal/issues/122)); the export writes `ID_parent` but not `Review_status`, `Year` or `Quality_Code`. | **Exports are meant to be in this format.** Never imported: [ADR 0010](docs/adr/0010-the-release-import-direction-ends.md) ended that direction. |
 
 ### Published column names
 
@@ -337,9 +337,10 @@ Avoid "literature review", which to a researcher means a survey article.
 
 ### Publication approval
 
-The separate decision, made by a Data Curator, that a completed dataset may become public. It
-is a different act by a different person from data assessment, and no dataset becomes public
-without it.
+The decision, made by a Data Curator, that a completed dataset may become public. For another
+person's upload it is a different act by a different person from data assessment. A Data Curator's
+own confirmed upload is public at once: the curator's confirmation is itself the approval
+([ADR 0017](docs/adr/0017-a-role-carries-the-trust-that-decides-publication.md)).
 
 Never write "review" unqualified when either of these is meant.
 

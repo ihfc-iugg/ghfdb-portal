@@ -27,7 +27,9 @@ from .widgets import ParentWidget, QuantityWidget, YesNoWidget
 class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
     """Import resource for GHFDB parent-level data.
 
-    Parses the 18 PARENT_COLUMNS from the GHFDB spreadsheet and upserts
+    Parses the parent-level columns of the GHFDB spreadsheet (those in
+    PARENT_COLUMNS, plus the four geography columns Country, Region,
+    Continent and Domain) and upserts
     ``ParentHeatFlow`` + ``HeatFlowSite`` records keyed on ``ID_parent``.
     For rows without an explicit ``ID_parent``, the upsert key is the site
     location (``lat_NS`` / ``long_EW``); ``ParentHeatFlow.ghfdb_id`` is left
@@ -81,15 +83,17 @@ class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         super().__init__(**kwargs)
         self._parent_widget = ParentWidget()
         self._fairdm_dataset = None
+        self.repeated_rows: set[int] = set()
+        self.current_row_number = None
 
     # ------------------------------------------------------------------
     # Hooks
     # ------------------------------------------------------------------
 
     def before_import(self, dataset, **kwargs):
-        """Store the caller's named FairDM dataset and dedupe rows by effective key.
+        """Store the caller's named FairDM dataset and mark repeated sites.
 
-        FS-004 FR-002: the import refuses to guess a dataset. A caller passing an
+        FS-009 US-1: the import refuses to guess a dataset. A caller passing an
         already-resolved ``Dataset`` instance as ``fairdm_dataset`` reaches a
         private dataset the same as a public one — there is no lookup here
         to narrow to the default manager in the first place.
@@ -98,7 +102,7 @@ class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         if fairdm_dataset is None:
             raise ValueError(
                 "GHFDBParentImportResource.import_data() requires a "
-                "fairdm_dataset — the import refuses to choose one (FR-002)."
+                "fairdm_dataset — the import refuses to choose one (FS-009 US-1)."
             )
         self._fairdm_dataset = fairdm_dataset
 
@@ -108,11 +112,14 @@ class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         if "ID_parent" not in (dataset.headers or []):
             dataset.append_col(["" for _ in range(len(dataset))], header="ID_parent")
 
-        # Keep only the first occurrence of each effective parent key.
-        # For rows without ID_parent, use a (lat_NS, long_EW) tuple as dedup key.
+        # Import only the first row of each effective parent key. The other
+        # rows stay in the dataset, so the library numbers every row as the
+        # file does and a fault is reported against the row it is in; they are
+        # passed over in skip_row(). For rows without ID_parent, a
+        # (lat_NS, long_EW) tuple is the key.
         seen: set = set()
-        rows_to_delete = []
-        for i, row in enumerate(dataset.dict):
+        self.repeated_rows = set()
+        for number, row in enumerate(dataset.dict, start=1):
             id_parent = str(row.get("ID_parent") or "").strip()
             if id_parent:
                 key: object = id_parent
@@ -121,12 +128,17 @@ class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
                 lon = str(row.get("long_EW") or "").strip()
                 key = (lat, lon)
             if key in seen:
-                rows_to_delete.append(i)
+                self.repeated_rows.add(number)
                 continue
             seen.add(key)
 
-        for i in reversed(rows_to_delete):
-            del dataset[i]
+    def before_import_row(self, row, **kwargs):
+        """Record this row's position in the file, for skip_row()."""
+        self.current_row_number = kwargs.get("row_number")
+
+    def skip_row(self, instance, original, row, import_validation_errors=None):
+        """Pass over a row whose site an earlier row of the file already carries."""
+        return self.current_row_number in self.repeated_rows
 
     def get_or_init_instance(self, instance_loader, row):
         """Return (instance, is_create) using location-based lookup for no-ID rows."""
@@ -175,7 +187,7 @@ class GHFDBParentImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
     def _get_or_create_site(self, id_parent: str, row: dict) -> HeatFlowSite:
         """Return the HeatFlowSite for this parent row, creating it if needed.
 
-        Coordinates identify the site (FS-004 FR-004): the row's location is
+        Coordinates identify the site (FS-009 US-4): the row's location is
         looked up first, whether or not the row carries an ``ID_parent``.
         ``ID_parent`` is consulted only when the coordinates do not already
         resolve to an existing site, so the two lookups cannot disagree and

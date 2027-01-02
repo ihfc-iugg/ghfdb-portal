@@ -39,7 +39,7 @@ class GHFDBChild(HeatFlow):
 
     Provides a custom manager (``GHFDBChildManager``) with two key methods:
     - ``as_ghfdb_flat()`` — annotates all scalar GHFDB columns (≤2 queries).
-    - ``for_export()`` — additionally pre-fetches all M2M relations (~16 queries).
+    - ``for_export()`` — additionally pre-fetches sixteen relations (18 queries in all).
 
     This proxy is intentionally read-only and registered as a Django admin view
     only. It does not participate in the FairDM sample/measurement registry.

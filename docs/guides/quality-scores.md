@@ -359,8 +359,8 @@ value that was never stored, so importing that file again is the repair for a mi
 
 The scores are shown in a *Quality score* card on a child heat flow value's page, described in
 [Record pages](record-pages.md). The card reads the stored fields and calculates nothing, so it
-shows what a filter on those fields would find. A gradient's, a conductivity's and a parent's
-page do not show a card yet. A gradient or conductivity the visitor may not open contributes no
+shows what a filter on those fields would find. A gradient's and a conductivity's page
+show their own score, and a parent's page shows the quality it inherits. A gradient or conductivity the visitor may not open contributes no
 score to a child's card: its own score reads *Not determined*, and the child's corrected score is
 unchanged.
 
@@ -394,26 +394,17 @@ calculated* for its scheme revision.
 ## How these match the toolbox
 
 For every row the toolbox scores, the T-score and TC-score it reports are the child's corrected
-scores here, not the uncorrected scores of the gradient and the conductivity. For a row whose file
-records neither a tilt-corrected temperature correction nor a "considered" in-situ correction, the
+scores here, not the uncorrected scores of the gradient and the conductivity. The
 portal's `T_score` and `TC_score` on a child equal the toolbox's per-row T and TC, and so do its
-U-score, M-score and flags. For those rows, filtering children by `T_score` or `TC_score` finds the
-children the toolbox would, including where a correction changed the score. The portal is checked
+U-score, M-score and flags. Filtering children by `T_score` or `TC_score` finds the children the
+toolbox would, including where a correction changed the score. The portal is checked
 against the toolbox's own output for a set of cases covering each criterion, each child rule and the
 routing.
-
-The two child rules that need a correction the model cannot yet record (a tilt-corrected
-temperature, and the in-situ statuses "considered, p", "considered, t" and "considered, pT") are
-applied by the scheme whenever it is given them. Until the model accepts them, a stored child cannot
-hold those statuses, and the import stores them with no status. A row that records one of them can
-therefore differ from the toolbox in its stored `T_score` or `TC_score`, and through them in its
-M-score and quality code. A borehole conductivity with corrected pT conditions and a considered
-in-situ correction, for example, scores 1.0 in the toolbox and is stored as 0.8.
 
 ## Where the sources disagree
 
 The paper, the toolbox's schema, the toolbox's code and the toolbox's own tests do not always
-agree. The portal's choices are recorded in `specs/007-quality-scores/decisions.md`. The ones that
+agree. The portal's choices are recorded in `specs/002-quality-scores/decisions.md`. The ones that
 bear on the T-score and TC-score are these.
 
 **The toolbox decides, not the paper (D1).** The toolbox scored the release, so following it keeps
@@ -526,4 +517,4 @@ It reads the same `Recalculation.levels()`, and `Command.refresh()` walks one le
 ## Not covered here
 
 This page covers the scores of a gradient, a conductivity, a child and a parent, how they are kept
-current, and how the card shows them. A parent's page does not show its scores yet.
+current, and how the card shows them.

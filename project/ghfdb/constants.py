@@ -113,7 +113,9 @@ CHILD_COLUMNS: list[str] = [
 # Quality/meta columns appended after PARENT_COLUMNS + CHILD_COLUMNS.
 # Do NOT include names already present in PARENT_COLUMNS or CHILD_COLUMNS.
 # ID, Reviewer_name, Reviewer_comment and Review_date are published-template
-# columns the portal accepts without storing. They belong here rather than
+# columns listed here. ID is in fact stored: the child import reads it into
+# HeatFlow.ghfdb_id, its upsert key. The reviewer columns are accepted without
+# being stored. They belong here rather than
 # in PARENT_COLUMNS/CHILD_COLUMNS because those two feed
 # admin.py's ColumnDisplay.list_display_for(), which requires a matching
 # entry in columns.py's PublishedColumns.ENTRIES for every member.
@@ -153,7 +155,8 @@ TEMPLATE_ONLY_COLUMNS: list[str] = [
     "T_bot_uncertainty",
 ]
 
-# The reviewer columns and ID are accepted without being stored. Declared as
+# The reviewer columns are accepted without being stored (ID is listed as well,
+# but the child import stores it as HeatFlow.ghfdb_id). Declared as
 # their own collection, distinct from PARENT_COLUMNS/CHILD_COLUMNS/
 # META_FIELDS membership, so a column the reader recognises but deliberately
 # does not store cannot be confused with one nothing resolves at all.

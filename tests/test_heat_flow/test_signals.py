@@ -341,7 +341,7 @@ class TestParentReceivers:
         assert saves.calls == 0
 
 
-# --- Keeping every score current (FS-007 US4) -------------------------------------------
+# --- Keeping every score current (FS-002 US-4, US-6) ------------------------------------
 
 BOREHOLE = {
     "gradient": {
@@ -417,7 +417,10 @@ class Network:
 
 
 class StoredScores:
-    """Recalculates every stored score in memory and finds those that differ (SC-004)."""
+    """Recalculates every stored score in memory and finds those that differ.
+
+    FS-002 US-4, US-5 scenario 4.
+    """
 
     FIELDS = {
         "ThermalGradient": ("score", "score_missing", "quality_scheme"),

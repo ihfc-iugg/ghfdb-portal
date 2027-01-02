@@ -18,7 +18,7 @@ record of why they existed survives:
   loaded the current release as a collection of datasets. It will no longer happen.
 
 Data enters the portal one dataset at a time, from the official upload template. That is R6, whose
-programmatic half is specified in `specs/004-import-upload-template/`.
+programmatic half is specified in `specs/009-importing-an-upload-template/`.
 
 ## Why
 

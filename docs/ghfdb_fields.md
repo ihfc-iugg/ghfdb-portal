@@ -88,6 +88,8 @@ The site's own fields are reached from a child heat flow as
 `geo_stratigraphy` carries terms from the geological timescale, which is what `age` holds.
 `HeatFlowInterval` also has a `stratigraphy` field, but that one relates to named stratigraphic
 units and is not where this column lands. The importer writes the column to `age`.
+The export writes `geo_lithology` from `lithology` and `geo_stratigraphy` from `age`, each as the
+terms' labels separated by semicolons.
 
 `Ref_IGSN` is a sample identifier rather than a property of the measurement, so it is held on the
 interval through the generic identifier relationship FairDM gives every sample. The site carries
@@ -110,7 +112,7 @@ Each flag is a separate `HeatFlowCorrection` record accessed via `heat_flow.corr
 | corr\_CONV\_flag | C18 | heat\_flow\_heatflowcorrection | HeatFlowCorrection | status (type=CONV) | HeatFlowCorrection |
 | corr\_HR\_flag | C19 | heat\_flow\_heatflowcorrection | HeatFlowCorrection | status (type=HR) | HeatFlowCorrection |
 
-##### Valid status per disturbance type (FR-028)
+##### Valid status per disturbance type (FS-001 US-1)
 
 Each flag takes the statuses of its own collection in the IHFC `heat-flow-correction`
 vocabulary, and a status outside that collection is rejected when the correction is saved.
@@ -271,7 +273,7 @@ The following fields existed in older versions of the data model but have been r
 - Import usage: `GHFDBChildImportResource.Meta.import_id_fields = ("ghfdb_id",)`
 
 > **Note:** The GHFDB spreadsheet uses string-format IDs (e.g. `R24-001588`). Parsing these
-> strings into the stored integer is handled by the import resource layer (see import/export spec).
+> strings into the stored integer is handled by the import resource layer (see FS-009).
 
 For parent imports, the corresponding stable key is `ParentHeatFlow.ghfdb_id`, mapped from
 spreadsheet `ID_parent` (e.g. `R24-P000004`).
@@ -292,8 +294,10 @@ The product layer now uses two proxy models:
 
 The annotation names are the published column names wherever that is possible, so a flat row can
 be read with the spreadsheet in hand. `site_name` is the one that cannot be: `name` is already a
-field on the measurement, so the annotation would shadow it. The four geographic columns carry the
-same prefix for consistency with it, and the export resource maps each back to its published name:
+field on the measurement, so the annotation would shadow it. The four geographic annotations carry the
+same prefix for consistency with it. They are not published columns: the export resource declares
+no geography column, and country, region, continent and domain are portal additions
+(`PORTAL_ADDITION_COLUMNS` in `project/ghfdb/constants.py`):
 
 - Child values: `qc`, `qc_uncertainty`, `relevant_child`, `q_date`, `ID_parent`
 - Site and location: `site_name`, `lat_NS`, `long_EW`, `elevation`, `environment`,
@@ -323,7 +327,7 @@ Admin registration split:
 
 ## Large Export Limits
 
-The synchronous XLSX export path is currently validated for up to approximately 50,000 rows.
+No export size has been measured. The synchronous XLSX export path holds the whole result in one request.
 
 - `GHFDBExportResource.get_queryset()` should remain memory-conscious and avoid materializing full result sets eagerly.
-- For exports beyond the tested synchronous limit, move the job to a background task (deferred to a future specification).
+- For a large export, move the job to a background task (deferred to a future specification).

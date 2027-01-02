@@ -1,4 +1,4 @@
-# Tests for the published-column mapping (``project/ghfdb/columns.py``). FS-002.
+# Tests for the published-column mapping (``project/ghfdb/columns.py``). FS-006.
 
 import pytest
 from django.contrib.admin.utils import label_for_field
@@ -11,7 +11,8 @@ pytestmark = pytest.mark.ghfdb
 
 class TestPublishedColumns:
     # The mapping from a published column name to how its value is reached, and the
-    # builder that turns a canonical column list into display callables (R1).
+    # builder that turns a canonical column list into display callables (FS-006
+    # research.md, 002's R1).
 
     def test_every_published_column_has_an_entry(self):
         missing = [
@@ -22,8 +23,8 @@ class TestPublishedColumns:
         assert missing == []
 
     def test_a_column_the_map_does_not_cover_is_refused_and_named(self):
-        # FS-002 SC-007: the gate is proven against the defect it exists to catch, not
-        # only against the passing case.
+        # FS-006 US-5 scenario 2: the gate is proven against the defect it exists to
+        # catch, not only against the passing case.
         with pytest.raises(ValueError) as excinfo:
             ColumnDisplay.list_display_for([*CHILD_COLUMNS, "q_unmapped"])
 
@@ -72,7 +73,8 @@ class TestPublishedColumns:
     def test_a_many_valued_column_joins_its_labels_and_issues_no_query_when_prefetched(
         self, django_assert_num_queries, sites_by_contribution
     ):
-        # FS-002 R1 group three, and the N+1 this feature exists to avoid.
+        # FS-006 research.md, 002's R1 group three, and the N+1 this feature exists to
+        # avoid.
         from project.ghfdb.models import GHFDBParent
 
         site = sites_by_contribution["all_contributing"]
@@ -91,7 +93,7 @@ class TestPublishedColumns:
 
     def test_a_many_valued_column_renders_empty_when_the_path_breaks(self):
         # A missing relationship anywhere along the path renders empty rather than
-        # raising, which is FS-002 FR-006 applied to the changelist.
+        # raising, which is FS-006 US-1 scenario 3 applied to the changelist.
 
         class Row:
             thermal_gradient = None
@@ -100,7 +102,7 @@ class TestPublishedColumns:
 
     def test_the_columns_nothing_resolves_read_the_annotation_managers_py_sets(self):
         # Revised under F12: ``publication_reference`` and ``data_reference`` are
-        # present and empty by decision (FS-002), but that decision is made once.
+        # present and empty by decision (FS-006), but that decision is made once.
 
         class Row:
             publication_reference = ""
@@ -141,7 +143,7 @@ class TestPublishedColumns:
         assert ColumnDisplay.build("quality_child").admin_order_field == "quality_child"
         # F12: Ref_IGSN is in the SCALAR group like any other scalar column,
         # so it stays sortable — first because sorting on a column that was
-        # always "" was harmless, and now (FS-004) because it is a real value.
+        # always "" was harmless, and now (FS-009) because it is a real value.
         assert ColumnDisplay.build("Ref_IGSN").admin_order_field == "Ref_IGSN"
 
         for unsortable in ("q_method", "corr_IS_flag"):
@@ -149,8 +151,9 @@ class TestPublishedColumns:
 
     def test_water_temperature_reads_the_renamed_surface_temperature_field(self):
         # The submission template and the published release are separate contracts
-        # (specs/004-import-upload-template/decisions.md): US-7 renamed the model field
-        # to ``surface_temperature`` because the value is not marine-only.
+        # (specs/009-importing-an-upload-template/decisions.md, 004's D22): the revised
+        # template (FS-009 US-5 scenario 7) renamed the model field to
+        # ``surface_temperature`` because the value is not marine-only.
 
         class Row:
             surface_temperature = 3.0

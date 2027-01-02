@@ -317,7 +317,7 @@ class TestConductivityPageQueries:
 
 
 class TestMeasurementCard:
-    """The conductivity's own quality card, moved from FS-007's page tests."""
+    """The conductivity's own quality card, moved from FS-002's page tests."""
 
     def test_a_conductivity_shows_its_own_score_and_its_mark(self, page, conductivity):
         card = page(conductivity)

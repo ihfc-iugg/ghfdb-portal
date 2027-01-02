@@ -1,5 +1,5 @@
 # Reconciles the official upload template's header against the canonical column
-# constants (FS-004 US-1).
+# constants (FS-009 US-3).
 
 import json
 from pathlib import Path
@@ -130,7 +130,7 @@ class TestEveryTemplateColumnIsMappedOrAccepted:
 
 
 class TestTheHeaderConstantIsTheTemplatesOwnHeader:
-    # FS-004 FR-017: ``UPLOAD_TEMPLATE_HEADER_ROW`` is the template's header row, in the
+    # FS-009 US-3: ``UPLOAD_TEMPLATE_HEADER_ROW`` is the template's header row, in the
     # template's order, with only the two ADR 0003 misspellings corrected.
 
     def test_it_matches_the_templates_header_row_corrected(
@@ -181,7 +181,7 @@ class TestTheHeaderConstantIsTheTemplatesOwnHeader:
 
 
 class TestOfficialHeaderRefusal:
-    # FS-004 FR-003: a spreadsheet whose header row is not the official template's is
+    # FS-009 US-2: a spreadsheet whose header row is not the official template's is
     # refused whole, naming the header, rather than partially read.
 
     def test_a_header_with_the_corrected_spellings_validates(self):
@@ -352,7 +352,7 @@ class TestBUG010CanonicalConstants:
             "Ref_IGSN",
         ):
             assert col in GHFDB_COLUMN_ORDER, (
-                f"'{col}' not found in GHFDB_COLUMN_ORDER — check case (FS-003 BUG-010)"
+                f"'{col}' not found in GHFDB_COLUMN_ORDER — check case (FS-006 US-4)"
             )
 
     def test_stale_lowercase_names_absent(self):
@@ -367,5 +367,5 @@ class TestBUG010CanonicalConstants:
         )
         found = [c for c in stale if c in GHFDB_COLUMN_ORDER]
         assert not found, (
-            f"Stale lowercase names still in GHFDB_COLUMN_ORDER: {found} (FS-003 BUG-010)"
+            f"Stale lowercase names still in GHFDB_COLUMN_ORDER: {found} (FS-006 US-4)"
         )
