@@ -136,6 +136,15 @@ class Review(models.Model):
         return self.state == States.CHANGES_REQUESTED
 
     @property
+    def wants_a_file(self):
+        """Whether the assessment is waiting for a file from its uploader.
+
+        Only while it is Described or Changes requested: once it waits on a
+        curator, or is complete, a newly supplied file could not be confirmed.
+        """
+        return self.state in (States.DESCRIBED, States.CHANGES_REQUESTED)
+
+    @property
     def current(self):
         """The most recent submitted file, or ``None`` if none has been submitted yet (FS-010 US-6 scenario 6)."""
         return self.submissions.order_by("-submitted_at", "-pk").first()
