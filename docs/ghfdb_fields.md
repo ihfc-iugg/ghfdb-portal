@@ -88,6 +88,8 @@ The site's own fields are reached from a child heat flow as
 `geo_stratigraphy` carries terms from the geological timescale, which is what `age` holds.
 `HeatFlowInterval` also has a `stratigraphy` field, but that one relates to named stratigraphic
 units and is not where this column lands. The importer writes the column to `age`.
+The export writes `geo_lithology` from `lithology` and `geo_stratigraphy` from `age`, each as the
+terms' labels separated by semicolons.
 
 `Ref_IGSN` is a sample identifier rather than a property of the measurement, so it is held on the
 interval through the generic identifier relationship FairDM gives every sample. The site carries
@@ -292,8 +294,10 @@ The product layer now uses two proxy models:
 
 The annotation names are the published column names wherever that is possible, so a flat row can
 be read with the spreadsheet in hand. `site_name` is the one that cannot be: `name` is already a
-field on the measurement, so the annotation would shadow it. The four geographic columns carry the
-same prefix for consistency with it, and the export resource maps each back to its published name:
+field on the measurement, so the annotation would shadow it. The four geographic annotations carry the
+same prefix for consistency with it. They are not published columns: the export resource declares
+no geography column, and country, region, continent and domain are portal additions
+(`PORTAL_ADDITION_COLUMNS` in `project/ghfdb/constants.py`):
 
 - Child values: `qc`, `qc_uncertainty`, `relevant_child`, `q_date`, `ID_parent`
 - Site and location: `site_name`, `lat_NS`, `long_EW`, `elevation`, `environment`,
@@ -323,7 +327,7 @@ Admin registration split:
 
 ## Large Export Limits
 
-The synchronous XLSX export path is currently validated for up to approximately 50,000 rows.
+No export size has been measured. The synchronous XLSX export path holds the whole result in one request.
 
 - `GHFDBExportResource.get_queryset()` should remain memory-conscious and avoid materializing full result sets eagerly.
-- For exports beyond the tested synchronous limit, move the job to a background task (deferred to a future specification).
+- For a large export, move the job to a background task (deferred to a future specification).

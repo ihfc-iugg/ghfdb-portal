@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from .filters import GHFDBParentFilter
 from .models import GHFDBParent
-from .serializers import MyJSONSchemaSerializer
+from .serializers import COLUMN_METADATA_SCHEMA
 from .tables import GHFDBParentTable
 from .visibility import served_parents
 
@@ -36,10 +36,16 @@ def can_publish_dataset(request, instance, **kwargs):
 
 
 @extend_schema(
-    summary="Metadata reflecting field the contents of my_data.json",
-    description="Serves a JSON file from disk as a DRF API endpoint.",
+    summary="Describe every published column",
+    description=(
+        "For each published column: its descriptive name, unit, smallest and "
+        "largest value, obligation, the quality score it bears on and its domain. "
+        "Public. Columns are keyed by the names in the metadata file, mostly lower "
+        "case (`lat_ns`, `corr_hp_flag`), where the API routes return the published "
+        "names (`lat_NS`, `corr_HP_flag`)."
+    ),
     tags=["ghfdb"],
-    responses=MyJSONSchemaSerializer,
+    responses={200: COLUMN_METADATA_SCHEMA},
 )
 class GHFDBMetaDataAPIView(APIView):
     permission_classes = [AllowAny]

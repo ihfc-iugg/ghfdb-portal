@@ -308,6 +308,59 @@ class TestGHFDBExportRefIGSN:
         assert row["Ref_IGSN"] == ""
 
 
+# FS-006 US-8: the two geology columns carry the interval's terms
+
+
+class TestGeologyColumns:
+    @staticmethod
+    def terms_of(vocabulary, *keys):
+        from project.ghfdb.resources.widgets import MultiConceptWidget
+
+        return MultiConceptWidget(vocabulary).clean(";".join(keys), row={})
+
+    @pytest.mark.django_db
+    def test_geo_lithology_and_geo_stratigraphy_hold_the_intervals_terms(
+        self, heat_flow_chain
+    ):
+        from fairdm_geo.vocabularies import CGI_SIMPLE_LITHOLOGY, ICS_TIMESCALE
+
+        from project.ghfdb.models import GHFDBChild
+        from project.ghfdb.resources.export import GHFDBExportResource
+
+        interval = heat_flow_chain.sample.heatflowinterval
+        lithology = self.terms_of(
+            CGI_SIMPLE_LITHOLOGY, "alkali_feldspar_granite", "basalt"
+        )
+        ages = self.terms_of(ICS_TIMESCALE, "CambrianSeries2", "Jurassic")
+        interval.lithology.set(lithology)
+        interval.age.set(ages)
+
+        qs = GHFDBChild.objects.for_export().filter(pk=heat_flow_chain.pk)
+        row = GHFDBExportResource().export(qs).dict[0]
+
+        assert row["geo_lithology"] == "; ".join(
+            c.display_label() for c in interval.lithology.all()
+        )
+        assert row["geo_stratigraphy"] == "; ".join(
+            c.display_label() for c in interval.age.all()
+        )
+        assert len(row["geo_lithology"].split("; ")) == 2
+        assert len(row["geo_stratigraphy"].split("; ")) == 2
+
+    @pytest.mark.django_db
+    def test_geo_columns_are_empty_when_the_interval_has_no_terms(
+        self, heat_flow_chain
+    ):
+        from project.ghfdb.models import GHFDBChild
+        from project.ghfdb.resources.export import GHFDBExportResource
+
+        qs = GHFDBChild.objects.for_export().filter(pk=heat_flow_chain.pk)
+        row = GHFDBExportResource().export(qs).dict[0]
+
+        assert row["geo_lithology"] == ""
+        assert row["geo_stratigraphy"] == ""
+
+
 # Staff-only access control
 
 

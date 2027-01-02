@@ -11,131 +11,20 @@ Test fixtures are divided into two categories:
 
 ## Excel Fixtures
 
-### minimal_ghfdb_import.xlsx
+### official_upload_template.xlsx
 
-**Purpose**: Minimal valid dataset for basic import functionality testing
+**Purpose**: The upload template as the portal reads it (revision 2026.03), so a further change to the
+published template shows up as a test failure rather than a silent mismatch.
 
-**Contents**:
-- 5 heat flow sites with complete mandatory fields
-- Diverse geographic locations and environments:
-  - Offshore continental drilling (Spain, Bay of Biscay)
-  - Onshore borehole (USA, Texas)
-  - Marine probe (Pacific Ocean abyssal plain)
-  - Continental drilling (Germany, Thuringian Basin)
-  - Geothermal exploration (Iceland, Reykjanes Peninsula)
-- All mandatory fields populated:
-  - Site identification: `name`, `lat_NS`, `long_EW`
-  - Environment and methods: `environment`, `explo_method`
-  - Heat flow measurements: `q`, `q_uncertainty`
-  - Child measurements: `qc`, `q_top`, `q_bottom`
-  - Thermal data: `T_grad_mean`, `T_grad_uncertainty`
-  - Conductivity: `tc_mean`, `tc_uncertainty`
+It is the published template with its two misspelled column names corrected. The tests in
+`tests/test_ghfdb/test_constants.py` compare its header row with `UPLOAD_TEMPLATE_HEADER_ROW`, and
+the import is tested against it. The guide to importing data describes the template and the
+corrections.
 
-**Usage**:
-```python
-from ghfdb.resources import GHFDBResource
-from ghfdb.views import GHFDBImportFormat
+### minimal_ghfdb_import.xlsx, invalid_ghfdb_import.xlsx and round_trip_reference.xlsx
 
-resource = GHFDBResource(dataset)
-file = get_file("fixtures/minimal_ghfdb_import.xlsx")
-input_format = GHFDBImportFormat(encoding="utf-8-sig")
-input_data = input_format.create_dataset(file)
-result = resource.import_data(input_data)
-```
-
-**Test Files**: 
-- `tests/test_ghfdb/test_basic_import.py` (to be created)
-- `tests/test_ghfdb/test_schema_mapping.py` (to be created)
-
----
-
-### invalid_ghfdb_import.xlsx
-
-**Purpose**: Validation error testing - ensures proper error handling for invalid data
-
-**Contents**:
-- 5 deliberately invalid records demonstrating different error conditions:
-  1. **Missing mandatory field**: `name` is `None` (should fail)
-  2. **Out-of-bounds coordinate**: `lat_NS` = 95.0 (latitude must be ≤ 90)
-  3. **Negative heat flow**: `q` = -25.0 (heat flow must be non-negative)
-  4. **Missing environment**: `environment` field is `None` (mandatory field)
-  5. **Inconsistent depth**: `q_top` (1000m) > `q_bottom` (500m) (logically invalid)
-
-**Expected Behavior**:
-- Import should fail with clear error messages
-- Each validation error should be reported with:
-  - Row number
-  - Field name
-  - Error type (missing, out-of-range, inconsistent)
-
-**Usage**:
-```python
-result = resource.import_data(input_data, raise_errors=False)
-assert result.has_errors()
-assert len(result.invalid_rows) == 5
-```
-
-**Test Files**: 
-- `tests/test_ghfdb/test_validation_errors.py` (to be created)
-- `tests/test_ghfdb/test_importer.py` (existing - similar patterns)
-
----
-
-### round_trip_reference.xlsx
-
-**Purpose**: Comprehensive data coverage for export→import roundtrip integrity testing
-
-**Contents**:
-- 10 heat flow sites covering all field variations:
-  - **All environment types**: Offshore (continental/oceanic), Continental (plateau/cratonic/orogenic/volcanic)
-  - **All exploration methods**: Drilling, Probe
-  - **All exploration purposes**: Hydrocarbon, Scientific, Geothermal
-  - **All correction flags**: HP, IS, T, S, E, TOPO, PAL, SUR, CONV, HR
-  - **All measurement types**:
-    - Probe measurements (with probe_type, probe_length, probe_tilt, water_temperature)
-    - Borehole measurements (BHT, Logging)
-    - Laboratory measurements (all thermal conductivity methods)
-  - **All controlled vocabularies**:
-    - Geographic environments: 5 different types
-    - Thermal measurement methods: BHT, Logging, Thermistor
-    - Conductivity methods: Lab - TCS, Lab - divided bar, Lab - needle probe
-    - Conductivity sources: Measurement, Publication, Database
-    - Lithologies: Granite, Sandstone, Shale, Limestone, Basalt, Andesite, Schist, Gneiss
-    - Stratigraphy: Precambrian, Paleozoic, Mesozoic, Cenozoic, Quaternary
-  - **Optional fields**: expedition, probe details, temperature corrections, IGSN references
-  - **Geographic diversity**: Sites from 6 continents, elevation range -4500m to +2450m
-
-**Geographic Coverage**:
-| Site | Location | Environment | Elevation | Purpose |
-|------|----------|-------------|-----------|---------|
-| 1001 | France (Bay of Biscay) | Offshore continental | -125.5m | Hydrocarbon |
-| 1002 | Tasman Sea | Offshore oceanic | -4500m | Scientific |
-| 1003 | Russia (Siberian Platform) | Continental cratonic | 125m | Scientific |
-| 1004 | Greece (Hellenic Arc) | Continental orogenic | 850m | Geothermal |
-| 1005 | Samoa | Continental volcanic | 320m | Geothermal |
-| 1006 | Kenya (East African Rift) | Continental orogenic | 1200m | Scientific |
-| 1007 | USA (Gulf of Mexico) | Offshore continental | -1850m | Hydrocarbon |
-| 1008 | Iraq (Mesopotamian Basin) | Continental cratonic | 45m | Hydrocarbon |
-| 1009 | Canada (Saskatchewan) | Continental cratonic | 525m | Scientific |
-| 1010 | Switzerland (Swiss Alps) | Continental orogenic | 2450m | Scientific |
-
-**Usage**:
-```python
-# Test export
-resource = GHFDBResource(dataset)
-export_data = resource.export()
-
-# Test import of exported data
-input_data = GHFDBImportFormat().create_dataset(export_data)
-result = resource.import_data(input_data)
-
-# Verify data integrity
-assert all_fields_match(original_data, re_imported_data)
-```
-
-**Test Files**: 
-- `tests/test_ghfdb/test_round_trip.py` (to be created)
-- `tests/test_ghfdb/test_export.py` (to be created)
+No test reads these three workbooks. Removing them is part of
+[#254](https://github.com/ihfc-iugg/ghfdb-portal/issues/254).
 
 ---
 
@@ -243,9 +132,7 @@ Every fixture is committed to the repository, and the committed file is the
 reference. Edit it directly when it needs to change.
 
 Excel (`.xlsx`) fixtures:
-- `minimal_ghfdb_import.xlsx`
-- `invalid_ghfdb_import.xlsx`
-- `round_trip_reference.xlsx`
+- `official_upload_template.xlsx`
 
 Django JSON fixtures:
 - `review_submission_dataset.json`
@@ -258,25 +145,6 @@ Django JSON fixtures:
 Fixtures are loaded using pytest fixtures defined in `tests/conftest.py`:
 
 ```python
-# Excel fixture loading
-@pytest.fixture
-def minimal_ghfdb_import_data():
-    """Load minimal GHFDB import fixture."""
-    return get_file("fixtures/minimal_ghfdb_import.xlsx")
-
-
-@pytest.fixture
-def invalid_ghfdb_import_data():
-    """Load invalid GHFDB import fixture for error testing."""
-    return get_file("fixtures/invalid_ghfdb_import.xlsx")
-
-
-@pytest.fixture
-def round_trip_reference_data():
-    """Load comprehensive round-trip reference fixture."""
-    return get_file("fixtures/round_trip_reference.xlsx")
-
-
 # Django JSON fixture loading
 @pytest.fixture
 def review_submission_dataset(django_db_blocker):

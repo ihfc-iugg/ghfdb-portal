@@ -383,6 +383,25 @@ supplied code, and the review status and year have no field in the portal's sche
 A determination is served here under the same rule as `children`: only where its parent is served
 too.
 
+## Describing the columns
+
+`GET /ghfdb/api/ghfdb/meta/` describes every published column. It is public, and it sits beside
+the three routes above but outside their API router, at the portal's own address rather than under
+`/api/v1/`. It returns a JSON object with one entry per column, each with seven keys:
+
+| Key | Holds |
+|---|---|
+| `name` | The column's descriptive name |
+| `unit` | The unit of its values, or `null` |
+| `min_value`, `max_value` | The smallest and largest value allowed, or `null` |
+| `obligation` | The column's obligation code: `M`, `R` or `O` |
+| `quality_relevance` | The quality score the column bears on, or `null` |
+| `domain` | The domains the column applies to |
+
+Most of its keys are lower case (`lat_ns`, `corr_hp_flag`), where the three routes above return the
+published names (`lat_NS`, `corr_HP_flag`). Which columns the file covers is not settled
+([#122](https://github.com/ihfc-iugg/ghfdb-portal/issues/122)).
+
 ## Implementation notes
 
 All three endpoints share one serializer builder, in `project/ghfdb/serializers.py`:

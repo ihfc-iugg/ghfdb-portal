@@ -35,6 +35,8 @@ Delivered before this spec was written; described from the code in https://githu
 8. **Given** a contributor profile that has never signed in, **When** it is named as an assessor, **Then** it is accepted.
 9. **Given** an end date earlier than the start date, **When** the form is submitted, **Then** it is refused, naming both dates. A date that cannot be read is refused on its own field.
 10. **Given** a new assessment, **When** its dataset's contributors are read, **Then** its uploader is the dataset's Data Manager, with the right to view, change and delete it and no Creator role, and each named assessor is credited as a Data Collector.
+11. **Given** a bibliography file whose DOI or citation key matches a publication already in the catalogue, **When** the form is submitted, **Then** it is refused, naming that publication, and no publication is added, whether or not the catalogued one has an assessment.
+12. **Given** an assessment just created, **When** the form is accepted, **Then** the reader lands on the assessment's own page.
 
 ### US-3 — A member of the data assessment team corrects an assessment's description — **delivered**
 
@@ -84,6 +86,8 @@ Delivered before this spec was written; described from the code in https://githu
 5. **Given** a confirmation already accepted, **When** it is submitted again, **Then** nothing is written a second time and the visitor still lands on the dataset's page.
 6. **Given** an assessment with an earlier submission and a newer one, **When** the record is read, **Then** both are retrievable and the newer one is the current one.
 7. **Given** a template whose reviewer columns are filled in, **When** it is confirmed, **Then** nothing from them is stored and the assessment's assessors are unchanged.
+8. **Given** a check report for a file and a newer file supplied since, **When** the report's confirmation is submitted, **Then** neither file is written, and the reader returns to the upload page.
+9. **Given** a confirmation naming a file whose header the importer refuses, **When** it is submitted, **Then** nothing is written and the reader returns to the upload page rather than meeting a server error.
 
 ### US-7 — A Data Curator sees in the navigation how many assessments are waiting — **delivered**
 
@@ -134,9 +138,10 @@ Delivered before this spec was written; described from the code in https://githu
 
 **Acceptance scenarios**
 
-1. **Given** an assessment's uploader, or any Data Curator, **When** they open its page, **Then** it offers Correct and Supply a file.
+1. **Given** an assessment's uploader, or any Data Curator, **When** they open its page, **Then** it offers Correct, and Supply a file while the assessment is Described or Changes requested.
 2. **Given** a Data Curator and an assessment that is not Awaiting decision, **When** its page renders, **Then** no decision is offered.
 3. **Given** a Data Assessor who did not upload the assessment, or an anonymous visitor, **When** they open its page, **Then** no action is offered.
+4. **Given** an assessment that is Awaiting decision or Complete, **When** its uploader opens its page or its upload page, **Then** no file is offered, and the upload page returns to the assessment's page without storing a file.
 
 ### US-12 — A Portal Administrator finds assessments in the administration interface — **delivered**
 
@@ -195,22 +200,22 @@ Delivered before this spec was written; described from the code in https://githu
 ### Describing an assessment
 
 - `ReviewCreateView` at `assessments/new/` (`review-create`) refuses anyone outside both roles. `ReviewDescriptionForm` asks for a publication from the catalogue or a CSL-JSON bibliography file, the assessors (any contributor profile, `Person.objects.real()`), a start and an end date (partial dates) and an optional title.
-- The form refuses a publication that already has an assessment, an end date before the start and a missing publication. It adds a publication from the bibliography file only after every other check has passed, through django-literature's `from_csl_json`. That adds a new publication every time, so a file for a publication already in the catalogue adds it a second time, and the one-assessment-per-publication check does not see the earlier one. `Review.save` also refuses a start date after the end date.
+- The form refuses a publication that already has an assessment, an end date before the start and a missing publication. It adds a publication from the bibliography file only after every other check has passed, through django-literature's `from_csl_json`. Before it does, the form looks the file's publication up in the catalogue by DOI (ignoring case and any `https://doi.org/` prefix) and then by citation key; a match refuses the file, naming the catalogued publication, so `from_csl_json`, which adds a new publication every time, is only called for one the catalogue lacks. `Review.save` also refuses a start date after the end date.
 - The new dataset is named after the title or the publication, created private and unpublished by leaving FairDM's defaults alone (FairDM [FS-012](https://github.com/FAIR-DM/fairdm/tree/main/specs/012-datasets)), and credited through FairDM's contributor mechanism (FairDM [FS-008](https://github.com/FAIR-DM/fairdm/tree/main/specs/008-credit-and-access)): the uploader as Data Manager, each assessor as Data Collector (`review.roles`).
-- Creating an assessment lands on the new dataset's page, which has no link to the assessment or its upload page.
+- Creating an assessment lands on the assessment's own page, which offers Supply a file.
 - `ReviewUpdateView` at `assessments/<pk>/edit/` (`review-update`) uses the same form and returns to the assessment's page.
 
 ### Supplying a file and reading its report
 
 - `ReviewUploadView` at `assessments/<pk>/upload/` (`review-upload`) shows `GHFDBImportForm`, which accepts only `.xlsx`. A POST stores a `SubmittedFile` first, then calls `import_ghfdb_template(content, review.dataset, check_only=True)` and renders `build_report(outcome)` in `review/upload_report.html` on the same page ([ADR 0018](../../docs/adr/0018-an-upload-is-checked-before-it-is-written.md)). The import, the check and the report are FS-009's.
 - A header the importer refuses with `ValueError` is reported only as an out-of-date template, never with its column names. The template distributed today still carries the two misspelled columns, so it is refused until it is corrected ([ADR 0003](../../docs/adr/0003-misspelled-published-columns-are-corrected-and-rejected.md), FS-009). A workbook without a "data list" sheet, or a file that is not a workbook, ends in a server error (https://github.com/ihfc-iugg/ghfdb-portal/issues/247).
-- The upload page and its Supply a file link are offered in every state, including Awaiting decision and Complete. A file supplied then is kept and checked, and its Confirm and import button changes nothing.
+- The upload page and its Supply a file link are offered only while the assessment is Described or Changes requested (`Review.wants_a_file`). In Awaiting decision and Complete the link is not drawn, and the upload page sends the reader back to the assessment's page with a message and stores nothing.
 - Checking and confirming run inside the web request, at about a hundred queries per row (https://github.com/ihfc-iugg/ghfdb-portal/issues/253).
 
 ### Confirming
 
 - `ReviewConfirmView` at `assessments/<pk>/confirm/` (`review-confirm`) accepts POST only. For an assessment no longer Described or Changes requested it redirects to the dataset's page and writes nothing; the state is the guard against a doubled submission. Two overlapping requests can both pass it (https://github.com/ihfc-iugg/ghfdb-portal/issues/251).
-- Otherwise it imports `review.current`, the most recent file submitted, without `check_only`. That is the latest file, not necessarily the one whose report was confirmed. A fault found at this point returns to the upload page with no report (https://github.com/ihfc-iugg/ghfdb-portal/issues/252). On success it stamps `imported_at`, applies `confirm_upload` and calls `_publish_if_complete`, which sets the dataset's `visibility` to public and `published` to true exactly when the state reached Complete.
+- Otherwise it imports `review.current`, the most recent file submitted, without `check_only`. The report's Confirm and import button names the submission the report described, and a confirmation naming a submission that is no longer the current one, or that belongs to another assessment, writes nothing and returns to the upload page with a message. A confirmation that names none is read as naming the current one. A header the importer refuses at this point is reported on the upload page, as it is when a file is checked. A fault found at this point returns to the upload page with no report (https://github.com/ihfc-iugg/ghfdb-portal/issues/252). On success it stamps `imported_at`, applies `confirm_upload` and calls `_publish_if_complete`, which sets the dataset's `visibility` to public and `published` to true exactly when the state reached Complete.
 - Writing a file follows FS-009: re-importing over a sent-back dataset updates the records it finds, and some lookups reach records held by other datasets (https://github.com/ihfc-iugg/ghfdb-portal/issues/243, https://github.com/ihfc-iugg/ghfdb-portal/issues/246). A confirmed, still private upload already counts towards the quality code of a public parent it attaches to (https://github.com/ihfc-iugg/ghfdb-portal/issues/262).
 
 ### Deciding
@@ -267,7 +272,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `project/review/models.py` (`Review`, `Review.current`, `Review.sent_back`, `Review.state_variant`, `Review.save`, `SubmittedFile`, `SubmittedFile.filename`, `submission_upload_path`)
+- `project/review/models.py` (`Review`, `Review.current`, `Review.sent_back`, `Review.wants_a_file`, `Review.state_variant`, `Review.save`, `SubmittedFile`, `SubmittedFile.filename`, `submission_upload_path`)
 - `project/review/states.py` (`States`, `STATE_VARIANTS`, `IllegalTransition`, `confirm_upload`, `approve`, `send_back`)
 - `project/review/permissions.py` (`DATA_ASSESSOR_GROUP`, `DATA_CURATOR_GROUP`, `is_data_assessor`, `is_data_curator`, `is_assessment_team_member`, `can_manage_upload`)
 - `project/review/roles.py` (`DATA_MANAGER`, `DATA_COLLECTOR`)

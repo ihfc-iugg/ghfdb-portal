@@ -109,7 +109,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 - `GHFDBMetaDataAPIView`, at `ghfdb/api/ghfdb/meta/` (URL name `ghfdb-api-meta`), is outside FairDM's router. It is public (`AllowAny`) and returns `project/ghfdb/data/ghfdb_colmeta.json` as it is on disk, or an error if the file is missing or not valid JSON.
 - The file is a map of 62 entries keyed by column name, each with `name`, `unit`, `min_value`, `max_value`, `obligation`, `quality_relevance` and `domain`. Most keys are in lower case rather than the published casing (`lat_ns`, `corr_hp_flag`, `t_grad_mean`), the IGSN column is keyed `igsn`, and `ID_parent`, the two quality columns and `ID` have no entry. Which columns it should describe, and under which names, is part of https://github.com/ihfc-iugg/ghfdb-portal/issues/122, and `tests/test_ghfdb/test_constants.py::TestSchemaColumnOrder::test_core_62_columns_in_colmeta_json` is a strict expected failure until then.
-- The route's schema entry carries a placeholder summary and an empty response serializer (`MyJSONSchemaSerializer`), and no guide mentions the route. `project/ghfdb/data/parent.json` and `child.json` sit beside the file and nothing reads them (https://github.com/ihfc-iugg/ghfdb-portal/issues/254).
+- The route's schema entry has a summary, a description and a response declared as a map from column name to an object with those seven keys (`COLUMN_METADATA_SCHEMA` in `project/ghfdb/serializers.py`), and `docs/guides/published-structure-api.md` describes the route. `project/ghfdb/data/parent.json` and `child.json` sit beside the file and nothing reads them (https://github.com/ihfc-iugg/ghfdb-portal/issues/254).
 
 ### What the routes do not carry
 
@@ -145,7 +145,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 - `project/ghfdb/urls.py` (router registration; URL names `api:ghfdb-parents-list`, `api:ghfdb-parents-detail`, `api:ghfdb-children-list`, `api:ghfdb-children-detail`, `api:ghfdb-flat-list`, `api:ghfdb-flat-detail`, `ghfdb-api-meta`), `config/urls.py`
 - `project/ghfdb/viewsets.py` (`GHFDBBaseViewSet`, `GHFDBParentViewSet`, `GHFDBChildViewSet`, `GHFDBFlatViewSet`)
-- `project/ghfdb/serializers.py` (`PublishedValueField`, `ConceptLabelsField`, `published_fields`, `GHFDBParentSerializer`, `GHFDBParentDetailSerializer`, `GHFDBChildListSerializer`, `GHFDBChildDetailSerializer`, `GHFDBFlatSerializer`, `MyJSONSchemaSerializer`)
+- `project/ghfdb/serializers.py` (`PublishedValueField`, `ConceptLabelsField`, `published_fields`, `GHFDBParentSerializer`, `GHFDBParentDetailSerializer`, `GHFDBChildListSerializer`, `GHFDBChildDetailSerializer`, `GHFDBFlatSerializer`, `COLUMN_METADATA_SCHEMA`)
 - `project/ghfdb/views.py` (`GHFDBMetaDataAPIView`), `project/ghfdb/data/ghfdb_colmeta.json`
 - Read from FS-006: `project/ghfdb/visibility.py` (`served_parents`), `project/ghfdb/managers.py` (`GHFDBParentQuerySet.as_ghfdb_flat`, `with_child_counts`, `GHFDBChildQuerySet.as_ghfdb_flat`, `for_export`), `project/ghfdb/columns.py` (`PublishedColumns`), `project/ghfdb/constants.py` (`PARENT_COLUMNS`, `CHILD_COLUMNS`, `GHFDB_COLUMN_ORDER`)
 - Tests: `tests/test_ghfdb/test_viewsets.py`, `tests/test_ghfdb/test_serializers.py`, `tests/test_ghfdb/test_urls.py`, `tests/test_ghfdb/test_managers.py` (`test_quality_parent_reads_the_parents_own_quality`), `tests/test_ghfdb/test_constants.py` (`test_core_62_columns_in_colmeta_json`), `tests/test_ghfdb/conftest.py` (`public_dataset`)

@@ -277,6 +277,7 @@ class GHFDBChildQuerySet(PolymorphicQuerySet):
             "sample__heatflowinterval__probe_metadata__probe_type",
             "sample__heatflowinterval__lithology",
             "sample__heatflowinterval__stratigraphy",
+            "sample__heatflowinterval__age",
         )
         return cast("GHFDBChildQuerySet", qs)
 

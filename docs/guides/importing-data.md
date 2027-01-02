@@ -13,15 +13,18 @@ against is the same file with the two misspellings below corrected, so a further
 published template shows up as a test failure rather than a silent mismatch.
 
 Column names are taken from the header row of the `data list` sheet. Each one falls into one of
-four groups:
+five groups:
 
 - **Stored columns.** The bulk of the template. Each maps to a field on a site, a depth interval, a
   determination, a gradient, a conductivity, a correction or probe metadata.
 - **Portal additions.** `Country`, `Region`, `Continent` and `Domain` are held on the site and
   stored exactly as supplied, never recomputed from the coordinates.
-- **Accepted but not stored.** `ID`, `Reviewer_name`, `Reviewer_comment` and `Review_date` are
+- **Template-only columns.** `Surface_temperature`, `T_top_mean`, `T_top_uncertainty`,
+  `T_bot_mean` and `T_bot_uncertainty` are in the template but not in the published structure, so
+  the published release and the export do not carry them.
+- **Accepted but not stored.** `Reviewer_name`, `Reviewer_comment` and `Review_date` are
   recognised and discarded. Nothing in the data model holds them, and their presence is not an
-  error. They are declared as a named group so that a column the portal deliberately ignores can
+  error. (`ID` is stored: it is the determination's own identifier.) They are declared as a named group so that a column the portal deliberately ignores can
   never be mistaken for one it failed to recognise.
 - **Refused.** Two names, covered below.
 
@@ -65,8 +68,8 @@ Seven columns are optional, and everything else the template carries is required
 - `ID` and `ID_parent`, which name a determination and its parent so that a later file can correct
   them. A first submission has none to give, and both resources fill the columns in when they are
   absent.
-- `Ref_IGSN` and `igsn`, the two spellings of the sample reference, which nothing in the data model
-  holds yet.
+- `Ref_IGSN` and `igsn`, the two spellings of the sample reference, which a first submission may
+  have none to give. When present it is stored as the depth interval's IGSN identifier.
 - `Reviewer_name`, `Reviewer_comment` and `Review_date`, which are filled in during assessment,
   after a submission has been read.
 
@@ -160,7 +163,13 @@ row, the whole file, including every row that was otherwise clean:
 
 A site's coordinates are a value the model cannot store unless `lat_NS` lies between -90 and 90 and
 `long_EW` between -180 and 180. A row outside those ranges is a fault naming the column and the
-value, as is a row that names a site and leaves either coordinate empty.
+value, as is a row that names a site and leaves either coordinate empty. A row that carries a
+coordinate or a parent value `q` and leaves `name` empty is a fault naming the `name` column: a
+site with no name could not be shown or found again.
+
+Faults are reported against the row's place in the file, whichever pass finds them and however
+many rows an earlier site took. A marine probe's type must be a term of the probe type vocabulary,
+and its penetration, length and tilt numbers; anything else is a fault naming the column.
 
 ```python
 outcome = import_ghfdb_template(xlsx_bytes, dataset)

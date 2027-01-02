@@ -35,7 +35,7 @@ AppMenu.get("Resources", maxlevel=1).extend(
         ),
         MenuItem(
             name=_("Portal Documentation"),
-            url="https://heatflowworld.readthedocs.io/en/latest/",
+            url="https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs",
             extra_context={"icon": "literature"},
         ),
         MenuItem(

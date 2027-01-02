@@ -1,5 +1,6 @@
 # The assessment list is served to anyone (FS-010 US-1 scenario 2).
 
+import re
 from unittest import mock
 
 import pytest
@@ -1488,6 +1489,8 @@ class TestReviewSubmissionsRetrievability:
         self._confirm(rf, assessor, review)
         first.refresh_from_db()
 
+        review.state = States.CHANGES_REQUESTED
+        review.save(update_fields=["state"])
         second_bytes = _build_official_xlsx(
             list(ROW.keys()), [[ROW[header] for header in ROW]]
         )
@@ -1533,3 +1536,171 @@ class TestReviewConfirmViewIgnoresReviewerColumns:
         assert response.status_code == 302
         review.refresh_from_db()
         assert list(review.reviewers.all()) == [assessor]
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewCreateViewLanding:
+    # A new assessment lands on its own page, which offers the next step (FS-010 US-2).
+
+    def test_a_new_assessment_lands_on_its_own_page(self, rf, assessor):
+        literature = LiteratureItemFactory()
+        request = rf.post(
+            "/assessments/new/",
+            data={
+                "literature": literature.pk,
+                "reviewers": [assessor.pk],
+                "start_date": "2026-01-01",
+                "end_date": "2026-02-01",
+                "title": "",
+            },
+        )
+        request.user = assessor
+
+        response = ReviewCreateView.as_view()(request)
+
+        review = Review.objects.get(literature=literature)
+        assert response.url == review.get_absolute_url()
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewConfirmViewNamesTheFileItConfirms:
+    # The confirmation form names the submission its report described, and only that
+    # submission is written (FS-010 US-6).
+
+    def confirm(self, rf, user, review, submission=None):
+        data = {"submission": submission.pk} if submission else {}
+        request = rf.post(f"/assessments/{review.pk}/confirm/", data=data)
+        request.user = user
+        return ReviewConfirmView.as_view()(request, pk=review.pk)
+
+    def test_the_report_carries_the_submission_it_describes(
+        self, client, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        client.force_login(assessor)
+
+        response = client.post(
+            reverse("review-upload", kwargs={"pk": review.pk}),
+            {"file": _xlsx_upload("assessment.xlsx", valid_upload_bytes)},
+        )
+
+        submission = review.submissions.get()
+        assert response.context["submission"] == submission
+        assert re.search(
+            rf'name="submission"\s+value="{submission.pk}"', response.content.decode()
+        )
+
+    def test_the_named_current_submission_is_written(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        submission = _submitted_file(review, assessor, valid_upload_bytes)
+
+        self.confirm(rf, assessor, review, submission)
+
+        submission.refresh_from_db()
+        assert submission.imported_at is not None
+
+    def test_an_older_submission_is_not_written_once_a_newer_one_exists(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        checked = _submitted_file(review, assessor, valid_upload_bytes)
+        newer = _submitted_file(review, assessor, valid_upload_bytes)
+
+        response = self.confirm(rf, assessor, review, checked)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        for submission in (checked, newer):
+            submission.refresh_from_db()
+            assert submission.imported_at is None
+        review.refresh_from_db()
+        assert review.state == States.DESCRIBED
+
+    def test_a_submission_of_another_assessment_is_never_written(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        _submitted_file(review, assessor, valid_upload_bytes)
+        other = ReviewFactory(uploaded_by=assessor)
+        foreign = _submitted_file(other, assessor, valid_upload_bytes)
+
+        response = self.confirm(rf, assessor, review, foreign)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        foreign.refresh_from_db()
+        assert foreign.imported_at is None
+
+    def test_a_refused_header_at_confirmation_returns_to_the_upload_page(
+        self, rf, assessor
+    ):
+        outdated = {key: value for key, value in ROW.items() if key != "tc_pT_function"}
+        outdated["tc_pT_fuction"] = ""
+        outdated["Ref_ISGN"] = outdated.pop("Ref_IGSN", "")
+        content = _build_official_xlsx(list(outdated.keys()), [list(outdated.values())])
+        review = ReviewFactory(uploaded_by=assessor)
+        submission = _submitted_file(review, assessor, content)
+
+        response = self.confirm(rf, assessor, review, submission)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        submission.refresh_from_db()
+        assert submission.imported_at is None
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewUploadOnlyWhileAFileIsWanted:
+    # A file is supplied only while the assessment is Described or Changes requested;
+    # in the other two states nothing is offered and nothing is stored (FS-010 US-11).
+
+    waiting_states = [States.AWAITING_DECISION, States.COMPLETE]
+
+    @pytest.mark.parametrize("state", [States.DESCRIBED, States.CHANGES_REQUESTED])
+    def test_supplying_a_file_is_offered_while_one_is_wanted(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_supplying_a_file_is_not_offered_otherwise(self, client, assessor, state):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) not in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_the_upload_page_sends_the_reader_back_to_the_assessment(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.get(reverse("review-upload", kwargs={"pk": review.pk}))
+
+        assert response.status_code == 302
+        assert response.url == review.get_absolute_url()
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_a_file_posted_anyway_is_not_stored(
+        self, client, assessor, valid_upload_bytes, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.post(
+            reverse("review-upload", kwargs={"pk": review.pk}),
+            {"file": _xlsx_upload("assessment.xlsx", valid_upload_bytes)},
+        )
+
+        assert response.status_code == 302
+        assert not review.submissions.exists()
