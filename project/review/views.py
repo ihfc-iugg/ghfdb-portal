@@ -201,6 +201,10 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
     def redirect_unless_a_file_is_wanted(self, request, review):
         """Send the reader back to the assessment when it is not waiting for a file.
 
+        Args:
+            request: The request being answered.
+            review: The assessment the upload page belongs to.
+
         Returns:
             A redirect to the assessment's page, or ``None`` when a file is wanted.
         """
