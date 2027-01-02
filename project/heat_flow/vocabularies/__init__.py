@@ -1,8 +1,12 @@
 """The published vocabularies the heat flow fields draw their terms from.
 
 The IHFC vocabularies are published by ihfc-iugg/controlled-vocabularies under
-``https://w3id.org/ihfc-iugg/vocabularies/``, and ``manage.py sync_vocabularies`` reads each
-in Turtle from its address with ``.ttl`` added.
+``https://w3id.org/ihfc-iugg/vocabularies/``. The portal's concepts are those of one
+revision of that repository, ``CATALOGUE_REVISION``, and
+``manage.py sync_vocabularies`` reads each vocabulary's Turtle file from that revision.
+The published site has since renamed vocabularies and concepts that the portal's
+records, quality scheme and upload templates still use, so reading it would leave them
+pointing at concepts that no longer exist.
 
 A field stores a term as the address of its concept. The text a person or an upload
 template writes for a term is its label or its identifier, the last part of its address,
@@ -16,9 +20,18 @@ from django.utils.translation import gettext_lazy as _
 #: The address every IHFC vocabulary is published under.
 IHFC = "https://w3id.org/ihfc-iugg/vocabularies"
 
+#: The revision of ihfc-iugg/controlled-vocabularies the portal's concepts come from.
+CATALOGUE_REVISION = "b3f0b870393b79d7e1e391c95d961ad9d70f85bb"
+
+#: Where each vocabulary's Turtle file is read from, with the vocabulary's slug added.
+CATALOGUE_SOURCE = (
+    "https://raw.githubusercontent.com/ihfc-iugg/controlled-vocabularies/"
+    f"{CATALOGUE_REVISION}/vocabularies"
+)
+
 
 def ihfc_vocabulary(slug: str) -> Vocabulary:
-    """Name an IHFC vocabulary by its slug, read in Turtle from its address with ``.ttl``.
+    """Name an IHFC vocabulary by its slug, read in Turtle from the pinned revision.
 
     Args:
         slug: The vocabulary's slug, the last part of its address.
@@ -27,7 +40,7 @@ def ihfc_vocabulary(slug: str) -> Vocabulary:
         The vocabulary.
     """
     uri = f"{IHFC}/{slug}"
-    return Vocabulary(uri, source=f"{uri}.ttl")
+    return Vocabulary(uri, source=f"{CATALOGUE_SOURCE}/{slug}.ttl")
 
 
 HEAT_FLOW_METHOD = ihfc_vocabulary("heat-flow-method")
