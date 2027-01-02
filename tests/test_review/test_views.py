@@ -1489,6 +1489,8 @@ class TestReviewSubmissionsRetrievability:
         self._confirm(rf, assessor, review)
         first.refresh_from_db()
 
+        review.state = States.CHANGES_REQUESTED
+        review.save(update_fields=["state"])
         second_bytes = _build_official_xlsx(
             list(ROW.keys()), [[ROW[header] for header in ROW]]
         )
@@ -1646,3 +1648,59 @@ class TestReviewConfirmViewNamesTheFileItConfirms:
         assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
         submission.refresh_from_db()
         assert submission.imported_at is None
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewUploadOnlyWhileAFileIsWanted:
+    # A file is supplied only while the assessment is Described or Changes requested;
+    # in the other two states nothing is offered and nothing is stored (FS-010 US-11).
+
+    waiting_states = [States.AWAITING_DECISION, States.COMPLETE]
+
+    @pytest.mark.parametrize("state", [States.DESCRIBED, States.CHANGES_REQUESTED])
+    def test_supplying_a_file_is_offered_while_one_is_wanted(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_supplying_a_file_is_not_offered_otherwise(self, client, assessor, state):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) not in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_the_upload_page_sends_the_reader_back_to_the_assessment(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.get(reverse("review-upload", kwargs={"pk": review.pk}))
+
+        assert response.status_code == 302
+        assert response.url == review.get_absolute_url()
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_a_file_posted_anyway_is_not_stored(
+        self, client, assessor, valid_upload_bytes, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.post(
+            reverse("review-upload", kwargs={"pk": review.pk}),
+            {"file": _xlsx_upload("assessment.xlsx", valid_upload_bytes)},
+        )
+
+        assert response.status_code == 302
+        assert not review.submissions.exists()

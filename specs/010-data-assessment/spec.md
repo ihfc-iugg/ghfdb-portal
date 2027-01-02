@@ -138,9 +138,10 @@ Delivered before this spec was written; described from the code in https://githu
 
 **Acceptance scenarios**
 
-1. **Given** an assessment's uploader, or any Data Curator, **When** they open its page, **Then** it offers Correct and Supply a file.
+1. **Given** an assessment's uploader, or any Data Curator, **When** they open its page, **Then** it offers Correct, and Supply a file while the assessment is Described or Changes requested.
 2. **Given** a Data Curator and an assessment that is not Awaiting decision, **When** its page renders, **Then** no decision is offered.
 3. **Given** a Data Assessor who did not upload the assessment, or an anonymous visitor, **When** they open its page, **Then** no action is offered.
+4. **Given** an assessment that is Awaiting decision or Complete, **When** its uploader opens its page or its upload page, **Then** no file is offered, and the upload page returns to the assessment's page without storing a file.
 
 ### US-12 — A Portal Administrator finds assessments in the administration interface — **delivered**
 
@@ -208,7 +209,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 - `ReviewUploadView` at `assessments/<pk>/upload/` (`review-upload`) shows `GHFDBImportForm`, which accepts only `.xlsx`. A POST stores a `SubmittedFile` first, then calls `import_ghfdb_template(content, review.dataset, check_only=True)` and renders `build_report(outcome)` in `review/upload_report.html` on the same page ([ADR 0018](../../docs/adr/0018-an-upload-is-checked-before-it-is-written.md)). The import, the check and the report are FS-009's.
 - A header the importer refuses with `ValueError` is reported only as an out-of-date template, never with its column names. The template distributed today still carries the two misspelled columns, so it is refused until it is corrected ([ADR 0003](../../docs/adr/0003-misspelled-published-columns-are-corrected-and-rejected.md), FS-009). A workbook without a "data list" sheet, or a file that is not a workbook, ends in a server error (https://github.com/ihfc-iugg/ghfdb-portal/issues/247).
-- The upload page and its Supply a file link are offered in every state, including Awaiting decision and Complete. A file supplied then is kept and checked, and its Confirm and import button changes nothing.
+- The upload page and its Supply a file link are offered only while the assessment is Described or Changes requested (`Review.wants_a_file`). In Awaiting decision and Complete the link is not drawn, and the upload page sends the reader back to the assessment's page with a message and stores nothing.
 - Checking and confirming run inside the web request, at about a hundred queries per row (https://github.com/ihfc-iugg/ghfdb-portal/issues/253).
 
 ### Confirming
@@ -271,7 +272,7 @@ Full reasoning, rejected alternatives and history: [decisions.md](decisions.md).
 
 ## Code
 
-- `project/review/models.py` (`Review`, `Review.current`, `Review.sent_back`, `Review.state_variant`, `Review.save`, `SubmittedFile`, `SubmittedFile.filename`, `submission_upload_path`)
+- `project/review/models.py` (`Review`, `Review.current`, `Review.sent_back`, `Review.wants_a_file`, `Review.state_variant`, `Review.save`, `SubmittedFile`, `SubmittedFile.filename`, `submission_upload_path`)
 - `project/review/states.py` (`States`, `STATE_VARIANTS`, `IllegalTransition`, `confirm_upload`, `approve`, `send_back`)
 - `project/review/permissions.py` (`DATA_ASSESSOR_GROUP`, `DATA_CURATOR_GROUP`, `is_data_assessor`, `is_data_curator`, `is_assessment_team_member`, `can_manage_upload`)
 - `project/review/roles.py` (`DATA_MANAGER`, `DATA_COLLECTOR`)

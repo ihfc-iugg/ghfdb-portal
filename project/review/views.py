@@ -198,6 +198,26 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
         """Allow the assessment's own uploader or any Data Curator."""
         return can_manage_upload(self.request.user, self.get_object())
 
+    def redirect_unless_a_file_is_wanted(self, request, review):
+        """Send the reader back to the assessment when it is not waiting for a file.
+
+        Returns:
+            A redirect to the assessment's page, or ``None`` when a file is wanted.
+        """
+        if review.wants_a_file:
+            return None
+        messages.error(
+            request,
+            _("This assessment is not waiting for a file."),
+            fail_silently=True,
+        )
+        return redirect(review)
+
+    def get(self, request, *args, **kwargs):
+        """Show the upload form, or send the reader back if no file is wanted."""
+        refusal = self.redirect_unless_a_file_is_wanted(request, self.get_object())
+        return refusal or super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         """Add the upload form and, if sent back, the curator's comment."""
         context = super().get_context_data(**kwargs)
@@ -210,6 +230,9 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
     def post(self, request, *args, **kwargs):
         """Store the submitted file and run a check-only import against it."""
         self.object = review = self.get_object()
+        refusal = self.redirect_unless_a_file_is_wanted(request, review)
+        if refusal:
+            return refusal
         form = GHFDBImportForm(request.POST, request.FILES)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
@@ -279,7 +302,7 @@ class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
         """Re-check the stored submission and confirm the assessment if it passes."""
         review = self.get_object()
 
-        if review.state not in (States.DESCRIBED, States.CHANGES_REQUESTED):
+        if not review.wants_a_file:
             return redirect(review.dataset.get_absolute_url())
 
         submission = review.current

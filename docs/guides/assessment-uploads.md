@@ -50,7 +50,8 @@ A publication can only be described once. Naming one that already has an assessm
 naming the existing one. A bibliography file for a publication the catalogue already holds, matched
 by DOI or citation key, is refused too, naming the catalogued publication: choose it in the
 **Publication** field instead. Once the assessment is described, you land on its own page, where
-**Supply a file** leads to the upload.
+**Supply a file** leads to the upload. That link is drawn only while the assessment is Described or
+Changes requested; once it is awaiting a decision or complete, no file can be supplied.
 
 The template's own reviewer columns (`Reviewer_name`, `Reviewer_comment`, `Review_date`) are read
 and then ignored — the assessors named here are what the portal records, not what the spreadsheet

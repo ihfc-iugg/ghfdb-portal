@@ -7,3 +7,5 @@
   is refused no longer causes a server error at confirmation.
 - Starting an assessment lands on the assessment's own page, which offers Supply a file, instead of
   on its dataset's page.
+- An assessment that is awaiting a decision or complete no longer offers Supply a file, and its upload page
+  sends the reader back to the assessment instead of storing a file whose confirmation did nothing.
