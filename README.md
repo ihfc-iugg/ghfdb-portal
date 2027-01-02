@@ -7,7 +7,7 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Licence](https://img.shields.io/github/license/ihfc-iugg/ghfdb-portal)](https://github.com/ihfc-iugg/ghfdb-portal/blob/main/LICENSE)
 
-This repository hosts the codebase of [portal.heatflow.world](https://portal.heatflow.world). The portal is a custom-built webapp that allows users to access and contribute heat flow data to the Global Heat Flow Database (GHFDB). For more information on how the portal works, see the [documentation](https://heatflowworld.readthedocs.io/).
+This repository hosts the codebase of [portal.heatflow.world](https://portal.heatflow.world). The portal is a custom-built webapp that allows users to access and contribute heat flow data to the Global Heat Flow Database (GHFDB). For more information on how the portal works, see the [documentation](https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs).
 
 ## Suggestions and improvements
 
@@ -32,7 +32,7 @@ That starts PostGIS, Redis, a Celery worker and the development server on <http:
 
 This codebase is maintained by the [German Research Centre for Geosciences (GFZ)](https://www.gfz-potsdam.de/en/) as part of the [World Heat Flow Database Project](https://www.heatflow.world). This project is funded by the [Deutsche Forschungsgemeinschaft (DFG)](https://www.dfg.de) under the project number [491795283](https://gepris-extern.dfg.de/gepris/projekt/491795283).
 
-We extend our gratitude to all individuals, organizations, and institutions who have contributed to and supported this project. For a complete list of contributors, see the [acknowledgements](https://heatflowworld.readthedocs.io/en/latest/acknowledgements.html) page.
+We extend our gratitude to all individuals, organizations, and institutions who have contributed to and supported this project. For a complete list of contributors, see the [acknowledgements](https://github.com/ihfc-iugg/ghfdb-portal/blob/main/docs/acknowledgements.md) page.
 
 ## Supporting Organizations
 

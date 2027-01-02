@@ -1,6 +1,6 @@
-# The assessment list is served to anyone (spec.md User Story 1, acceptance
-# scenario 1).
+# The assessment list is served to anyone (FS-010 US-1 scenario 2).
 
+import re
 from unittest import mock
 
 import pytest
@@ -71,7 +71,7 @@ class TestReviewListViewAccess:
 @pytest.mark.review
 class TestReviewListViewCreateRoute:
     # The list carries a visible route to start a new assessment, for the two roles and
-    # nobody else (spec.md User Story 1, acceptance scenarios 2 and 4).
+    # nobody else (FS-010 US-2 scenarios 1 and 2).
 
     def _create_links(self, response):
         html = response.content.decode()
@@ -108,7 +108,7 @@ class TestReviewListViewCreateRoute:
 @pytest.mark.review
 class TestReviewCreateViewAccess:
     # The description route is served to either role and refused to anyone else
-    # (plan.md's access table).
+    # (FS-010 Behaviour, "The two roles").
 
     def test_a_data_assessor_is_granted_entry(self, rf, assessor):
         request = rf.get(reverse("review-create"))
@@ -145,8 +145,8 @@ class TestReviewCreateViewAccess:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewCreateView:
-    # Submitting the description form writes the assessment (FS-005 User Story 2
-    # scenarios 1, 3 and 5, FR-003 through FR-007, FR-016).
+    # Submitting the description form writes the assessment (FS-010
+    # US-2).
 
     def _post(self, rf, user, **overrides):
         literature = overrides.pop("literature", None) or LiteratureItemFactory()
@@ -228,8 +228,8 @@ class TestReviewCreateView:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewListItemTemplate:
-    # Each row names the publication it covers, its uploader and its state (spec.md User
-    # Story 1, acceptance scenario 5), asserted against the rendered HTML rather than
+    # Each row names the publication it covers, its uploader and its state (FS-010
+    # US-1 scenario 2), asserted against the rendered HTML rather than
     # the template context.
 
     def test_row_names_the_publication_uploader_and_state(self, assessor):
@@ -296,7 +296,7 @@ class TestReviewListItemAssessors:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestTheListNarrowsToWhatIsWaiting:
-    # FS-005 FR-025, User Story 6 scenario 1: what used to be a decision queue of its
+    # FS-010 US-7 scenario 2: what used to be a decision queue of its
     # own is the assessment list with one filter chosen.
 
     def test_only_awaiting_decision_assessments_remain(self, client, curator):
@@ -328,7 +328,8 @@ class TestTheListNarrowsToWhatIsWaiting:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDetailViewAccess:
-    # US-7: an assessment's page is served to anyone, like the list it is reached from.
+    # FS-010 US-10: an assessment's page is served to anyone, like the list it is
+    # reached from.
 
     def test_an_anonymous_visitor_is_served(self, client):
         review = ReviewFactory()
@@ -349,7 +350,7 @@ class TestReviewDetailViewAccess:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDetailViewContent:
-    # FS-005 FR-027, FR-028, US-7 scenarios 1 to 3: what the page says about the
+    # FS-010 US-9 and US-10: what the page says about the
     # assessment, to anyone who opens it.
 
     def test_it_names_the_publication_uploader_assessors_and_state(
@@ -433,7 +434,7 @@ class TestReviewDetailViewContent:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDetailViewOffersOnlyWhatTheReaderMayDo:
-    # FS-005 FR-029, US-7 scenarios 4 to 6. A route is drawn only for a reader who may
+    # FS-010 US-11. A route is drawn only for a reader who may
     # follow it — and the page behind each one refuses everyone else in its own right,
     # which the access tests for those pages prove separately.
 
@@ -496,7 +497,7 @@ class TestReviewDetailViewOffersOnlyWhatTheReaderMayDo:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUpdateView:
-    # FS-005 FR-030, US-7 scenario 4: whoever may upload against an assessment may
+    # FS-010 US-3: whoever may upload against an assessment may
     # correct what it says.
 
     def _post(self, client, review, **overrides):
@@ -568,7 +569,7 @@ class TestReviewUpdateView:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestTheListNarrows:
-    # FS-005 FR-025, FR-026, US-1 scenario 6: one list, narrowed by the question the
+    # FS-010 US-1 scenarios 3 and 4: one list, narrowed by the question the
     # reader is asking.
 
     def _listed(self, client, **params):
@@ -647,7 +648,7 @@ class TestTheListNarrows:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDecideViewAccess:
-    # FS-005, plan.md's access table: the decide route is curators only, POST only.
+    # FS-010 US-8: the decide route is curators only, POST only.
 
     def _approve(self, rf, user, review):
         request = rf.post(
@@ -677,7 +678,7 @@ class TestReviewDecideViewAccess:
     def test_the_uploader_who_is_an_assessor_is_refused_to_approve_their_own(
         self, client, assessor
     ):
-        # FS-005 User Story 6 scenario 5: being the assessment's own uploader is
+        # FS-010 US-8 scenario 4: being the assessment's own uploader is
         # what grants access to upload and confirm (``can_manage_upload``) — it grants
         # nothing here.
         review = ReviewFactory(uploaded_by=assessor, state=States.AWAITING_DECISION)
@@ -698,7 +699,7 @@ class TestReviewDecideViewAccess:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDecideViewApprove:
-    # FS-005 FR-019, User Story 6 scenario 2: approving a waiting assessment makes its
+    # FS-010 US-8 scenario 2: approving a waiting assessment makes its
     # dataset public through the same mechanism the curator's confirmation uses,
     # completes the assessment, and records who decided it and when.
 
@@ -734,7 +735,7 @@ class TestReviewDecideViewApprove:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewDecideViewSendBack:
-    # FS-005 FR-020, User Story 6 scenario 3: sending a waiting assessment back
+    # FS-010 US-8 scenario 3: sending a waiting assessment back
     # keeps its dataset private, records the comment and who made the decision, and
     # moves it to ``CHANGES_REQUESTED``.
 
@@ -772,7 +773,7 @@ class TestReviewDecideViewSendBack:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewSendBackRoundTrip:
-    # FS-005 User Story 6 scenario 4: a sent-back assessment's uploader can
+    # FS-010 US-9 scenario 2: a sent-back assessment's uploader can
     # supply a replacement file.
 
     def _send_back(self, rf, user, review, comment="Please fix the coordinates."):
@@ -818,7 +819,7 @@ class TestReviewSendBackRoundTrip:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadViewShowsSendBackComment:
-    # FS-005 FR-020, User Story 6 scenario 3: the curator's comment reaches the
+    # FS-010 US-9 scenario 1: the curator's comment reaches the
     # uploader on the page they use to supply a replacement.
 
     def test_the_comment_is_in_context_when_changes_are_requested(self, rf, assessor):
@@ -849,7 +850,7 @@ class TestReviewUploadViewShowsSendBackComment:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadViewAccess:
-    # FS-005, plan.md's access table: the upload route is open to the assessment's own
+    # FS-010 US-4 scenario 1: the upload route is open to the assessment's own
     # uploader or to any Data Curator, and refused to everyone else.
 
     def test_the_uploader_is_granted_entry(self, rf, assessor):
@@ -898,7 +899,7 @@ class TestReviewUploadViewAccess:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadViewChecking:
-    # FS-005 FR-008/FR-010, User Story 3 scenarios 1-2: a valid file is checked
+    # FS-010 US-4 scenario 2: a valid file is checked
     # and reported without writing to the dataset, and a non-spreadsheet file is refused
     # by the form before the reader ever sees it.
 
@@ -948,7 +949,7 @@ class TestReviewUploadViewChecking:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadViewHeaderRefusal:
-    # FS-005 User Story 4 scenario 3, ADR 0003: a file whose header carries the two
+    # FS-010 US-5 scenario 4, ADR 0003: a file whose header carries the two
     # misspellings the currently distributed template ships with is refused on the
     # header alone.
 
@@ -1005,7 +1006,7 @@ class TestReviewUploadReportTemplateHeaderRefusal:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadReportTemplate:
-    # FS-005 FR-009, User Story 3 scenario 1: a clean file's report names how
+    # FS-010 US-5 scenario 1: a clean file's report names how
     # many sites and determinations would be created, and how many existing records
     # would be updated — asserted against the rendered HTML.
 
@@ -1034,7 +1035,7 @@ class TestReviewUploadReportTemplate:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadReportTemplateFailures:
-    # FS-005 FR-011/FR-012, User Story 4 scenarios 1-2: every failure is listed
+    # FS-010 US-5 scenarios 2 and 3: every failure is listed
     # with its row, the template's own column heading and the reason.
 
     def test_every_failure_is_listed_with_its_row_column_and_reason(self):
@@ -1100,7 +1101,7 @@ class TestReviewUploadReportTemplateFailures:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadViewReupload:
-    # FS-005 User Story 4 scenario 4.
+    # FS-010 US-5 scenario 5.
 
     def _post(self, rf, user, review, file):
         request = rf.post(f"/assessments/{review.pk}/upload/", data={"file": file})
@@ -1136,7 +1137,7 @@ class TestReviewUploadViewReupload:
         assert submissions[0].file.read() == failing_bytes
 
 
-#: FS-005 FR-013, User Story 4 scenario 5: none of these may appear
+#: FS-010 US-5 scenario 6: none of these may appear
 #: in a rendered failure report — internal field/model names, resource and
 #: widget class names, exception type names, or a traceback marker.
 _DENY_LIST = (
@@ -1165,7 +1166,7 @@ _DENY_LIST = (
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewUploadReportDenyList:
-    # FS-005 FR-013, User Story 4 scenario 5: no internal field name, model name
+    # FS-010 US-5 scenario 6: no internal field name, model name
     # or traceback marker reaches a rendered failure report — asserted against a deny
     # list rather than by inspection.
 
@@ -1233,7 +1234,7 @@ def _submitted_file(review, user, content, name="assessment.xlsx"):
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewConfirmViewAccess:
-    # FS-005, plan.md's access table: the confirm route is open to the assessment's own
+    # FS-010 US-6: the confirm route is open to the assessment's own
     # uploader or to any Data Curator, and refused to everyone else, the same as the
     # upload route.
 
@@ -1278,7 +1279,7 @@ class TestReviewConfirmViewAccess:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewConfirmViewWriting:
-    # FS-005 FR-008/FR-010, User Story 3 scenario 4: confirming re-runs the
+    # FS-010 US-6 scenario 1: confirming re-runs the
     # check against the stored file and writes in the same transaction.
 
     def _confirm(self, rf, user, review):
@@ -1363,7 +1364,7 @@ class TestReviewConfirmViewWriting:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewConfirmViewIdempotency:
-    # FS-005 FR-024, User Story 3 scenario 6: a second confirmation for an
+    # FS-010 US-6 scenario 5: a second confirmation for an
     # assessment already written is a no-op redirect — the assessment's own state is the
     # idempotency key, so nothing is written twice.
 
@@ -1405,7 +1406,7 @@ class TestReviewConfirmViewIdempotency:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestAssessorDatasetVisibility:
-    # FS-005 SC-004, User Story 5 scenario 1: an assessor's confirmation
+    # FS-010 US-6 scenario 2: an assessor's confirmation
     # writes nothing to ``Dataset.visibility`` — the framework's own default (PRIVATE).
 
     def _confirm(self, rf, user, review):
@@ -1440,9 +1441,9 @@ class TestAssessorDatasetVisibility:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestCuratorConfirmationVisibility:
-    # FS-005 User Story 5 scenario 2: a Data Curator's own confirmation makes the
-    # dataset public on both of the framework's fields (data-model.md "Dataset
-    # visibility") — asserted directly against each, so removing either write fails this
+    # FS-010 US-6 scenario 3: a Data Curator's own confirmation makes the
+    # dataset public on both of the framework's fields (FS-010 US-6
+    # scenario 3) — asserted directly against each, so removing either write fails this
 
     def _confirm(self, rf, user, review):
         request = rf.post(f"/assessments/{review.pk}/confirm/")
@@ -1466,7 +1467,7 @@ class TestCuratorConfirmationVisibility:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewSubmissionsRetrievability:
-    # FS-005 SC-005, User Story 5 scenario 4: every file submitted against an
+    # FS-010 US-6 scenario 6: every file submitted against an
     # assessment stays retrievable, including one superseded by a later submission, and
     # each stays distinguishable from the current one (``Review.current``).
 
@@ -1488,6 +1489,8 @@ class TestReviewSubmissionsRetrievability:
         self._confirm(rf, assessor, review)
         first.refresh_from_db()
 
+        review.state = States.CHANGES_REQUESTED
+        review.save(update_fields=["state"])
         second_bytes = _build_official_xlsx(
             list(ROW.keys()), [[ROW[header] for header in ROW]]
         )
@@ -1507,7 +1510,7 @@ class TestReviewSubmissionsRetrievability:
 @pytest.mark.django_db
 @pytest.mark.review
 class TestReviewConfirmViewIgnoresReviewerColumns:
-    # FS-005 FR-023, User Story 5 scenario 6: the template's own reviewer columns
+    # FS-010 US-6 scenario 7: the template's own reviewer columns
     # (Reviewer_name/Reviewer_comment/Review_date) contribute nothing on confirmation.
 
     def _confirm(self, rf, user, review):
@@ -1533,3 +1536,171 @@ class TestReviewConfirmViewIgnoresReviewerColumns:
         assert response.status_code == 302
         review.refresh_from_db()
         assert list(review.reviewers.all()) == [assessor]
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewCreateViewLanding:
+    # A new assessment lands on its own page, which offers the next step (FS-010 US-2).
+
+    def test_a_new_assessment_lands_on_its_own_page(self, rf, assessor):
+        literature = LiteratureItemFactory()
+        request = rf.post(
+            "/assessments/new/",
+            data={
+                "literature": literature.pk,
+                "reviewers": [assessor.pk],
+                "start_date": "2026-01-01",
+                "end_date": "2026-02-01",
+                "title": "",
+            },
+        )
+        request.user = assessor
+
+        response = ReviewCreateView.as_view()(request)
+
+        review = Review.objects.get(literature=literature)
+        assert response.url == review.get_absolute_url()
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewConfirmViewNamesTheFileItConfirms:
+    # The confirmation form names the submission its report described, and only that
+    # submission is written (FS-010 US-6).
+
+    def confirm(self, rf, user, review, submission=None):
+        data = {"submission": submission.pk} if submission else {}
+        request = rf.post(f"/assessments/{review.pk}/confirm/", data=data)
+        request.user = user
+        return ReviewConfirmView.as_view()(request, pk=review.pk)
+
+    def test_the_report_carries_the_submission_it_describes(
+        self, client, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        client.force_login(assessor)
+
+        response = client.post(
+            reverse("review-upload", kwargs={"pk": review.pk}),
+            {"file": _xlsx_upload("assessment.xlsx", valid_upload_bytes)},
+        )
+
+        submission = review.submissions.get()
+        assert response.context["submission"] == submission
+        assert re.search(
+            rf'name="submission"\s+value="{submission.pk}"', response.content.decode()
+        )
+
+    def test_the_named_current_submission_is_written(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        submission = _submitted_file(review, assessor, valid_upload_bytes)
+
+        self.confirm(rf, assessor, review, submission)
+
+        submission.refresh_from_db()
+        assert submission.imported_at is not None
+
+    def test_an_older_submission_is_not_written_once_a_newer_one_exists(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        checked = _submitted_file(review, assessor, valid_upload_bytes)
+        newer = _submitted_file(review, assessor, valid_upload_bytes)
+
+        response = self.confirm(rf, assessor, review, checked)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        for submission in (checked, newer):
+            submission.refresh_from_db()
+            assert submission.imported_at is None
+        review.refresh_from_db()
+        assert review.state == States.DESCRIBED
+
+    def test_a_submission_of_another_assessment_is_never_written(
+        self, rf, assessor, valid_upload_bytes
+    ):
+        review = ReviewFactory(uploaded_by=assessor)
+        _submitted_file(review, assessor, valid_upload_bytes)
+        other = ReviewFactory(uploaded_by=assessor)
+        foreign = _submitted_file(other, assessor, valid_upload_bytes)
+
+        response = self.confirm(rf, assessor, review, foreign)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        foreign.refresh_from_db()
+        assert foreign.imported_at is None
+
+    def test_a_refused_header_at_confirmation_returns_to_the_upload_page(
+        self, rf, assessor
+    ):
+        outdated = {key: value for key, value in ROW.items() if key != "tc_pT_function"}
+        outdated["tc_pT_fuction"] = ""
+        outdated["Ref_ISGN"] = outdated.pop("Ref_IGSN", "")
+        content = _build_official_xlsx(list(outdated.keys()), [list(outdated.values())])
+        review = ReviewFactory(uploaded_by=assessor)
+        submission = _submitted_file(review, assessor, content)
+
+        response = self.confirm(rf, assessor, review, submission)
+
+        assert response.url == reverse("review-upload", kwargs={"pk": review.pk})
+        submission.refresh_from_db()
+        assert submission.imported_at is None
+
+
+@pytest.mark.django_db
+@pytest.mark.review
+class TestReviewUploadOnlyWhileAFileIsWanted:
+    # A file is supplied only while the assessment is Described or Changes requested;
+    # in the other two states nothing is offered and nothing is stored (FS-010 US-11).
+
+    waiting_states = [States.AWAITING_DECISION, States.COMPLETE]
+
+    @pytest.mark.parametrize("state", [States.DESCRIBED, States.CHANGES_REQUESTED])
+    def test_supplying_a_file_is_offered_while_one_is_wanted(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_supplying_a_file_is_not_offered_otherwise(self, client, assessor, state):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        html = client.get(review.get_absolute_url()).content.decode()
+
+        assert reverse("review-upload", kwargs={"pk": review.pk}) not in html
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_the_upload_page_sends_the_reader_back_to_the_assessment(
+        self, client, assessor, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.get(reverse("review-upload", kwargs={"pk": review.pk}))
+
+        assert response.status_code == 302
+        assert response.url == review.get_absolute_url()
+
+    @pytest.mark.parametrize("state", waiting_states)
+    def test_a_file_posted_anyway_is_not_stored(
+        self, client, assessor, valid_upload_bytes, state
+    ):
+        review = ReviewFactory(uploaded_by=assessor, state=state)
+        client.force_login(assessor)
+
+        response = client.post(
+            reverse("review-upload", kwargs={"pk": review.pk}),
+            {"file": _xlsx_upload("assessment.xlsx", valid_upload_bytes)},
+        )
+
+        assert response.status_code == 302
+        assert not review.submissions.exists()

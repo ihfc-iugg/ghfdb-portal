@@ -9,7 +9,9 @@ and creates/updates child-level records:
   - ProbeMetadata (optional, created in after_save_instance)
   - HeatFlowCorrection x 9 (created in after_save_instance via CORRECTION_COL_MAP)
 
-Upsert key: HeatFlow.ghfdb_id <- spreadsheet column ID
+Upsert key: HeatFlow.ghfdb_id <- spreadsheet column ID. A row without an ID is
+matched by a natural key built from its site location, its publication
+reference and its position in the file (see ``_child_natural_key``).
 
 References:
     - Fuchs et al. (2021). A new database structure for the IHFC Global Heat
@@ -212,7 +214,7 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
     def before_import(self, dataset, **kwargs):
         """Defer score refreshes, and store the caller's named FairDM dataset.
 
-        FS-004 FR-002: the import refuses to guess a dataset. A caller passing an
+        FS-009 US-1: the import refuses to guess a dataset. A caller passing an
         already-resolved ``Dataset`` instance as ``fairdm_dataset`` reaches a
         private dataset the same as a public one — there is no lookup here
         to narrow to the default manager in the first place.
@@ -227,7 +229,7 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         if fairdm_dataset is None:
             raise ValueError(
                 "GHFDBChildImportResource.import_data() requires a "
-                "fairdm_dataset — the import refuses to choose one (FR-002)."
+                "fairdm_dataset — the import refuses to choose one (FS-009 US-1)."
             )
         self._fairdm_dataset = fairdm_dataset
 
@@ -403,38 +405,43 @@ class GHFDBChildImportResource(ExcludeFieldsSetAfterValidation, ModelResource):
         return identifier(concept)
 
     def _create_probe_metadata(self, instance, row):
-        """Create or update ProbeMetadata when probe columns are non-empty."""
-        probe_penetration = row.get("probe_penetration", "")
-        probe_length = row.get("probe_length", "")
-        probe_tilt = row.get("probe_tilt", "")
-        if not any([probe_penetration, probe_length, probe_tilt]):
+        """Create or update ProbeMetadata when any probe column holds a value.
+
+        A penetration, length or tilt that is not a number, or a probe type
+        that is not a term of the vocabulary, refuses the row naming the
+        column.
+        """
+        from heat_flow import vocabularies
+        from heat_flow.models import ProbeMetadata
+
+        columns = ("probe_penetration", "probe_length", "probe_tilt", "probe_type")
+        if not any(str(row.get(column) or "").strip() for column in columns):
             return
 
-        from heat_flow.models import ProbeMetadata
-        from quantityfield.units import ureg
+        quantities = {}
+        for field, column, unit in (
+            ("penetration", "probe_penetration", "m"),
+            ("length", "probe_length", "m"),
+            ("tilt", "probe_tilt", "°"),
+        ):
+            try:
+                quantities[field] = QuantityWidget(unit).clean(row.get(column))
+            except ValueError as error:
+                raise ValueError(f"Column '{column}': {error}") from error
 
-        def _qty(val, unit):
-            if val:
-                try:
-                    return ureg.Quantity(float(val), unit)
-                except (ValueError, TypeError):
-                    pass
-            return None
-
-        ProbeMetadata.objects.update_or_create(
-            interval=instance.sample,
-            defaults={
-                "penetration": _qty(probe_penetration, "m"),
-                "length": _qty(probe_length, "m"),
-                "tilt": _qty(probe_tilt, "°"),
-            },
+        probe_types = MultiConceptWidget(vocabularies.PROBE_TYPE).clean(
+            row.get("probe_type"), row=row, column="probe_type"
         )
+        metadata = ProbeMetadata.objects.update_or_create(
+            interval=instance.sample, defaults=quantities
+        )[0]
+        metadata.probe_type.set(probe_types)
 
     def _create_igsn_identifier(self, instance, row):
         """Attach this row's IGSN reference to the interval as a SampleIdentifier.
 
         ``-``, blank and whitespace-only cells mean no identifier was given
-        (FS-004) — every one of
+        (FS-009 US-5) — every one of
         the 430 rows in the assessment team's own corpus that carries
         anything at all in this column carries the single value ``-``.
         Reads both column spellings the template has used, ``Ref_IGSN`` and

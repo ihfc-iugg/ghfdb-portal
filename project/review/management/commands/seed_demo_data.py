@@ -1,4 +1,4 @@
-"""Add demo data to a development database (FS-008).
+"""Add demo data to a development database (FS-011).
 
 Each run adds datasets that carry a literature item, contributors, an assessment and a
 generated heat flow graph beneath them. Most datasets are grouped into a few projects, and the

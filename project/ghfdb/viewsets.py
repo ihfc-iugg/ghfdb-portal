@@ -1,4 +1,4 @@
-"""DRF viewsets for the GHFDB published-structure API (FS-006)."""
+"""DRF viewsets for the GHFDB published-structure API (FS-007)."""
 
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -45,7 +45,7 @@ class GHFDBBaseViewSet(ReadOnlyModelViewSet):
     ),
 )
 class GHFDBParentViewSet(GHFDBBaseViewSet):
-    """Published parent heat-flow records, one per site (FS-006)."""
+    """Published parent heat-flow records, one per site (FS-007 US-1)."""
 
     serializer_class = GHFDBParentSerializer
 
@@ -55,7 +55,7 @@ class GHFDBParentViewSet(GHFDBBaseViewSet):
         return self.get_queryset()
 
     def get_serializer_class(self):
-        """Use the children-attached shape on the single record (FS-006 FR-006)."""
+        """Use the children-attached shape on the single record (FS-007 US-1)."""
         if self.action == "retrieve":
             return GHFDBParentDetailSerializer
         return super().get_serializer_class()
@@ -101,7 +101,7 @@ class GHFDBParentViewSet(GHFDBBaseViewSet):
     ),
 )
 class GHFDBChildViewSet(GHFDBBaseViewSet):
-    """Published heat-flow determinations, one per measurement (FS-006)."""
+    """Published heat-flow determinations, one per measurement (FS-007 US-2)."""
 
     serializer_class = GHFDBChildListSerializer
 
@@ -111,13 +111,13 @@ class GHFDBChildViewSet(GHFDBBaseViewSet):
         return self.get_queryset()
 
     def get_serializer_class(self):
-        """Use the parent-nesting shape on the single record (FS-006 FR-008)."""
+        """Use the parent-nesting shape on the single record (FS-007 US-2)."""
         if self.action == "retrieve":
             return GHFDBChildDetailSerializer
         return super().get_serializer_class()
 
     def retrieve(self, request, *args, **kwargs):
-        """Nest the parent's full record, in one further query (FS-006 FR-008).
+        """Nest the parent's full record, in one further query (FS-007 US-2 scenario 4).
 
         ``get_queryset()``'s ``select_related("parent")`` on the underlying
         ``HeatFlow`` row carries no counts or column annotations, so the
@@ -155,7 +155,7 @@ class GHFDBChildViewSet(GHFDBBaseViewSet):
 )
 class GHFDBFlatViewSet(GHFDBBaseViewSet):
     """The released row, one per determination, in the release's own shape
-    (FS-006).
+    (FS-007 US-3).
     """
 
     serializer_class = GHFDBFlatSerializer

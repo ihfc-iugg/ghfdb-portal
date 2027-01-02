@@ -169,7 +169,7 @@ source = ["project"]
 extend_exclude = ["tasks.py", "docs", ".*tests", ".*migrations", "scripts"]
 # "project" itself: ghfdb.apps.GhfdbConfig registers under the dotted name
 # "project.ghfdb" rather than the bare "ghfdb" its sibling apps use, so a
-# cross-app import into it (review.views, T020) has to spell it
+# cross-app import into it (review.views, FS-010 US-4) has to spell it
 # "project.ghfdb" too — a second, bare import would double-load its models
 # under a module identity Django's app registry does not recognise.
 known_first_party = ["ghfdb", "heat_flow", "review", "project"]

@@ -4,24 +4,55 @@ import decimal
 from collections.abc import Iterable
 
 from controlled_vocabularies.models import Record
-from drf_spectacular.utils import (
-    OpenApiExample,
-    extend_schema_field,
-    extend_schema_serializer,
-)
+from drf_spectacular.utils import extend_schema_field
 from heat_flow.vocabularies import identifier
 from rest_framework import serializers
 
 from .columns import PublishedColumns
 from .constants import CHILD_COLUMNS, PARENT_COLUMNS
 
-
-@extend_schema_serializer(
-    examples=[OpenApiExample(name="GHFDB Column Metadata", value={})]
-)
-class MyJSONSchemaSerializer(serializers.Serializer):
-    class Meta:
-        ref_name = "MyJSONSchema"
+COLUMN_METADATA_SCHEMA = {
+    "type": "object",
+    "description": (
+        "Each published column, keyed by its name (mostly lower case, unlike the "
+        "published names the API routes return), with what describes it."
+    ),
+    "additionalProperties": {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string", "description": "Descriptive name."},
+            "unit": {
+                "type": "string",
+                "nullable": True,
+                "description": "Unit of the values.",
+            },
+            "min_value": {
+                "type": "number",
+                "nullable": True,
+                "description": "Smallest value.",
+            },
+            "max_value": {
+                "type": "number",
+                "nullable": True,
+                "description": "Largest value.",
+            },
+            "obligation": {
+                "type": "string",
+                "description": "The obligation code: M, R or O.",
+            },
+            "quality_relevance": {
+                "type": "string",
+                "nullable": True,
+                "description": "The quality score the column bears on.",
+            },
+            "domain": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "The domains the column applies to.",
+            },
+        },
+    },
+}
 
 
 @extend_schema_field({"nullable": True})
@@ -34,7 +65,7 @@ class PublishedValueField(serializers.Field):
     string, never a type ``orjson`` cannot encode. Both
     ``None`` and the empty string render as ``null`` — the two ways a
     published scalar can hold no value are the same thing to a consumer
-    (FS-006 FR-012). Anything else passes through unchanged.
+    (FS-007 US-2 scenario 6). Anything else passes through unchanged.
     """
 
     def __init__(self, **kwargs):
@@ -61,7 +92,7 @@ class ConceptLabelsField(serializers.Field):
     Reads a related manager by a dot-separated source path and renders the
     labels of its members, via ``.all()`` so a prefetched queryset serves
     from cache. A ``None`` anywhere on the path renders as ``[]`` rather
-    than raising (FS-006 FR-011, FR-012).
+    than raising (FS-007 US-2 scenario 8).
     """
 
     def __init__(self, **kwargs):
@@ -123,7 +154,7 @@ class GHFDBParentSerializer(serializers.Serializer):
 
     The non-published keys are declared here and so come first; the
     published parent columns are appended by ``get_fields()``, which
-    satisfies FS-006 FR-003 by construction.
+    satisfies FS-007 Behaviour, "What a record carries", by construction.
     """
 
     url = serializers.HyperlinkedIdentityField(
@@ -175,7 +206,7 @@ class GHFDBChildListSerializer(serializers.Serializer):
 class GHFDBChildDetailSerializer(GHFDBChildListSerializer):
     """A determination's single-record shape: ``parent`` nests the parent's
     full record instead of linking to it, so the nesting stops at one level
-    (FS-006 FR-008).
+    (FS-007 US-2 scenario 4).
     """
 
     def get_fields(self):
@@ -217,7 +248,7 @@ class GHFDBFlatSerializer(serializers.Serializer):
 class GHFDBParentDetailSerializer(GHFDBParentSerializer):
     """A parent's single-record shape: ``children`` carries the
     determinations belonging to it, in the determination list shape, ahead
-    of the published columns (FS-006 FR-006).
+    of the published columns (FS-007 US-1 scenario 4).
 
     ``get_fields()`` skips ``GHFDBParentSerializer.get_fields()`` and calls
     the base ``Serializer.get_fields()`` directly, so ``children`` can be

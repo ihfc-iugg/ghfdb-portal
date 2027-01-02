@@ -55,3 +55,23 @@ class TestGHFDBAPIRegistration:
         paths = response.json()["paths"]
         assert "/api/v1/ghfdb/flat/" in paths
         assert "/api/v1/ghfdb/flat/{ghfdb_id}/" in paths
+
+
+@pytest.mark.django_db
+class TestColumnMetadataRoute:
+    def test_the_schema_describes_each_column_with_its_seven_keys(self, client):
+        response = client.get(reverse("api:api-schema"), {"format": "json"})
+
+        assert response.status_code == 200
+        operation = response.json()["paths"]["/ghfdb/api/ghfdb/meta/"]["get"]
+        body = operation["responses"]["200"]["content"]["application/json"]["schema"]
+        column = body["additionalProperties"]
+        assert set(column["properties"]) == {
+            "name",
+            "unit",
+            "min_value",
+            "max_value",
+            "obligation",
+            "quality_relevance",
+            "domain",
+        }

@@ -34,7 +34,7 @@ record with `--all`. The container runs it after migrating, on every start.
 ADR 0004 makes the portal's calculated scores authoritative. Its objection to supplied codes is
 that they go stale silently. A stored score that goes stale is exposed to the same objection.
 Calculating on read would avoid staleness, but it would make the corrected sub-scores impossible
-to query (FS-007 D4), and every list and export would pay for the calculation.
+to query (FS-002 decisions.md, 007's D4), and every list and export would pay for the calculation.
 
 Recalculating on write keeps a stored value that is never knowingly stale. The cost falls on the
 write that changed an input, where it belongs. Holding recalculation back during an import, and

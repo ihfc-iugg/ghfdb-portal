@@ -48,6 +48,9 @@
     <form method="post"
           action="{% url 'review-confirm' pk=review.pk %}">
       {% csrf_token %}
+      <input type="hidden"
+             name="submission"
+             value="{{ submission.pk }}" />
       <c-button type="submit"
                 text="{% trans "Confirm and import" %}"
                 variant="primary" />

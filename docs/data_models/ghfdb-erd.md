@@ -447,7 +447,8 @@ publication's own when left blank. Two things about it are worth knowing before 
 The publication may be chosen from the catalogue or supplied as a CSL-JSON bibliography file, in
 which case the form creates the reference (a django-literature `Item`) while validating and links the new record to it. An
 assessment can therefore be started for a publication the portal has never seen, without leaving the
-page.
+page. A file whose DOI or citation key the catalogue already holds is refused instead, so one
+publication is never catalogued twice.
 
 The assessor field draws on `Person.objects.real()`, which includes profiles that have never been
 claimed. Someone credited with assessing a publication need not hold a portal account, and filtering
@@ -500,7 +501,7 @@ A sent-back assessment's comment reaches its uploader on `review.views.ReviewUpl
 page they return to for a replacement file: `decision_comment` is added to that view's context, and
 only while the assessment is still `CHANGES_REQUESTED`, so a stale comment cannot outlive the state
 it was about. Nothing already imported is deleted when an assessment is sent back — a replacement
-file is a new `SubmittedFile` row, per D7.
+file is a new `SubmittedFile` row, per FS-010 decisions.md, 005's D7.
 
 ### SubmittedFile
 

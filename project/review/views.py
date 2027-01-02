@@ -1,4 +1,4 @@
-"""Assessment upload workflow views (FS-005 plan.md "The pages").
+"""Assessment upload workflow views (FS-010).
 
 Five pages and two actions. The list is the way in and is public, an
 assessment's own page is public too and is where everything about one of
@@ -8,6 +8,7 @@ may not. Confirming an upload and deciding on one are POST-only actions
 rather than pages.
 """
 
+from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.files.base import ContentFile
 from django.shortcuts import redirect
@@ -113,7 +114,7 @@ class ReviewDetailView(FairDMDetailView):
 
 
 class ReviewUpdateView(UserPassesTestMixin, FairDMUpdateView):
-    """Correct an assessment's description after it was created (FS-005 FR-030).
+    """Correct an assessment's description after it was created (FS-010 US-3).
 
     The same people who may upload against an assessment may correct what it
     says: its own uploader, or any Data Curator. The form is the one the
@@ -135,7 +136,7 @@ class ReviewUpdateView(UserPassesTestMixin, FairDMUpdateView):
 
 
 class ReviewCreateView(UserPassesTestMixin, FairDMCreateView):
-    """Start an assessment (FS-005 FR-003 through FR-007, FR-016).
+    """Start an assessment (FS-010 US-2).
 
     Access to the new dataset follows ``uploaded_by`` — the submitting user —
     never the assessor list: an assessor may be a contributor profile with no
@@ -174,19 +175,19 @@ class ReviewCreateView(UserPassesTestMixin, FairDMCreateView):
         for assessor in self.object.reviewers.all():
             dataset.add_contributor(assessor, with_roles=[DATA_COLLECTOR])
 
-        return redirect(dataset.get_absolute_url())
+        return redirect(self.object)
 
 
 class ReviewUploadView(UserPassesTestMixin, DetailView):
-    """Upload a file and see its check report (FS-005 plan.md "The pages",
-    FR-008 through FR-010; docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
+    """Upload a file and see its check report (FS-010 US-4;
+    docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
 
     The upload form and its check report share one route and one response:
     a GET shows the blank form, and a POST stores the submission, runs the
     reader in ``check_only`` mode and renders the report in the same
     response — the dataset is never written to here (confirmation does
     that). The submitted file is kept regardless of whether the check
-    passes, per FS-005 FR-015.
+    passes, per FS-010 US-6 scenario 6.
     """
 
     model = Review
@@ -196,6 +197,30 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
     def test_func(self):
         """Allow the assessment's own uploader or any Data Curator."""
         return can_manage_upload(self.request.user, self.get_object())
+
+    def redirect_unless_a_file_is_wanted(self, request, review):
+        """Send the reader back to the assessment when it is not waiting for a file.
+
+        Args:
+            request: The request being answered.
+            review: The assessment the upload page belongs to.
+
+        Returns:
+            A redirect to the assessment's page, or ``None`` when a file is wanted.
+        """
+        if review.wants_a_file:
+            return None
+        messages.error(
+            request,
+            _("This assessment is not waiting for a file."),
+            fail_silently=True,
+        )
+        return redirect(review)
+
+    def get(self, request, *args, **kwargs):
+        """Show the upload form, or send the reader back if no file is wanted."""
+        refusal = self.redirect_unless_a_file_is_wanted(request, self.get_object())
+        return refusal or super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         """Add the upload form and, if sent back, the curator's comment."""
@@ -209,13 +234,16 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
     def post(self, request, *args, **kwargs):
         """Store the submitted file and run a check-only import against it."""
         self.object = review = self.get_object()
+        refusal = self.redirect_unless_a_file_is_wanted(request, review)
+        if refusal:
+            return refusal
         form = GHFDBImportForm(request.POST, request.FILES)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
 
         uploaded_file = form.cleaned_data["file"]
         content = uploaded_file.read()
-        SubmittedFile.objects.create(
+        submission = SubmittedFile.objects.create(
             review=review,
             file=ContentFile(content, name=uploaded_file.name),
             submitted_by=request.user,
@@ -231,12 +259,14 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
             )
         report = build_report(outcome)
         return self.render_to_response(
-            self.get_context_data(form=GHFDBImportForm(), report=report)
+            self.get_context_data(
+                form=GHFDBImportForm(), report=report, submission=submission
+            )
         )
 
 
 def _publish_if_complete(review):
-    """Write the dataset public exactly when the assessment's own state reached ``COMPLETE`` (FS-005 data-model.md "Dataset visibility").
+    """Write the dataset public exactly when the assessment's own state reached ``COMPLETE`` (FS-010 US-6 scenario 3, US-8 scenario 2).
 
     A curator's confirmation and a curator's approval both make a dataset
     public through this one path rather than each writing the fields for
@@ -254,8 +284,8 @@ def _publish_if_complete(review):
 
 
 class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
-    """Confirm a checked upload, POST only (FS-005 plan.md "Confirmation safety",
-    FR-024; docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
+    """Confirm a checked upload, POST only (FS-010 US-6 scenario 5;
+    docs/adr/0018-an-upload-is-checked-before-it-is-written.md).
 
     Re-runs the check against the assessment's stored file rather than
     trusting the report the uploader saw, and writes in the same
@@ -276,16 +306,41 @@ class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
         """Re-check the stored submission and confirm the assessment if it passes."""
         review = self.get_object()
 
-        if review.state not in (States.DESCRIBED, States.CHANGES_REQUESTED):
+        if not review.wants_a_file:
             return redirect(review.dataset.get_absolute_url())
 
         submission = review.current
         if submission is None:
             return redirect("review-upload", pk=review.pk)
 
-        outcome = import_ghfdb_template(
-            submission.file, review.dataset, check_only=False
-        )
+        named = request.POST.get("submission")
+        if named and named != str(submission.pk):
+            messages.error(
+                request,
+                _(
+                    "A newer file has been supplied since this report was made. "
+                    "Check it and confirm its own report."
+                ),
+                fail_silently=True,
+            )
+            return redirect("review-upload", pk=review.pk)
+
+        try:
+            outcome = import_ghfdb_template(
+                submission.file, review.dataset, check_only=False
+            )
+        except ValueError:
+            # A deliberate header refusal, as on the upload page (docs/adr/0003).
+            messages.error(
+                request,
+                _(
+                    "This file's header does not match the official upload "
+                    "template. Download the current version of the template "
+                    "and try again."
+                ),
+                fail_silently=True,
+            )
+            return redirect("review-upload", pk=review.pk)
         if outcome.has_errors():
             return redirect("review-upload", pk=review.pk)
 
@@ -299,8 +354,7 @@ class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
 
 
 class ReviewDecideView(UserPassesTestMixin, SingleObjectMixin, View):
-    """Approve or send back a waiting assessment, POST only (FS-005 plan.md
-    "The pages", spec.md User Story 6 scenarios 2 and 5; FR-019, FR-021).
+    """Approve or send back a waiting assessment, POST only (FS-010 US-8).
 
     Curators only — ``approve`` raises ``IllegalTransition`` for anyone else
     too (states.py's own rule), but ``test_func`` refuses the request before
