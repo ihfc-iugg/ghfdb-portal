@@ -85,6 +85,16 @@ public key on one line, with `\n` in place of each line break, as FairDM's
 [How to back up a portal](https://github.com/FAIR-DM/fairdm/blob/main/docs/developers/how-to/back-up-a-portal.md)
 describes. Keep the private key off the server: without it no backup can be read.
 
+The image also refuses to start in production until `stack.env` says how many proxies stand in
+front of the portal and names a mail server:
+
+- `NUM_PROXIES=1`, for Traefik (`fairdm.E601`). The API and search limits count callers by
+  the address that proxy reports.
+- `EMAIL_HOST`, with `EMAIL_PORT`, `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` as the mail
+  server needs (`fairdm.E801`). Sign-up and password reset send email, and email verification
+  is always required in production (`fairdm.E800`), so `ACCOUNT_EMAIL_VERIFICATION` must not be
+  set.
+
 Traefik itself and the `traefik` network are not defined here. They belong to a
 separate stack maintained by the GFZ IT team, and this stack joins that network
 as an external one.

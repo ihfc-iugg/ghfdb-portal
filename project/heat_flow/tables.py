@@ -26,7 +26,10 @@ class SiteCoordinatesTable(tables.Table):
 
     A site is a named location, so an interval and its measurements are
     placed at their site and show its coordinates. They are shown only to a
-    viewer who may see the site itself.
+    viewer who may see the site itself. It comes last among a table's bases, so
+    its columns win over the coordinate columns FairDM's tables declare. FairDM's
+    tables also render those columns, and come first in the method order, so each
+    table names this class's renderers again.
 
     Attributes:
         site_path: The lookup from a row to its ``HeatFlowSite``, empty when
@@ -96,6 +99,9 @@ class SiteCoordinatesTable(tables.Table):
 class HeatFlowSiteTable(SampleTable, SiteCoordinatesTable):
     """Table of heat flow sites for the site list view."""
 
+    render_latitude = SiteCoordinatesTable.render_latitude
+    render_longitude = SiteCoordinatesTable.render_longitude
+
     name = tables.Column(verbose_name=_("Site name"), linkify=True)
 
     class Meta:
@@ -123,6 +129,9 @@ class HeatFlowSiteTable(SampleTable, SiteCoordinatesTable):
 
 class HeatFlowIntervalTable(SampleTable, SiteCoordinatesTable):
     """Table of heat flow depth intervals for the interval list view."""
+
+    render_latitude = SiteCoordinatesTable.render_latitude
+    render_longitude = SiteCoordinatesTable.render_longitude
 
     site_path = "site"
 
@@ -222,6 +231,9 @@ class ThermalGradientTable(IntervalMixin, MeasurementTable):
 
 class IntervalConductivityTable(MeasurementTable, SiteCoordinatesTable):
     """Table of interval thermal conductivities for the measurement list view."""
+
+    render_latitude = SiteCoordinatesTable.render_latitude
+    render_longitude = SiteCoordinatesTable.render_longitude
 
     site_path = "sample__heatflowinterval__site"
 

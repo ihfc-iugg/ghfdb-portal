@@ -7,7 +7,7 @@
 <c-vars title children empty relevance />
 <c-card class="bg-base-100" id="children">
   <c-card.header title="{{ title }}">
-    <c-slot name="badges">{% if children.total %}<span class="badge badge-ghost badge-sm">{{ children.total }}</span>{% endif %}</c-slot>
+    {% if children.total %}<span class="badge badge-ghost badge-sm">{{ children.total }}</span>{% endif %}
   </c-card.header>
   <c-card.body>
     <div data-heat-flow="children"

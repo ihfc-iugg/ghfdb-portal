@@ -1,7 +1,7 @@
 {% extends "table_view.html" %}
 {% load i18n %}
-{% comment %}The GHFDB parent table (FS-008). One window serves every row's children: the count's button loads them into it, and it opens once they have arrived.{% endcomment %}
-{% block page.footer %}
+{% comment %}The GHFDB parent table (FS-008). One window serves every row's children: the count's button loads them into it, and it opens once they have arrived. It follows the content block because a table that fills the screen draws its own page, with no page footer.{% endcomment %}
+{% block content %}
   {{ block.super }}
   <dialog id="children-dialog"
           class="modal"
@@ -14,4 +14,4 @@
       <button type="submit">{% translate "Close" %}</button>
     </form>
   </dialog>
-{% endblock page.footer %}
+{% endblock content %}

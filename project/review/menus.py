@@ -1,9 +1,9 @@
 """The assessment workflow's navigation entries (FS-010 US-7).
 
-Two entries at the end of the framework's Community section, after Team. The first
-leads to the assessments and is shown to everyone, because the page it leads to is
-public. The second is a
-Data Curator's alone: it carries the count of assessments waiting on a
+Two entries at the end of the framework's Community section, after its own
+entries. The first leads to the assessments and is shown to everyone, because
+the page it leads to is public. The second is a Data Curator's alone: it
+carries the count of assessments waiting on a
 decision and leads to the list narrowed to them, which is what the decision
 queue used to need a page of its own for.
 """
@@ -77,6 +77,6 @@ awaiting_decision_entry = AwaitingDecisionMenuItem(
     extra_context={"label": _("Awaiting a decision"), "icon": "pending"},
 )
 
-# The entries close the framework's Community section, after Team, rather than
-# taking a heading of their own.
+# The entries close the framework's Community section, after its own entries,
+# rather than taking a heading of their own.
 AppMenu.get("Community", maxlevel=1).extend([assessment_entry, awaiting_decision_entry])

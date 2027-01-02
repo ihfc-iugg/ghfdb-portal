@@ -277,11 +277,11 @@ class TestSiteLocationOnPages:
 
 class TestRecordPagesKeepFairDMsPage:
     @pytest.mark.parametrize("name", PAGES)
-    def test_it_keeps_the_identifiers_and_citation_cards(self, document, records, name):
+    def test_it_keeps_the_identifiers_and_details_cards(self, document, records, name):
         page = document(records[name])
 
         assert page.find("data-card", "identifiers") is not None
-        assert page.find("data-card", "citation") is not None
+        assert page.find("data-card", "details") is not None
 
     @pytest.mark.parametrize("name", PAGES)
     def test_a_visitor_is_not_shown_the_edit_button(

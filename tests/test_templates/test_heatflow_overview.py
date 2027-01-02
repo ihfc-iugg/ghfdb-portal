@@ -303,11 +303,11 @@ class TestChildPageForARecordTheVisitorMayNotOpen:
 
 
 class TestChildPageKeepsFairDMsPage:
-    def test_it_keeps_the_identifiers_and_citation_cards(self, document, page_records):
+    def test_it_keeps_the_identifiers_and_details_cards(self, document, page_records):
         page = document(page_records["child"])
 
         assert page.find("data-card", "identifiers") is not None
-        assert page.find("data-card", "citation") is not None
+        assert page.find("data-card", "details") is not None
 
     def test_a_dataset_manager_is_shown_the_edit_button(
         self, document, page_records, edit_address

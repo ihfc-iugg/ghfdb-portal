@@ -9,12 +9,10 @@
     {% endif %}
     <c-card>
       <c-card.header title="{% trans "The assessment" %}">
-        <c-slot name="badges">
-          <c-badge text="{{ review.get_state_display }}"
-                   variant="{{ review.state_variant }}"
-                   size="sm" />
-        </c-slot>
-        <c-slot name="actions">
+        <c-badge text="{{ review.get_state_display }}"
+                 variant="{{ review.state_variant }}"
+                 size="sm" />
+        <c-slot name="end">
           {% if may_manage %}
             <c-button text="{% trans "Correct" %}"
                       icon="edit"
