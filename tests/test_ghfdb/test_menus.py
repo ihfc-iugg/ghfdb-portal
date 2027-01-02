@@ -65,3 +65,23 @@ class TestGHFDBMenuGroup:
         soup = sidebar_links(client, reverse("project-list"))
 
         assert not link_to(soup, EXPLORE).find_parent("details").has_attr("open")
+
+
+@pytest.mark.django_db
+class TestResourcesGroupLinks:
+    def test_the_portal_links_sit_together_in_order_at_their_addresses(self, client):
+        soup = sidebar_links(client, EXPLORE)
+
+        links = [(a.get_text(strip=True), a["href"]) for a in soup.select("a[href]")]
+        names = [name for name, _ in links]
+        first = names.index("GitHub Repository")
+
+        assert links[first : first + 4] == [
+            ("GitHub Repository", "https://github.com/ihfc-iugg/ghfdb-portal"),
+            (
+                "Portal Documentation",
+                "https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs",
+            ),
+            ("WHFDB Project Website", "https://heatflow.world/"),
+            ("IHFC Website", "https://ihfc-iugg.com/"),
+        ]

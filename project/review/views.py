@@ -8,6 +8,7 @@ may not. Confirming an upload and deciding on one are POST-only actions
 rather than pages.
 """
 
+from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.files.base import ContentFile
 from django.shortcuts import redirect
@@ -174,7 +175,7 @@ class ReviewCreateView(UserPassesTestMixin, FairDMCreateView):
         for assessor in self.object.reviewers.all():
             dataset.add_contributor(assessor, with_roles=[DATA_COLLECTOR])
 
-        return redirect(dataset.get_absolute_url())
+        return redirect(self.object)
 
 
 class ReviewUploadView(UserPassesTestMixin, DetailView):
@@ -197,6 +198,30 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
         """Allow the assessment's own uploader or any Data Curator."""
         return can_manage_upload(self.request.user, self.get_object())
 
+    def redirect_unless_a_file_is_wanted(self, request, review):
+        """Send the reader back to the assessment when it is not waiting for a file.
+
+        Args:
+            request: The request being answered.
+            review: The assessment the upload page belongs to.
+
+        Returns:
+            A redirect to the assessment's page, or ``None`` when a file is wanted.
+        """
+        if review.wants_a_file:
+            return None
+        messages.error(
+            request,
+            _("This assessment is not waiting for a file."),
+            fail_silently=True,
+        )
+        return redirect(review)
+
+    def get(self, request, *args, **kwargs):
+        """Show the upload form, or send the reader back if no file is wanted."""
+        refusal = self.redirect_unless_a_file_is_wanted(request, self.get_object())
+        return refusal or super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         """Add the upload form and, if sent back, the curator's comment."""
         context = super().get_context_data(**kwargs)
@@ -209,13 +234,16 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
     def post(self, request, *args, **kwargs):
         """Store the submitted file and run a check-only import against it."""
         self.object = review = self.get_object()
+        refusal = self.redirect_unless_a_file_is_wanted(request, review)
+        if refusal:
+            return refusal
         form = GHFDBImportForm(request.POST, request.FILES)
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
 
         uploaded_file = form.cleaned_data["file"]
         content = uploaded_file.read()
-        SubmittedFile.objects.create(
+        submission = SubmittedFile.objects.create(
             review=review,
             file=ContentFile(content, name=uploaded_file.name),
             submitted_by=request.user,
@@ -231,7 +259,9 @@ class ReviewUploadView(UserPassesTestMixin, DetailView):
             )
         report = build_report(outcome)
         return self.render_to_response(
-            self.get_context_data(form=GHFDBImportForm(), report=report)
+            self.get_context_data(
+                form=GHFDBImportForm(), report=report, submission=submission
+            )
         )
 
 
@@ -276,16 +306,41 @@ class ReviewConfirmView(UserPassesTestMixin, SingleObjectMixin, View):
         """Re-check the stored submission and confirm the assessment if it passes."""
         review = self.get_object()
 
-        if review.state not in (States.DESCRIBED, States.CHANGES_REQUESTED):
+        if not review.wants_a_file:
             return redirect(review.dataset.get_absolute_url())
 
         submission = review.current
         if submission is None:
             return redirect("review-upload", pk=review.pk)
 
-        outcome = import_ghfdb_template(
-            submission.file, review.dataset, check_only=False
-        )
+        named = request.POST.get("submission")
+        if named and named != str(submission.pk):
+            messages.error(
+                request,
+                _(
+                    "A newer file has been supplied since this report was made. "
+                    "Check it and confirm its own report."
+                ),
+                fail_silently=True,
+            )
+            return redirect("review-upload", pk=review.pk)
+
+        try:
+            outcome = import_ghfdb_template(
+                submission.file, review.dataset, check_only=False
+            )
+        except ValueError:
+            # A deliberate header refusal, as on the upload page (docs/adr/0003).
+            messages.error(
+                request,
+                _(
+                    "This file's header does not match the official upload "
+                    "template. Download the current version of the template "
+                    "and try again."
+                ),
+                fail_silently=True,
+            )
+            return redirect("review-upload", pk=review.pk)
         if outcome.has_errors():
             return redirect("review-upload", pk=review.pk)
 

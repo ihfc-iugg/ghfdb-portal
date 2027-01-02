@@ -329,6 +329,26 @@ class ParentWidget(RelatedModelWidget):
 
         self._last_row = row
         if not (raw_name or "").strip():
+            # A row that says where a site is, or what its parent value is,
+            # but not what it is called, would store a site that cannot be
+            # named, shown or found again, so it is a fault on the row. A row
+            # with none of these carries no site at all.
+            cells = row or {}
+            carried = [
+                column
+                for column in ("lat_NS", "long_EW", "q")
+                if str(
+                    cells.get(column) if cells.get(column) is not None else ""
+                ).strip()
+            ]
+            if carried:
+                raise ValueError(
+                    _(
+                        "Column 'name': the row has a value in %(columns)s but no site "
+                        "name; a site cannot be stored without one."
+                    )
+                    % {"columns": " and ".join(f"'{column}'" for column in carried)}
+                )
             return None
 
         # A site is its coordinates (ADR 0006), so a named row with no

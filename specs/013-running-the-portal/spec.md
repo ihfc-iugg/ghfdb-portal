@@ -22,7 +22,7 @@ Delivered before this spec was written; described from the code in https://githu
 **Acceptance scenarios**
 
 1. **Given** any page, **When** the visitor opens FairDM's Resources group, **Then** after its own entries it lists "GitHub Repository", "Portal Documentation", "WHFDB Project Website" and "IHFC Website", in that order, each with its icon.
-2. **Given** each of those entries, **When** the visitor follows it, **Then** they reach the repository on GitHub, the portal's documentation, the World Heat Flow Database Project's website and the IHFC's website.
+2. **Given** each of those entries, **When** the visitor follows it, **Then** they reach the repository on GitHub, the portal's documentation folder on GitHub, the World Heat Flow Database Project's website and the IHFC's website.
 
 ### US-3 — A visitor finds no Discussion page on any record — **delivered**
 
@@ -135,7 +135,7 @@ Delivered before this spec was written; described from the code in https://githu
 
 ### Menus and plugins
 
-- `project/ghfdb/menus.py` extends FairDM's `Resources` group in `AppMenu` with four `MenuItem`s: "GitHub Repository" (`https://github.com/ihfc-iugg/ghfdb-portal`), "Portal Documentation" (`https://heatflowworld.readthedocs.io/en/latest/`), "WHFDB Project Website" (`https://heatflow.world/`) and "IHFC Website" (`https://ihfc-iugg.com/`, with the `ihfc` icon). The Portal Documentation address answers "not found". The same module adds the GHFDB group (FS-008).
+- `project/ghfdb/menus.py` extends FairDM's `Resources` group in `AppMenu` with four `MenuItem`s: "GitHub Repository" (`https://github.com/ihfc-iugg/ghfdb-portal`), "Portal Documentation" (`https://github.com/ihfc-iugg/ghfdb-portal/tree/main/docs`, the `docs/` folder on GitHub, until the documentation is published as a site), "WHFDB Project Website" (`https://heatflow.world/`) and "IHFC Website" (`https://ihfc-iugg.com/`, with the `ihfc` icon). The same module adds the GHFDB group (FS-008).
 - `project/ghfdb/plugins.py` runs at start-up, before the add-ons' plugin modules, and removes `fairdm_discussions.plugins.Discussion` from the registered plugins of `Project`, `Dataset`, `Sample` and `Measurement`, because fairdm-discussions does not work with django-comments-xtd 3. FairDM has no way to unregister a plugin (FairDM FS-022). The add-on stays installed, so stored comments keep their tables; deleting the module restores the page.
 
 ### The production image

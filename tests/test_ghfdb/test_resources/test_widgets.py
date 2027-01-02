@@ -231,6 +231,25 @@ class TestParentWidget:
         result = widget.clean("", row={})
         assert result is None
 
+    @pytest.mark.parametrize(
+        "cells",
+        [
+            {"lat_NS": "48.0", "long_EW": "11.0", "q": ""},
+            {"lat_NS": "", "long_EW": "", "q": "70.0"},
+            {"lat_NS": "48.0", "long_EW": "11.0", "q": "70.0"},
+        ],
+        ids=["coordinates", "parent value", "both"],
+    )
+    @pytest.mark.django_db
+    def test_a_row_with_a_location_or_a_parent_value_and_no_name_is_refused(
+        self, cells
+    ):
+        from project.ghfdb.resources.widgets import ParentWidget
+
+        row = {"name": "", **cells}
+        with pytest.raises(ValueError, match="Column 'name'"):
+            ParentWidget().clean("", row=row)
+
 
 class TestIntervalWidget:
     @pytest.mark.django_db

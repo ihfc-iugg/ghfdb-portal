@@ -2,7 +2,8 @@
 
 Implements GHFDBExportResource which serialises the normalised relational
 model back to the flat GHFDB spreadsheet format with:
-  - All 62 columns in the canonical GHFDB_COLUMN_ORDER
+  - The columns it declares, in the order of GHFDB_COLUMN_ORDER (71 names, not
+    all of them declared here: #122)
   - Semicolon-joined labels for M2M fields
   - Plain SI numeric magnitudes for Pint quantity fields
 
@@ -53,8 +54,9 @@ def _labels(qs) -> str:
 class GHFDBExportResource(ModelResource):
     """Export resource for GHFDB flat-format XLSX.
 
-    Produces a tablib Dataset containing one row per HeatFlow record with all
-    62 GHFDB columns in ``GHFDB_COLUMN_ORDER`` sequence.  Pint quantity fields
+    Produces a tablib Dataset containing one row per HeatFlow record with the
+    columns it declares, in ``GHFDB_COLUMN_ORDER`` sequence. That list holds 71
+    names and the resource does not declare all of them (#122).  Pint quantity fields
     are rendered as plain SI numeric magnitudes; M2M vocabulary fields are
     rendered as semicolon-joined Concept labels.
 
@@ -64,13 +66,10 @@ class GHFDBExportResource(ModelResource):
         dataset = resource.export()          # all records
         dataset = resource.export(qs)        # filtered subset
 
-        Tested row limit: up to 50 000 rows without memory issues when combined
-        with ``GHFDBChild.objects.for_export()``.
-
         Large-export guidance:
         - Keep queryset usage streaming-friendly (use ``.iterator()`` in custom
             export pipelines that bypass django-import-export internals).
-        - For exports beyond the tested synchronous limit move to a background
+        - For a large export move to a background
             task (deferred to a future spec).
 
     References:

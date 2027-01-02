@@ -4,24 +4,55 @@ import decimal
 from collections.abc import Iterable
 
 from controlled_vocabularies.models import Record
-from drf_spectacular.utils import (
-    OpenApiExample,
-    extend_schema_field,
-    extend_schema_serializer,
-)
+from drf_spectacular.utils import extend_schema_field
 from heat_flow.vocabularies import identifier
 from rest_framework import serializers
 
 from .columns import PublishedColumns
 from .constants import CHILD_COLUMNS, PARENT_COLUMNS
 
-
-@extend_schema_serializer(
-    examples=[OpenApiExample(name="GHFDB Column Metadata", value={})]
-)
-class MyJSONSchemaSerializer(serializers.Serializer):
-    class Meta:
-        ref_name = "MyJSONSchema"
+COLUMN_METADATA_SCHEMA = {
+    "type": "object",
+    "description": (
+        "Each published column, keyed by its name (mostly lower case, unlike the "
+        "published names the API routes return), with what describes it."
+    ),
+    "additionalProperties": {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string", "description": "Descriptive name."},
+            "unit": {
+                "type": "string",
+                "nullable": True,
+                "description": "Unit of the values.",
+            },
+            "min_value": {
+                "type": "number",
+                "nullable": True,
+                "description": "Smallest value.",
+            },
+            "max_value": {
+                "type": "number",
+                "nullable": True,
+                "description": "Largest value.",
+            },
+            "obligation": {
+                "type": "string",
+                "description": "The obligation code: M, R or O.",
+            },
+            "quality_relevance": {
+                "type": "string",
+                "nullable": True,
+                "description": "The quality score the column bears on.",
+            },
+            "domain": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "The domains the column applies to.",
+            },
+        },
+    },
+}
 
 
 @extend_schema_field({"nullable": True})

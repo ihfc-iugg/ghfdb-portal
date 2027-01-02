@@ -56,7 +56,7 @@ Here are the units each type uses:
 
 | Record | Quantities and their units |
 |---|---|
-| Heat flow site | `azimuth` and `inclination` in `deg`, `length` in `m` |
+| Heat flow site | `azimuth` and `inclination` in `deg`, `length` and `elevation` in `m` |
 | Depth interval | `top`, `bottom` and `vertical_depth` in `m`. Its `probe_metadata` has its own `units`: `penetration` and `length` in `m`, `tilt` in `deg` |
 | Child heat flow | `value` and `uncertainty` in `mW/m²`, `surface_temperature` in `°C` |
 | Thermal gradient | `value`, `uncertainty`, `corrected_value` and `corrected_uncertainty` in `K/km`, `shutin_top` and `shutin_bottom` in `h`, `temperature_top`, `temperature_bottom` and their uncertainties in `°C` |

@@ -21,10 +21,12 @@
                       size="sm"
                       ghost
                       href="{% url 'review-update' pk=review.pk %}" />
-            <c-button text="{% trans "Supply a file" %}"
-                      icon="upload"
-                      size="sm"
-                      href="{% url 'review-upload' pk=review.pk %}" />
+            {% if review.wants_a_file %}
+              <c-button text="{% trans "Supply a file" %}"
+                        icon="upload"
+                        size="sm"
+                        href="{% url 'review-upload' pk=review.pk %}" />
+            {% endif %}
           {% endif %}
         </c-slot>
       </c-card.header>
