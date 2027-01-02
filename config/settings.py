@@ -37,6 +37,13 @@ CONTROLLED_VOCABULARIES["heat-flow-correction"] = {
     "source": "https://w3id.org/ihfc-iugg/vocabularies/heat-flow-correction.ttl"
 }
 
+# Reference lookups name the portal to the services they ask (Crossref and others), so
+# those services have somewhere to reach whoever runs it.
+LITERATURE = {
+    **globals().get("LITERATURE", {}),
+    "LOOKUP_CONTACT": f"https://{SITE_DOMAIN}/",
+}
+
 CSRF_TRUSTED_ORIGINS = [
     f"https://{domain}" for domain in globals().get("ALLOWED_HOSTS", [])
 ]

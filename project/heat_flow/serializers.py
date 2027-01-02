@@ -542,10 +542,15 @@ class HeatFlowRecordSerializer(RequesterVisibility, serializers.ModelSerializer)
         Returns:
             The serializer field class and its keyword arguments.
         """
-        field_class, kwargs = super().build_standard_field(field_name, model_field)
-        if isinstance(model_field, QuantityFieldMixin):
-            kwargs["base_units"] = model_field.base_units
-            kwargs["unit"] = f"{model_field.ureg(model_field.base_units).units:~C}"
+        if not isinstance(model_field, QuantityFieldMixin):
+            return super().build_standard_field(field_name, model_field)
+        # FairDM draws a quantity as a value with its unit. This API gives a plain
+        # number and names the unit in `units`, so DRF builds it from the mapping above.
+        field_class, kwargs = serializers.ModelSerializer.build_standard_field(
+            self, field_name, model_field
+        )
+        kwargs["base_units"] = model_field.base_units
+        kwargs["unit"] = f"{model_field.ureg(model_field.base_units).units:~C}"
         return field_class, kwargs
 
     def build_relational_field(
