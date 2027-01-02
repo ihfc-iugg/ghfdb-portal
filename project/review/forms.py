@@ -11,8 +11,10 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from fairdm.contrib.contributors.models import Person
 from fairdm.forms import ModelForm
+from literature.choices import IdentifierType
 from literature.converters import from_csl_json
 from literature.models import Item
+from literature.validators import normalize_doi
 from mvp_forms.widgets import TomSelect, TomSelectMultiple
 from partial_dates import PartialDate
 
@@ -95,6 +97,33 @@ class ReviewDescriptionForm(ModelForm):
         except ValueError:
             return False
 
+    @staticmethod
+    def catalogued_publication(record):
+        """Find the catalogue's copy of the publication a record describes.
+
+        A publication is the same one when it carries the same DOI or the same
+        citation key, and the DOI is looked at first because a citation key
+        need not be unique.
+
+        Args:
+            record: The parsed CSL-JSON bibliography record.
+
+        Returns:
+            The matching catalogue item, or ``None`` when the catalogue has none.
+        """
+        doi = normalize_doi(str(record.get("DOI") or ""))
+        if doi:
+            match = Item.objects.filter(
+                item_identifiers__type=IdentifierType.DOI,
+                item_identifiers__value__iexact=doi,
+            ).first()
+            if match:
+                return match
+        citation_key = str(record.get("citation-key") or record.get("id") or "")
+        if citation_key:
+            return Item.objects.filter(citation_key=citation_key).first()
+        return None
+
     def clean_bibliography_file(self):
         """Parse the uploaded file as a CSL-JSON bibliography record."""
         bibliography_file = self.cleaned_data.get("bibliography_file")
@@ -130,6 +159,18 @@ class ReviewDescriptionForm(ModelForm):
                     "from a bibliography file."
                 ),
             )
+
+        if bibliography_data and not literature:
+            catalogued = self.catalogued_publication(bibliography_data)
+            if catalogued:
+                self.add_error(
+                    "bibliography_file",
+                    _(
+                        "%(literature)s is already in the catalogue. Choose it "
+                        "in the publication field instead."
+                    )
+                    % {"literature": catalogued},
+                )
 
         if literature:
             existing = Review.objects.filter(literature=literature)

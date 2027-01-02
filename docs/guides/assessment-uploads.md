@@ -47,7 +47,11 @@ Before choosing a file, start an assessment from the list and describe it:
 - **Title** — optional. Left blank, the dataset takes the publication's own title.
 
 A publication can only be described once. Naming one that already has an assessment is refused,
-naming the existing one.
+naming the existing one. A bibliography file for a publication the catalogue already holds, matched
+by DOI or citation key, is refused too, naming the catalogued publication: choose it in the
+**Publication** field instead. Once the assessment is described, you land on its own page, where
+**Supply a file** leads to the upload. That link is drawn only while the assessment is Described or
+Changes requested; once it is awaiting a decision or complete, no file can be supplied.
 
 The template's own reviewer columns (`Reviewer_name`, `Reviewer_comment`, `Review_date`) are read
 and then ignored — the assessors named here are what the portal records, not what the spreadsheet
