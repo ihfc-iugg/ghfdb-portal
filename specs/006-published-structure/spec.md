@@ -101,6 +101,8 @@ Delivered before this spec was written; described from the code in https://githu
 5. **Given** corrections, **When** exported, **Then** a chosen status is written as stored, an empty status as `-`, and a missing correction as an empty cell.
 6. **Given** an anonymous visitor, **When** the export address is opened, **Then** they are sent to sign in.
 7. **Given** the parent changelist, **When** a staff user looks for an export action, **Then** there is none.
+8. **Given** a staff user without view permission on the children, **When** they open the export address, **Then** they are refused, and a user holding it reaches the export.
+9. **Given** a child whose interval holds lithology terms and geological timescale terms, **When** it is exported, **Then** `geo_lithology` and `geo_stratigraphy` hold those terms' labels separated by semicolons, and are empty where the interval has none.
 
 ### US-9 — A member of the data assessment team gets every published column in an export, under its published name and in the published order
 
