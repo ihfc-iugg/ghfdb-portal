@@ -1,105 +1,113 @@
-# SEE: docs.geoluminate/deployment
-version: "3.7"
-name: ghfdb_production
+# The production stack: the portal behind Traefik, with its Celery worker and scheduler, PostGIS
+# and Redis. Every setting comes from stack.env (see stack.env.example and README.md).
+#
+#   cp stack.env.example stack.env      # then fill it in
+#   docker compose --env-file stack.env up -d
+#
+# Portainer writes the stack's environment to stack.env itself, so the same file runs there as a
+# Git stack with the variables entered in Portainer.
+name: ghfdb-portal
 
-volumes:
-  postgres:
-  media:
-
-# The Traefik reverse-proxy service and "traefik" network is defined by the GFZ IT team in a seperate Portainer
-# stack.
-networks:
-  default:
-    external: true  # Set the external network as the default
-    name: traefik  # The name of the external network
+x-portal: &portal
+  # An exact release, such as 2026.12.1. `latest` follows every release as it is published.
+  image: ghcr.io/ihfc-iugg/ghfdb-portal:${PORTAL_VERSION:-latest}
+  restart: unless-stopped
+  env_file:
+    - stack.env
+  environment:
+    POSTGRES_HOST: postgis
+    REDIS_URL: redis://redis:6379/0
+    # FairDM's Celery application, which the image's worker command runs.
+    CELERY_APP: fairdm.conf.celery
+  volumes:
+    - media:/app/media
+    - backups:/var/lib/fairdm/backups
+  depends_on:
+    postgis:
+      condition: service_healthy
+    redis:
+      condition: service_started
 
 services:
-  django: &django
-    image: ghcr.io/ihfc-iugg/ghfdb-portal:latest
-    pull_policy: always
-    restart: always
-    env_file:
-      - stack.env
-    depends_on:
-      - postgres
-      - redis
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+
+  # The web service: migrates, collects static files, runs the start steps in deploy/start, then
+  # serves on port 8000.
+  django:
+    <<: *portal
+    command: web
     labels:
       - traefik.enable=true
-      - traefik.http.routers.django.rule=Host(`${DJANGO_SITE_DOMAIN:-localhost}`)
-      - traefik.http.routers.django.entrypoints=https
-      - traefik.http.routers.django.tls=true                   # Enable TLS for this service
-      - traefik.http.routers.django.tls.certresolver=sectigo  # Specify the certificate resolver
-      - traefik.http.routers.django.tls.domains[0].main=portal.heatflow.world
-      - traefik.http.services.django.loadbalancer.server.port=8000
-      - traefik.http.middlewares.csrf.headers.hostsProxyHeaders=X-CSRFToken
-      - com.centurylinklabs.watchtower.enable=true
-  postgres:
-    image: postgres:16-alpine
-    restart: always
+      - traefik.http.routers.portal.rule=Host(`${DJANGO_SITE_DOMAIN:-localhost}`)
+      - traefik.http.routers.portal.entrypoints=websecure
+      - traefik.http.routers.portal.tls.certresolver=letsencrypt
+      - traefik.http.services.portal.loadbalancer.server.port=8000
+
+  # Runs the background tasks the web service and the scheduler send.
+  worker:
+    <<: *portal
+    command: worker --loglevel INFO
+
+  # Sends the scheduled tasks, such as the weekly backups. Run exactly one: a second sends every
+  # task twice.
+  beat:
+    <<: *portal
+    # Called directly: the FairDM 1.0.0 base image has a worker command but no beat command.
+    command: celery --app fairdm.conf.celery beat --loglevel INFO
+
+  # The portal serves its static files but not uploads, so this serves /media/ from the volume
+  # the portal writes them to.
+  media:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - media:/usr/share/nginx/html/media:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.media.rule=Host(`${DJANGO_SITE_DOMAIN:-localhost}`) && PathPrefix(`/media/`)
+      - traefik.http.routers.media.entrypoints=websecure
+      - traefik.http.routers.media.tls.certresolver=letsencrypt
+      - traefik.http.services.media.loadbalancer.server.port=80
+
+  # The PostGIS version the pinned FairDM declares under [tool.fairdm.platform]. Move it with the
+  # FairDM pin.
+  postgis:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
     env_file:
       - stack.env
-  redis:
-    image: redis:6
-    restart: always
-  # celeryworker:
-  #   <<: *django
-  #   command: start-celeryworker
-  #   labels: []
-  # celerybeat:
-  #   <<: *django
-  #   command: start-celerybeat
-  #   labels: []
-  # flower:
-  #   <<: *django
-  #   command: start-flower
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.http.routers.tasks.rule=Host(`tasks.${DJANGO_SITE_DOMAIN:-localhost}`)
-  #     - traefik.http.routers.tasks.entrypoints=https
-  #     - traefik.http.routers.tasks.service=tasks
-  #     - traefik.http.routers.tasks.tls.domains[0].main=portal.heatflow.world
-  #     - traefik.http.services.tasks.loadbalancer.server.port=5555
-  # minio:
-  #   image: quay.io/minio/minio
-  #   volumes:
-  #     - media:/minio
-  #   environment:
-  #     - MINIO_ROOT_USER=${DJANGO_SUPERUSER_EMAIL:-super.user@example.com}
-  #     - MINIO_BROWSER_REDIRECT_URL=https://minio.${DJANGO_SITE_DOMAIN:-localhost}
-  #   env_file:
-  #     - stack.env
-  #   command: server /minio
-  #   restart: always
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.http.routers.media.service=media
-  #     - traefik.http.routers.media.entrypoints=https
-  #     - traefik.http.routers.media.rule=Host(`media.${DJANGO_SITE_DOMAIN:-localhost}`)
-  #     - traefik.http.services.media.loadbalancer.server.port=9000
-  #     - traefik.http.routers.media.tls.certresolver=sectigo  # Specify the certificate resolver
-  #     - traefik.http.routers.media.tls.domains[0].main=portal.heatflow.world
+    volumes:
+      - postgis:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
-  #     - traefik.http.routers.minio.service=minio
-  #     - traefik.http.routers.minio.entrypoints=https
-  #     - traefik.http.routers.minio.rule=Host(`minio.${DJANGO_SITE_DOMAIN:-localhost}`)
-  #     - traefik.http.services.minio.loadbalancer.server.port=9001
-  #     - traefik.http.routers.minio.tls.certresolver=sectigo  # Specify the certificate resolver
-  #     - traefik.http.routers.minio.tls.domains[0].main=portal.heatflow.world
-  # # TDU map service
-  # map:
-  #   image: tanzwutgandalf/whfdb-map:latest
-  #   restart: always
-  #   pull_policy: always
-  #   environment:
-  #     - VITE_ROOT_API_DOMAIN=${DJANGO_SITE_DOMAIN}
-  #     - VITE_APP_NAME=Global Heat Flow Database
-  #     - SUBDIR=/map
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.http.routers.map.entrypoints=https
-  #     - traefik.http.routers.map.rule=Host(`${DJANGO_SITE_DOMAIN:-localhost}`) && PathPrefix(`/map`)
-  #     - traefik.http.services.map.loadbalancer.server.port=80
-  #     - traefik.http.routers.map.tls.certresolver=sectigo  # Specify the certificate resolver
-  #     - traefik.http.routers.map.tls.domains[0].main=portal.heatflow.world
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+volumes:
+  postgis:
+  media:
+  backups:
+  letsencrypt:
