@@ -44,12 +44,15 @@ The base image's entrypoint runs these in order, and each only runs if the one b
 4. `python manage.py refresh_quality`, from `start/10-refresh-quality`
 5. `gunicorn`, which serves the application on port 8000 with four workers.
 
-`sync_vocabularies` loads every controlled vocabulary the portal uses, each from its address:
-the IHFC heat flow vocabularies under `https://w3id.org/ihfc-iugg/vocabularies/` and FairDM's
-under `https://w3id.org/fairdm/vocabularies/`. The server must be able to reach `w3id.org` and
-the GitHub Pages sites those addresses redirect to. A new release of a vocabulary reaches the
-portal on its next start, with no portal release. If a vocabulary server does not answer, the
-step reports it and the portal starts with the terms the database already holds.
+`sync_vocabularies` loads every controlled vocabulary the portal uses. The IHFC heat flow
+vocabularies are read from one fixed revision of the `ihfc-iugg/controlled-vocabularies`
+repository on `raw.githubusercontent.com` (`CATALOGUE_REVISION` in
+`project/heat_flow/vocabularies/__init__.py`), under the addresses
+`https://w3id.org/ihfc-iugg/vocabularies/`; a later change to the published catalogue reaches the
+portal only when that revision is moved. FairDM's are read from `https://w3id.org/fairdm/vocabularies/`
+and the GitHub Pages site that address redirects to. The server must be able to reach all of
+them. If a vocabulary server does not answer, the step reports it and the portal starts with the
+terms the database already holds.
 
 `refresh_quality` recalculates the [quality scores](../docs/guides/quality-scores.md) of every
 gradient, conductivity, child and parent whose stored scheme revision is not the current one.
@@ -156,8 +159,8 @@ refuses every command in production without it.
      key, so assessments and datasets keep their publications. If it names a reference it
      cannot convert, it has changed nothing: correct that reference and run it again.
    - The first `upgrade_vocabularies` creates the vocabulary tables and stops,
-     `sync_vocabularies` loads every vocabulary, the IHFC and FairDM ones from `w3id.org`, which must
-     answer for the step to succeed, and the second
+     `sync_vocabularies` loads every vocabulary, the IHFC ones from `raw.githubusercontent.com` and the
+     FairDM ones from `w3id.org`, which must answer for the step to succeed, and the second
      `upgrade_vocabularies` stores every description type, contributor role and keyword by its
      concept's address.
 
